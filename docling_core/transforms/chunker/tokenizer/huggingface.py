@@ -6,8 +6,6 @@ from os import PathLike
 from pathlib import Path
 from typing import Any, Final
 
-from huggingface_hub import hf_hub_download, snapshot_download
-from huggingface_hub.utils import HFValidationError, validate_repo_id
 from pydantic import ConfigDict, model_validator
 from typing_extensions import Self
 
@@ -61,6 +59,8 @@ _warned_missing: set[tuple[str, str]] = set()
 def _is_repo_id(name: str) -> bool:
     # The Hugging Face rules also reject `..`, `--`, an absolute path and more
     # than one `/`, so a valid repo id maps to exactly one folder name.
+    from huggingface_hub.utils import HFValidationError, validate_repo_id
+
     try:
         validate_repo_id(name)
     except HFValidationError:
@@ -129,6 +129,8 @@ def download_tokenizer(repo_id: str, output_dir: str | PathLike[str], revision: 
     Raises:
         ValueError: If `repo_id` is not a valid Hugging Face repo id.
     """
+    from huggingface_hub import snapshot_download
+
     local_dir = Path(output_dir) / get_tokenizer_folder(repo_id)
     snapshot_download(
         repo_id=repo_id,
@@ -174,6 +176,10 @@ class HuggingFaceTokenizer(BaseTokenizer):
     def _patch(self) -> Self:
         if self.max_tokens is None:
             try:
+                # huggingface_hub comes with transformers, which this tokenizer needs. It is
+                # imported here so that the chunkers load with the chunking-openai extra.
+                from huggingface_hub import hf_hub_download
+
                 # try to use SentenceTransformers-specific config as that seems to be
                 # reliable (whenever available)
                 config_path = hf_hub_download(
