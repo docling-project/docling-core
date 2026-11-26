@@ -180,7 +180,9 @@ class HuggingFaceTokenizer(BaseTokenizer):
                     repo_id=self.tokenizer.name_or_path,
                     filename=_SENTENCE_BERT_CONFIG,
                 )
-                self.max_tokens = _read_max_seq_length(Path(config_path))
+                # max_seq_length counts the special tokens, count_tokens does not
+                max_seq_length = _read_max_seq_length(Path(config_path))
+                self.max_tokens = max_seq_length - self.tokenizer.num_special_tokens_to_add()
             except Exception as e:
                 raise RuntimeError("max_tokens could not be determined automatically; please set explicitly.") from e
         return self
