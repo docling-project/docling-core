@@ -408,6 +408,9 @@ class DocLangDocDeserializer(BaseDocDeserializer, BaseModel):
                     self._parse_picture(doc=doc, el=el, parent=parent)
                 elif host_el.tagName == DocLangToken.CODE.value:
                     self._parse_code_group(doc=doc, el=el, code_el=host_el, parent=parent)
+                elif host_el.tagName == DocLangToken.TRACK.value:
+                    _, footnotes = self._extract_satellites(doc=doc, el=el)
+                    self._parse_track(doc=doc, el=host_el, parent=parent, footnotes=footnotes)
                 else:
                     self._parse_table(doc=doc, el=el, parent=parent)
             else:
@@ -1846,8 +1849,18 @@ class DocLangDocDeserializer(BaseDocDeserializer, BaseModel):
         DocLangToken.MSECS.value: 1,
     }
 
-    def _parse_track(self, *, doc: DoclingDocument, el: Element, parent: NodeItem | None) -> None:
-        """Parse ``<track>`` into a ``TrackItem`` with a cue item per frame and transcript turn."""
+    def _parse_track(
+        self,
+        *,
+        doc: DoclingDocument,
+        el: Element,
+        parent: NodeItem | None,
+        footnotes: list[TextItem] | None = None,
+    ) -> None:
+        """Parse ``<track>`` into a ``TrackItem`` with a cue item per frame and transcript turn.
+
+        ``footnotes`` are the ``<footnote>`` siblings of the track in its float group.
+        """
         captions = self._extract_captions(doc=doc, el=el)
         prov_list = self._extract_provenance(doc=doc, el=el)
         track = doc.add_track(
@@ -1857,7 +1870,7 @@ class DocLangDocDeserializer(BaseDocDeserializer, BaseModel):
         )
         for prov in prov_list[1:]:
             track.prov.append(prov)
-        self._attach_satellites(item=track, captions=captions, footnotes=[])
+        self._attach_satellites(item=track, captions=captions, footnotes=footnotes or [])
         self._source_recorder.bind_item(el, track)
         self._apply_custom_meta_from_element(item=track, el=el)
 
@@ -2170,14 +2183,15 @@ class DocLangDocDeserializer(BaseDocDeserializer, BaseModel):
         they are emitted as ``<footnote>`` siblings of the host inside an unnamed
         ``<group>``. ``<text>`` siblings are read as extra captions, as emitted before
         DocLang 0.8 allowed several captions in the element head. Such a group wraps exactly one
-        ``<picture>``, ``<table>``, ``<index>`` or ``<code>`` and nothing but satellites
-        besides it.
+        ``<picture>``, ``<table>``, ``<index>``, ``<code>`` or ``<track>`` and nothing but
+        satellites besides it. A ``<track>`` only takes ``<footnote>`` satellites.
         """
         host_tags = {
             DocLangToken.PICTURE.value,
             DocLangToken.TABLE.value,
             DocLangToken.INDEX.value,
             DocLangToken.CODE.value,
+            DocLangToken.TRACK.value,
         }
         satellite_tags = {DocLangToken.TEXT.value, DocLangToken.FOOTNOTE.value, DocLangToken.CAPTION.value}
         hosts: list[Element] = []
@@ -2188,7 +2202,14 @@ class DocLangDocDeserializer(BaseDocDeserializer, BaseModel):
                 hosts.append(node)
             elif node.tagName not in satellite_tags:
                 return None
-        return hosts[0] if len(hosts) == 1 else None
+        if len(hosts) != 1:
+            return None
+        if hosts[0].tagName == DocLangToken.TRACK.value and any(
+            isinstance(node, Element) and node.tagName in {DocLangToken.TEXT.value, DocLangToken.CAPTION.value}
+            for node in el.childNodes
+        ):
+            return None
+        return hosts[0]
 
     def _extract_satellites(self, *, doc: DoclingDocument, el: Element) -> tuple[list[TextItem], list[TextItem]]:
         """Extract the satellites of a float group: ``<text>`` as captions, ``<footnote>`` as footnotes."""
