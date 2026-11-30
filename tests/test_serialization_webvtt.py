@@ -11,8 +11,9 @@ import pytest
 from docling_core.transforms.serializer.webvtt import WebVTTDocSerializer, WebVTTParams
 from docling_core.types.doc import DocItemLabel, DoclingDocument, TrackItem, TrackSource
 from docling_core.types.doc.base import BoundingBox, Size
-from docling_core.types.doc.document import ProvenanceItem
+from docling_core.types.doc.document import Formatting, ProvenanceItem
 from docling_core.types.doc.webvtt import (
+    WebVTTCueBoldSpan,
     WebVTTCueTextSpan,
     WebVTTCueVoiceSpan,
     WebVTTFile,
@@ -182,6 +183,50 @@ def test_webvtt_export_keeps_text_literal(text: str, voice: str | None) -> None:
     if voice is not None:
         assert isinstance(component, WebVTTCueVoiceSpan)
         assert component.start_tag.annotation == voice
+        component = component.internal_text.components[0].component
+    assert isinstance(component, WebVTTCueTextSpan)
+    assert component.text == text
+
+
+@pytest.mark.parametrize(
+    ("text", "formatting", "voice", "expected_cue_line"),
+    [
+        ("Step 1 --> Step 2", None, None, "Step 1 --&gt; Step 2"),
+        ("--->", None, None, "---&gt;"),
+        ("-->-->", None, None, "--&gt;--&gt;"),
+        ("--&gt;", None, None, "--&amp;gt;"),
+        ("a > b", None, None, "a > b"),
+        ("a --> b", Formatting(bold=True), None, "<b>a --&gt; b</b>"),
+        ("a --> b", None, "Alice", "<v Alice>a --&gt; b</v>"),
+    ],
+)
+def test_webvtt_serializer_escapes_arrow_in_cue_text(
+    text: str,
+    formatting: Formatting | None,
+    voice: str | None,
+    expected_cue_line: str,
+) -> None:
+    """Verify WebVTTDocSerializer escapes `-->` in cue text and round-trips through WebVTTFile.parse."""
+    doc = DoclingDocument(name="arrow-cue")
+    doc.add_text(
+        label=DocItemLabel.TEXT,
+        text=text,
+        formatting=formatting,
+        source=TrackSource(start_time=0.0, end_time=2.0, voice=voice),
+    )
+
+    actual = WebVTTDocSerializer(doc=doc).serialize().text
+    assert actual == f"WEBVTT\n\n00:00:00.000 --> 00:00:02.000\n{expected_cue_line}"
+
+    reparsed = WebVTTFile.parse(actual)
+    assert len(reparsed) == 1
+    component = reparsed.cue_blocks[0].payload[0].component
+    if voice is not None:
+        assert isinstance(component, WebVTTCueVoiceSpan)
+        assert component.start_tag.annotation == voice
+        component = component.internal_text.components[0].component
+    if formatting is not None and formatting.bold:
+        assert isinstance(component, WebVTTCueBoldSpan)
         component = component.internal_text.components[0].component
     assert isinstance(component, WebVTTCueTextSpan)
     assert component.text == text
