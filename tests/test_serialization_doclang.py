@@ -2847,6 +2847,19 @@ def test_cross_page_list_leading_child_keeps_its_page(with_pre: bool):
     assert _text_pages(doc2) == _text_pages(doc)
 
 
+@pytest.mark.parametrize("with_pre", [False, True])
+def test_cross_page_list_leading_child_without_page_breaks(with_pre: bool):
+    """With ``add_page_break=False`` the leading child comes before one ``<list>``, with no sentinel."""
+    doc = _doc_cross_page_list_with_leading_heading(with_pre=with_pre)
+
+    txt = serialize_doclang(
+        doc,
+        params=DocLangParams(include_version=False, add_location=False, pretty_indentation=None, add_page_break=False),
+    )
+    pre = "<text>PRE</text>" if with_pre else ""
+    assert txt == f'<doclang>{pre}<heading level="2">H</heading><list><ldiv/>a<ldiv/>b</list></doclang>'
+
+
 # ===============================
 # DocLang vocabulary tokens: rtl, corn, xcel
 # ===============================

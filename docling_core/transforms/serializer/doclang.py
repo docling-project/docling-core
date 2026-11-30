@@ -983,8 +983,11 @@ class DocLangListSerializer(BaseModel, BaseListSerializer):
                 item_results.append(sub_res)
 
         delim = _get_delim(params=params)
-        first_page = next((page_no for _, page_no in child_segments if page_no is not None), None)
-        leading = _join_with_page_breaks(doc_serializer, leading_segments, next_page=first_page, delim=delim)
+        if params.add_page_break:
+            first_page = next((page_no for _, page_no in child_segments if page_no is not None), None)
+            leading = _join_with_page_breaks(doc_serializer, leading_segments, next_page=first_page, delim=delim)
+        else:
+            leading = "".join(f"{text}{delim}" for text, _ in leading_segments)
         if not child_segments:
             return create_ser_result(text=leading, span_source=item_results)
 
