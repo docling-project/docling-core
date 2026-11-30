@@ -12,6 +12,7 @@ from pydantic import ValidationError
 from docling_core.types.doc import DocItemLabel, DoclingDocument, TrackSource
 from docling_core.types.doc.webvtt import (
     WebVTTCueBlock,
+    WebVTTCueBoldSpan,
     WebVTTCueComponentWithTerminator,
     WebVTTCueInternalText,
     WebVTTCueItalicSpan,
@@ -860,3 +861,63 @@ def test_webvtt_file_youtube_header_example() -> None:
     assert str(vtt) == content.replace("Kind: captions\nLanguage: en\n", "").rstrip("\n")
     # The serialized file is valid WebVTT and parses back to the same cues.
     assert WebVTTFile.parse(str(vtt)).cue_blocks == vtt.cue_blocks
+
+
+@pytest.mark.parametrize(
+    ("cue_payload", "expected_text", "span_type"),
+    [
+        ("Step 1 --&gt; Step 2", "Step 1 --> Step 2", None),
+        ("---&gt;", "--->", None),
+        ("--&gt;--&gt;", "-->-->", None),
+        ("--&amp;gt;", "--&gt;", None),
+        ("a > b", "a > b", None),
+        ("<b>a --&gt; b</b>", "a --> b", WebVTTCueBoldSpan),
+        ("<v Alice>a --&gt; b</v>", "a --> b", WebVTTCueVoiceSpan),
+    ],
+)
+def test_webvtt_cue_payload_arrow_escape_roundtrip(
+    cue_payload: str,
+    expected_text: str,
+    span_type: type[WebVTTCueBoldSpan] | type[WebVTTCueVoiceSpan] | None,
+) -> None:
+    """Verify escaped arrow sequences in cue payloads parse, format, and round-trip cleanly."""
+    content = f"WEBVTT\n\n00:00:00.000 --> 00:00:02.000\n{cue_payload}"
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        vtt = WebVTTFile.parse(content)
+
+    assert len(vtt) == 1
+    component = vtt.cue_blocks[0].payload[0].component
+    if span_type is not None:
+        assert isinstance(component, (WebVTTCueBoldSpan, WebVTTCueVoiceSpan))
+        assert isinstance(component, span_type)
+        if isinstance(component, WebVTTCueVoiceSpan):
+            assert component.start_tag.annotation == "Alice"
+        component = component.internal_text.components[0].component
+    assert isinstance(component, WebVTTCueTextSpan)
+    assert component.text == expected_text
+    assert str(vtt) == content
+
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        reparsed = WebVTTFile.parse(str(vtt))
+    assert reparsed.cue_blocks == vtt.cue_blocks
+
+
+@pytest.mark.parametrize(
+    "cue_payload",
+    [
+        "Step 1 --> Step 2",
+        "<b>Step 1 --> Step 2</b>",
+        "<v Alice>Step 1 --> Step 2</v>",
+    ],
+)
+def test_webvtt_rejects_raw_arrow_in_cue_payload(cue_payload: str) -> None:
+    """Verify raw unescaped `-->` in cue payloads is rejected during parsing."""
+    raw_block = f"00:00:00.000 --> 00:00:02.000\n{cue_payload}\n"
+    with pytest.raises(ValueError, match="Cue payload must not contain '-->'"):
+        WebVTTCueBlock.parse(raw_block)
+
+    with pytest.warns(RuntimeWarning, match="Failed to parse cue block"):
+        vtt = WebVTTFile.parse(f"WEBVTT\n\n{raw_block}")
+    assert len(vtt) == 0

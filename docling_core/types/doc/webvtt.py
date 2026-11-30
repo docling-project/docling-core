@@ -37,12 +37,16 @@ def _escape(value: str, terminator: str) -> str:
     ``&`` always has to be escaped, or it would open an escape sequence on the
     way back in, and it is replaced first so the second pass cannot double up.
     ``terminator`` is the character that would otherwise end the construct being
-    written: ``<`` in cue text, ``>`` in an annotation. The other three escapes
-    are optional, so the literal character is kept and a file that never used
-    them round-trips unchanged.
+    written: ``<`` in cue text, ``>`` in an annotation. In cue text, ``-->`` is
+    also escaped as ``--&gt;`` because a literal ``-->`` is forbidden in a cue
+    payload, while standalone ``>`` and the remaining optional escapes stay
+    literal so files that never used them round-trip unchanged.
     """
     escaped = value.replace("&", "&amp;")
-    return escaped.replace(terminator, f"&{_ESCAPE_NAMES[terminator]};")
+    escaped = escaped.replace(terminator, f"&{_ESCAPE_NAMES[terminator]};")
+    if terminator == "<":
+        escaped = escaped.replace("-->", "--&gt;")
+    return escaped
 
 
 _TIMESTAMP_PATTERN_STR: str = r"(?:(\d{2,}):)?([0-5]\d):([0-5]\d)\.(\d{3})"
@@ -616,6 +620,8 @@ class WebVTTCueBlock(BaseModel):
         end = re.split(" |\t", end)[0]  # ignore the cue settings list
         timings: WebVTTCueTimings = WebVTTCueTimings(start=WebVTTTimestamp(raw=start), end=WebVTTTimestamp(raw=end))
         cue_text = "\n".join(cue_lines)
+        if "-->" in cue_text:
+            raise ValueError("Cue payload must not contain '-->'")
 
         # Strip cue timestamp tags (e.g. <00:00:01.500>) — they carry no text content.
         cue_text = cls._pattern_cue_timestamp.sub("", cue_text)
