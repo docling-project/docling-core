@@ -479,15 +479,11 @@ class AzureDocSerializer(DocSerializer):
     ) -> SerializationResult:
         """Serialize the collected state to an Azure-compatible JSON string.
 
-        Initializes the internal accumulator when empty, exports page
-        metadata (number and size) in input order, and returns a
+        The accumulator is filled by the item serializers during traversal and
+        reset at the start of each pass by `_serialize_body()`. This exports
+        page metadata (number and size) in input order and returns a
         SerializationResult whose `text` contains the compact JSON.
         """
-        # Ensure accumulator has expected top-level keys even if partially filled
-        # during traversal by item serializers (which may set paragraphs/tables/figures).
-        # Ensure accumulator exists (lists are initialized by default_factory)
-        _ = self._azure
-
         # Pages: export number/size; words omitted by default
         # Keep original order by page number
         for page_no in sorted(self.doc.pages.keys()):

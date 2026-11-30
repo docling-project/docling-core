@@ -161,6 +161,10 @@ def test_azure_serialize_is_repeatable():
 
     ser = AzureDocSerializer(doc=doc, params=AzureParams(indent=2))
     first = ser.serialize().text
+    # Anchor the repeated value to the ground truth, so the test cannot pass by
+    # returning the same empty document three times.
+    _verify_json(exp_file=src.with_suffix(".gt.azure.json"), actual_json=first)
+
     assert ser.serialize().text == first
     assert ser.serialize().text == first
 
