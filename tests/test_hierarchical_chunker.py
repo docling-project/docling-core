@@ -642,3 +642,16 @@ def test_triplet_table_serializer_legacy_options_preserve_historical_output():
     result = table_ser.serialize(item=doc.tables[0], doc_serializer=ser, doc=doc)
 
     assert result.text == "Widget, Cost = 100. Widget, Notes = . Gadget, Cost = . Gadget, Notes = Pending"
+
+
+def test_triplet_table_serializer_all_blank_table_is_empty_without_skip_empty_cells():
+    doc = _make_table_doc([["", ""], ["", ""]], first_row_is_header=False)
+    ser = ChunkingDocSerializer(doc=doc)
+    for table_ser in (
+        TripletTableSerializer(skip_empty_cells=False),
+        TripletTableSerializer(skip_empty_cells=False, row_separator=". "),
+    ):
+        visited: set[str] = set()
+        res = table_ser.serialize(item=doc.tables[0], doc_serializer=ser, doc=doc, visited=visited)
+        assert res.text == ""
+        assert visited == set()

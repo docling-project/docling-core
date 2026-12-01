@@ -128,7 +128,7 @@ class TripletTableSerializer(BaseTableSerializer, BaseModel):
                 col_name = self._clean_cell(table_df.iloc[0, 0])
                 raw_values = table_df.iloc[1:, 0].to_list()
             values = [v for raw in raw_values if (v := self._clean_cell(raw)) or not self.skip_empty_cells]
-            if values:
+            if any(values):
                 return self.row_separator.join(f"{col_name} = {v}" if col_name else v for v in values)
             return col_name
 
@@ -136,9 +136,10 @@ class TripletTableSerializer(BaseTableSerializer, BaseModel):
         for raw_row in table_df.itertuples(index=False, name=None):
             row_label = self._clean_cell(raw_row[0])
             parts = [
-                self._format_cell(row_label, cols[j], val)
+                text
                 for j in range(1, len(raw_row))
                 if (val := self._clean_cell(raw_row[j])) or not self.skip_empty_cells
+                if (text := self._format_cell(row_label, cols[j], val))
             ]
             if parts:
                 row_lines.append(". ".join(parts))
