@@ -17,6 +17,8 @@ To use Docling Core, simply install `docling-core` from your package manager, e.
 pip install docling-core
 ```
 
+> **Known limitation on Python 3.10.** Pillow 13.0.0, which contains the fixes for the October–November 2026 Pillow security advisories, requires Python ≥ 3.11. On Python 3.10, `pillow` resolves to 12.3.0, the last release supporting it, and remains exposed to those advisories. Use Python ≥ 3.11 and avoid opening untrusted images on 3.10. The remaining alerts will close when Python 3.10 support is dropped.
+
 ### Development setup
 
 To develop for Docling Core, you need Python 3.10 through 3.15 and the `uv` package. You can then install it from your local clone's root directory:
