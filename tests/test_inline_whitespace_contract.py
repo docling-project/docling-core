@@ -195,6 +195,18 @@ def test_contract_table(name: str, runs: list[Run], expected: dict[str, str]) ->
 
 
 @pytest.mark.parametrize(("name", "runs", "expected"), CONTRACT_TABLE, ids=[c[0] for c in CONTRACT_TABLE])
+def test_markdown_text_width_keeps_run_whitespace(name: str, runs: list[Run], expected: dict[str, str]) -> None:
+    """A text width that wraps nothing leaves the inline runs as they are."""
+    assert _build(runs).export_to_markdown(text_width=80) == expected["md"]
+
+
+def test_markdown_text_width_wraps_a_long_run() -> None:
+    """A run longer than the text width still wraps, and the next run keeps its space."""
+    doc = _build([("one two three ", None, None), ("x", _BOLD, None)])
+    assert doc.export_to_markdown(text_width=8) == "one two\nthree **x**"
+
+
+@pytest.mark.parametrize(("name", "runs", "expected"), CONTRACT_TABLE, ids=[c[0] for c in CONTRACT_TABLE])
 def test_doclang_roundtrip_is_lossless(name: str, runs: list[Run], expected: dict[str, str]) -> None:
     """DocLang carries the run whitespace losslessly: bare where it reads as written, else in `<content>`.
 
