@@ -4,6 +4,7 @@ import json
 import logging
 from pathlib import Path
 
+import huggingface_hub
 import pytest
 from tokenizers import Tokenizer
 from tokenizers.models import WordLevel
@@ -50,8 +51,8 @@ def no_hub(monkeypatch: pytest.MonkeyPatch) -> None:
     def _fail(*args, **kwargs):
         raise AssertionError("unexpected access to the Hugging Face Hub")
 
-    monkeypatch.setattr(hf_mod, "hf_hub_download", _fail)
-    monkeypatch.setattr(hf_mod, "snapshot_download", _fail)
+    monkeypatch.setattr(huggingface_hub, "hf_hub_download", _fail)
+    monkeypatch.setattr(huggingface_hub, "snapshot_download", _fail)
 
 
 @pytest.fixture
@@ -236,7 +237,7 @@ def test_download_then_load_round_trip(tmp_path: Path, monkeypatch: pytest.Monke
         _save_tokenizer(Path(kwargs["local_dir"]), max_seq_length=128)
         return str(kwargs["local_dir"])
 
-    monkeypatch.setattr(hf_mod, "snapshot_download", _fake_snapshot_download)
+    monkeypatch.setattr(huggingface_hub, "snapshot_download", _fake_snapshot_download)
 
     folder = download_tokenizer(repo_id=REPO_ID, output_dir=str(tmp_path), revision="abc123")
 
@@ -250,7 +251,7 @@ def test_download_then_load_round_trip(tmp_path: Path, monkeypatch: pytest.Monke
     assert not any(p.endswith((".bin", ".safetensors", ".onnx")) or p == "*" for p in patterns)
 
     # What the download wrote is what `from_pretrained` looks for.
-    monkeypatch.setattr(hf_mod, "snapshot_download", None)
+    monkeypatch.setattr(huggingface_hub, "snapshot_download", None)
     tokenizer = HuggingFaceTokenizer.from_pretrained(model_name=REPO_ID, artifacts_path=tmp_path)
     assert tokenizer.get_max_tokens() == 128
 
