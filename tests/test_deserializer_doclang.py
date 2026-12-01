@@ -42,7 +42,7 @@ from docling_core.types.doc import (
     TabularChartMetaField,
     TextItem,
 )
-from docling_core.types.doc.document import GroupLabel
+from docling_core.types.doc.document import FieldHeadingItem, GroupLabel
 from docling_core.types.doc.labels import CodeLanguageLabel, PictureClassificationLabel
 from tests.doclang_validation import assert_valid_dclg_xml, doclang_validator
 from tests.test_data_gen_flag import GEN_TEST_DATA
@@ -2903,6 +2903,22 @@ def test_threaded_empty_heading_fragment_is_not_a_new_item() -> None:
 
     (item,) = doc.texts
     assert item.text == "Intro"
+
+
+def test_empty_field_heading_survives_roundtrip() -> None:
+    """An empty field heading survives a DocLang round trip."""
+    doc = DoclingDocument(name="t")
+    region = doc.add_field_region()
+    doc.add_field_heading(text="", level=2, parent=region)
+    xml = DocLangDocSerializer(doc=doc).serialize().text
+
+    back = DocLangDocDeserializer().deserialize_str(xml)
+
+    (item,) = back.texts
+    assert isinstance(item, FieldHeadingItem)
+    assert item.text == ""
+    assert item.level == 2
+    assert DocLangDocSerializer(doc=back).serialize().text == xml
 
 
 def _cdata(text: str) -> str:

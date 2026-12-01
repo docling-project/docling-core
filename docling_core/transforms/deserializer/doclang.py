@@ -753,8 +753,9 @@ class DocLangDocDeserializer(BaseDocDeserializer, BaseModel):
         prov_list = self._extract_provenance(doc=doc, el=el)
         content_layer = self._extract_layer(el=el)
         text = self._get_text(el)
-        if text:
-            thread_id = self._extract_thread_id(el)
+        thread_id = self._extract_thread_id(el)
+        # An element without any content is an empty field heading, as for headings.
+        if text or self._is_empty_item(el, thread_id=thread_id):
             if (
                 thread_id
                 and (existing := self._get_thread_item(thread_id, host=DocLangToken.FIELD_HEADING.value)) is not None
