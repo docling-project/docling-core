@@ -1,3 +1,5 @@
+import re
+import time
 from pathlib import Path
 from typing import ClassVar
 
@@ -24,6 +26,7 @@ from docling_core.types.doc import (
     TableData,
     TextItem,
 )
+from docling_core.types.doc.items.table.table_data import TableCell
 
 from .test_utils import assert_or_generate_json_ground_truth, build_single_cell_rich_table_doc
 
@@ -142,7 +145,7 @@ def test_chunk_caption_stays_with_owner(kind: str, caption: str, expected: str, 
         chunk = chunks[0]
         assert chunk.text.count(expected) == 1
         if kind == "table":
-            assert chunk.text == expected + "\n\nA, 1 = B. 1, 1 = 2"
+            assert chunk.text == expected + "\n\nA = B\n1 = 2"
         else:
             assert chunk.text == expected
         refs = {item.self_ref for item in chunk.meta.doc_items}
@@ -324,7 +327,7 @@ def test_triplet_table_serializer_single_column():
         doc=doc,
     )
 
-    expected = "Country = Italy. Country = Canada. Country = Switzerland"
+    expected = "Country = Italy\nCountry = Canada\nCountry = Switzerland"
     assert result.text == expected, f"Expected '{expected}', got '{result.text}'"
 
 
@@ -491,3 +494,151 @@ def test_contextualize_excludes_fields_when_alias_differs_from_attribute_name():
     assert "drop me" not in result
     assert "keep me" in result
     assert "body" in result
+
+
+def _make_table_doc(
+    rows: list[list[str]],
+    *,
+    first_row_is_header: bool = True,
+) -> DoclingDocument:
+    doc = DoclingDocument(name="table-doc")
+    cells = [
+        TableCell(
+            start_row_offset_idx=r,
+            end_row_offset_idx=r + 1,
+            start_col_offset_idx=c,
+            end_col_offset_idx=c + 1,
+            text=val,
+            column_header=(first_row_is_header and r == 0),
+        )
+        for r, row in enumerate(rows)
+        for c, val in enumerate(row)
+    ]
+    num_cols = max((len(r) for r in rows), default=0)
+    doc.add_table(data=TableData(table_cells=cells, num_rows=len(rows), num_cols=num_cols))
+    return doc
+
+
+def test_triplet_table_serializer_sparse_table_omits_empty_cells_and_delimits_rows():
+    doc = _make_table_doc(
+        [
+            ["Item", "Cost", "Notes"],
+            ["Section A", "", ""],
+            ["Widget", "100", ""],
+            ["Gadget", "", "Pending"],
+        ]
+    )
+    ser = ChunkingDocSerializer(doc=doc)
+    result = TripletTableSerializer().serialize(item=doc.tables[0], doc_serializer=ser, doc=doc)
+
+    assert result.text == "Section A\nWidget, Cost = 100\nGadget, Notes = Pending"
+    assert "= ." not in result.text
+    assert re.search(r"=\s*($|\.)", result.text) is None
+
+
+def test_triplet_table_serializer_large_sparse_table_avoids_bloat_and_is_fast():
+    rows = [[f"H{c}" for c in range(20)]]
+    for r in range(1, 200):
+        row = [""] * 20
+        if r in {10, 100}:
+            row[0] = f"V{r}_0"
+            row[5] = f"V{r}_5"
+        rows.append(row)
+    doc = _make_table_doc(rows)
+    ser = ChunkingDocSerializer(doc=doc)
+    table_ser = TripletTableSerializer()
+
+    t0 = time.perf_counter()
+    result = table_ser.serialize(item=doc.tables[0], doc_serializer=ser, doc=doc)
+    elapsed = time.perf_counter() - t0
+
+    assert elapsed < 1.0
+    assert result.text == "V10_0, H5 = V10_5\nV100_0, H5 = V100_5"
+
+
+def test_triplet_table_serializer_formats_partial_and_blank_labels_cleanly():
+    doc = _make_table_doc(
+        [
+            ["Item", "Col1", ""],
+            ["", "Val1", ""],
+            ["Row2", "", "Val2"],
+            ["", "", "Val3"],
+        ]
+    )
+    ser = ChunkingDocSerializer(doc=doc)
+    result = TripletTableSerializer().serialize(item=doc.tables[0], doc_serializer=ser, doc=doc)
+
+    assert result.text == "Col1 = Val1\nRow2 = Val2\nVal3"
+
+
+def test_triplet_table_serializer_headerless_range_index_omits_fake_column_numbers():
+    doc = _make_table_doc(
+        [
+            ["Alpha", "Beta", "Gamma"],
+            ["Delta", "", "Zeta"],
+        ],
+        first_row_is_header=False,
+    )
+    ser = ChunkingDocSerializer(doc=doc)
+    result = TripletTableSerializer().serialize(item=doc.tables[0], doc_serializer=ser, doc=doc)
+
+    assert result.text == "Alpha = Beta. Alpha = Gamma\nDelta = Zeta"
+    assert "0" not in result.text
+    assert "1" not in result.text
+    assert "2" not in result.text
+
+
+def test_triplet_table_serializer_single_col_header_only_and_empty_tables():
+    # Single-column with named header
+    named_doc = _make_table_doc([["Country"], ["Italy"], [""], ["Canada"]], first_row_is_header=True)
+    named_res = TripletTableSerializer().serialize(
+        item=named_doc.tables[0],
+        doc_serializer=ChunkingDocSerializer(doc=named_doc),
+        doc=named_doc,
+    )
+    assert named_res.text == "Country = Italy\nCountry = Canada"
+
+    # Single-column without column_header (unnamed header uses first row)
+    unnamed_doc = _make_table_doc([["Country"], ["Italy"], ["Canada"]], first_row_is_header=False)
+    unnamed_res = TripletTableSerializer().serialize(
+        item=unnamed_doc.tables[0],
+        doc_serializer=ChunkingDocSerializer(doc=unnamed_doc),
+        doc=unnamed_doc,
+    )
+    assert unnamed_res.text == "Country = Italy\nCountry = Canada"
+
+    # Header-only table
+    header_only_doc = _make_table_doc([["ColA", "ColB"]], first_row_is_header=True)
+    header_only_res = TripletTableSerializer().serialize(
+        item=header_only_doc.tables[0],
+        doc_serializer=ChunkingDocSerializer(doc=header_only_doc),
+        doc=header_only_doc,
+    )
+    assert header_only_res.text == "ColA. ColB"
+
+    # Truly empty table leaves visited untouched
+    empty_doc = _make_table_doc([["", ""], ["", ""]], first_row_is_header=False)
+    visited: set[str] = set()
+    empty_res = TripletTableSerializer().serialize(
+        item=empty_doc.tables[0],
+        doc_serializer=ChunkingDocSerializer(doc=empty_doc),
+        doc=empty_doc,
+        visited=visited,
+    )
+    assert empty_res.text == ""
+    assert visited == set()
+
+
+def test_triplet_table_serializer_legacy_options_preserve_historical_output():
+    doc = _make_table_doc(
+        [
+            ["Item", "Cost", "Notes"],
+            ["Widget", "100", ""],
+            ["Gadget", "", "Pending"],
+        ]
+    )
+    ser = ChunkingDocSerializer(doc=doc)
+    table_ser = TripletTableSerializer(skip_empty_cells=False, row_separator=". ")
+    result = table_ser.serialize(item=doc.tables[0], doc_serializer=ser, doc=doc)
+
+    assert result.text == "Widget, Cost = 100. Widget, Notes = . Gadget, Cost = . Gadget, Notes = Pending"

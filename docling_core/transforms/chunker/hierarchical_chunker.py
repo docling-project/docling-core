@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import logging
+import math
 from collections.abc import Iterator
 from typing import Annotated, Any, Optional, Union
 
 import pandas as pd
-from pydantic import ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field
 from typing_extensions import override
 
 from docling_core.transforms.chunker import BaseChunk, BaseChunker
@@ -65,8 +66,29 @@ def _get_heading_content(heading: TitleItem | SectionHeaderItem, doc: DoclingDoc
     return None
 
 
-class TripletTableSerializer(BaseTableSerializer):
+class TripletTableSerializer(BaseTableSerializer, BaseModel):
     """Triplet-based table item serializer."""
+
+    skip_empty_cells: bool = True
+    row_separator: str = "\n"
+
+    @staticmethod
+    def _clean_cell(value: object) -> str:
+        if isinstance(value, str):
+            return value.strip()
+        if value is None or (isinstance(value, float) and math.isnan(value)):
+            return ""
+        return str(value).strip()
+
+    @staticmethod
+    def _format_cell(row_label: str, col_label: str, val: str) -> str:
+        if row_label and col_label:
+            return f"{row_label}, {col_label} = {val}"
+        if row_label:
+            return f"{row_label} = {val}"
+        if col_label:
+            return f"{col_label} = {val}"
+        return val
 
     @staticmethod
     def _flatten_table_text(table_df: pd.DataFrame) -> str:
@@ -86,6 +108,56 @@ class TripletTableSerializer(BaseTableSerializer):
         return ". ".join(
             text for row in table_df.itertuples(index=False, name=None) for value in row if (text := str(value).strip())
         )
+
+    def _serialize_dataframe(self, table_df: pd.DataFrame) -> str:
+        if len(table_df.columns) == 0:
+            return ""
+        has_named_cols = not isinstance(table_df.columns, pd.RangeIndex)
+        cols = [self._clean_cell(col) for col in table_df.columns] if has_named_cols else [""] * len(table_df.columns)
+
+        # Header-only tables produce a dataframe with 0 rows. Emit the
+        # header text directly instead of dropping the table on the floor.
+        if table_df.shape[0] == 0:
+            return ". ".join(c for c in cols if c)
+
+        if table_df.shape[1] == 1:
+            if has_named_cols and cols[0]:
+                col_name = cols[0]
+                raw_values = table_df.iloc[:, 0].to_list()
+            else:
+                col_name = self._clean_cell(table_df.iloc[0, 0])
+                raw_values = table_df.iloc[1:, 0].to_list()
+            values = [v for raw in raw_values if (v := self._clean_cell(raw)) or not self.skip_empty_cells]
+            if values:
+                return self.row_separator.join(f"{col_name} = {v}" if col_name else v for v in values)
+            return col_name
+
+        row_lines: list[str] = []
+        for raw_row in table_df.itertuples(index=False, name=None):
+            row_label = self._clean_cell(raw_row[0])
+            parts = [
+                self._format_cell(row_label, cols[j], val)
+                for j in range(1, len(raw_row))
+                if (val := self._clean_cell(raw_row[j])) or not self.skip_empty_cells
+            ]
+            if parts:
+                row_lines.append(". ".join(parts))
+            elif row_label:
+                row_lines.append(row_label)
+
+        if row_lines:
+            return self.row_separator.join(row_lines)
+        return self._flatten_table_text(table_df) or ". ".join(c for c in cols if c)
+
+    @override
+    def get_header_and_body_lines(
+        self,
+        *,
+        table_text: str,
+        **kwargs: Any,
+    ) -> tuple[list[str], list[str]]:
+        """Split serialized triplet table text into empty headers and newline-preserving body lines."""
+        return [], [line for line in table_text.splitlines(True) if line.strip()]
 
     @override
     def serialize(
@@ -108,55 +180,13 @@ class TripletTableSerializer(BaseTableSerializer):
             parts.append(cap_res)
 
         if item.self_ref not in doc_serializer.get_excluded_refs(**kwargs):
-            table_text = ""
             local_kwargs = {**kwargs, "visited": set(shared_visited)} if shared_visited is not None else kwargs
             table_df = item._export_to_dataframe_with_options(
                 doc,
                 doc_serializer=doc_serializer,
                 **local_kwargs,
             )
-
-            # Header-only tables produce a dataframe with 0 rows. Emit the
-            # header text directly instead of dropping the table on the floor.
-            if table_df.shape[0] == 0 and len(table_df.columns) > 0:
-                table_text = ". ".join(text for col in table_df.columns if (text := str(col).strip()))
-
-            if table_df.shape[0] >= 1 and table_df.shape[1] >= 1:
-                fallback_df = table_df
-                # Handle single-column tables
-                if table_df.shape[1] == 1:
-                    # For single-column tables, use first row as column name
-                    # and remaining rows as values
-                    col_name = str(table_df.iloc[0, 0]).strip()
-                    values = [str(val).strip() for val in table_df.iloc[1:, 0].to_list()]
-                    if values:
-                        table_text_parts = [f"{col_name} = {val}" for val in values]
-                        table_text = ". ".join(table_text_parts)
-                    else:
-                        # Single-row single-column table: emit the cell text
-                        table_text = col_name
-                else:
-                    # For multi-column tables
-                    # object dtype so the header row can be inserted regardless of column dtype
-                    triplet_df = table_df.astype(object)
-                    triplet_df.loc[-1] = triplet_df.columns
-                    triplet_df.index = triplet_df.index + 1
-                    triplet_df = triplet_df.sort_index()
-
-                    rows = [str(item).strip() for item in triplet_df.iloc[:, 0].to_list()]
-                    cols = [str(item).strip() for item in triplet_df.iloc[0, :].to_list()]
-
-                    nrows = triplet_df.shape[0]
-                    ncols = triplet_df.shape[1]
-                    table_text_parts = [
-                        f"{rows[i]}, {cols[j]} = {str(triplet_df.iloc[i, j]).strip()}"
-                        for i in range(1, nrows)
-                        for j in range(1, ncols)
-                    ]
-                    table_text = ". ".join(table_text_parts)
-
-                if not table_text:
-                    table_text = self._flatten_table_text(fallback_df)
+            table_text = self._serialize_dataframe(table_df)
 
             if table_text:
                 if shared_visited is not None:
