@@ -626,6 +626,11 @@ def test_webvtt_unclosed_and_stray_end_tags() -> None:
     block = WebVTTCueBlock.parse("00:01.000 --> 00:02.000\n<i>one</b> two</i>\n")
     assert str(block.payload[0]) == "<i>one two</i>"
 
+    # When </ruby> arrives while another span inside <rt> is still open, </ruby> does
+    # not close <rt> or <ruby>; all open spans are closed at the end of the cue.
+    block = WebVTTCueBlock.parse("00:01.000 --> 00:02.000\n<ruby>a<rt>b<i>c</ruby>d\n")
+    assert str(block.payload[0]) == "<ruby>a<rt>b<i>cd</i></rt></ruby>"
+
 
 def test_webvtt_unknown_tags() -> None:
     """Test that tags which are not WebVTT cue spans are ignored and their text is kept."""
