@@ -248,7 +248,16 @@ class DocLangParams(CommonParams):
     add_table_cell_location: Annotated[bool, _advanced_field()] = False
     add_referenced_caption: Annotated[bool, _advanced_field()] = True
     add_referenced_footnote: Annotated[bool, _advanced_field()] = True
-    add_page_break: Annotated[bool, _advanced_field()] = True
+    add_page_break: Annotated[
+        bool,
+        _advanced_field(
+            detail=(
+                "Emit <page_break/> between content on different pages. When False, a list that "
+                "spans pages is serialized as one <list>, and the fragments of a multi-page "
+                "text item or table stay threaded without a page break between them."
+            ),
+        ),
+    ] = True
     add_content: Annotated[bool, _advanced_field()] = True
     content_types: Annotated[
         set[ContentType],
@@ -491,7 +500,10 @@ def _serialize_satellite(
     region), the latter serialized like any other child.
     """
     head = _element_head_prefix(item=item, doc=doc, params=params)
-    content = _escape_text(item.text, params) if item.text and content_type in params.content_types else ""
+    content = ""
+    if item.text and content_type in params.content_types:
+        # escape first, so that a CDATA section ends up inside the direction wrapper
+        content = doc_serializer.post_process(text=_escape_text(item.text, params), **kwargs)
     nested = ""
     if item.children and content_type in params.content_types:
         excluded = doc_serializer.get_excluded_refs(**kwargs)
@@ -693,6 +705,22 @@ def _escape_text(text: str, params: DocLangParams, *, wrap_multiline: bool = Tru
         # text = f'<{el_str} xml:space="preserve">{text}</{el_str}>'
         text = _wrap(text=text, wrap_tag=DocLangToken.CONTENT.value)
     return text
+
+
+_CDATA_SECTION_RE = re.compile(r"<!\[CDATA\[(.*?)\]\]>", re.DOTALL)
+
+
+def _unescape_text(text: str) -> str:
+    """Return the characters that ``_escape_text`` output reads as.
+
+    Drops the ``<content>`` wrapper and the CDATA delimiters, so that properties of the text
+    itself (e.g. its direction) are not skewed by the escaping markup.
+    """
+    open_tag = f"<{DocLangToken.CONTENT.value}>"
+    close_tag = f"</{DocLangToken.CONTENT.value}>"
+    if text.startswith(open_tag) and text.endswith(close_tag):
+        text = text[len(open_tag) : -len(close_tag)]
+    return _CDATA_SECTION_RE.sub(lambda m: m.group(1), text)
 
 
 def _collapse_whitespace(node: Node) -> None:
@@ -916,7 +944,9 @@ class DocLangListSerializer(BaseModel, BaseListSerializer):
 
         ordered = item.first_item_is_enumerated(doc)
         list_close = f"</{DocLangToken.LIST.value}>"
-        spans_pages = any(
+        # A list is split into threaded per-page blocks only to place page breaks
+        # between them; without page breaks it stays one block.
+        spans_pages = params.add_page_break and any(
             child_segments[i][1] is not None
             and child_segments[i + 1][1] is not None
             and child_segments[i][1] != child_segments[i + 1][1]
@@ -1006,6 +1036,7 @@ class DocLangTextSerializer(BaseModel, BaseTextSerializer):
             # Split multi-provenance items into per-provenance fragments linked by
             # a shared thread_id; insert page breaks when page_no changes.
             # List items are not split here; cross-page lists are handled at list-group level.
+            params = DocLangParams(**kwargs)
             thread_id = _allocate_thread_id(doc_serializer, item)
             res: list[SerializationResult] = []
             for idp, prov_ in enumerate(item.prov):
@@ -1037,7 +1068,7 @@ class DocLangTextSerializer(BaseModel, BaseTextSerializer):
 
             out_parts: list[str] = []
             for idp, tres in enumerate(res):
-                if idp > 0 and item.prov[idp - 1].page_no != item.prov[idp].page_no:
+                if idp > 0 and params.add_page_break and item.prov[idp - 1].page_no != item.prov[idp].page_no:
                     pb = _PageBreakNode(
                         self_ref=f"#/pb/{idp}",
                         prev_page=item.prov[idp - 1].page_no,
@@ -1317,6 +1348,7 @@ class DocLangTextSerializer(BaseModel, BaseTextSerializer):
                         text=own_part,
                         formatting=item.formatting,
                         hyperlink=None,
+                        **kwargs,
                     )
                     if item.label == DocItemLabel.HANDWRITTEN_TEXT:
                         own_part = _wrap(text=own_part, wrap_tag=DocLangToken.HANDWRITING.value)
@@ -1354,6 +1386,7 @@ class DocLangTextSerializer(BaseModel, BaseTextSerializer):
                     text=text_part,
                     formatting=item.formatting,
                     hyperlink=None,
+                    **kwargs,
                 )
                 if item.label == DocItemLabel.HANDWRITTEN_TEXT:
                     text_part = _wrap(text=text_part, wrap_tag=DocLangToken.HANDWRITING.value)
@@ -1803,7 +1836,7 @@ class DocLangTableSerializer(BaseTableSerializer):
                         parts.append(cell_loc)
                     if ContentType.TABLE_CELL in params.content_types:
                         if not isinstance(cell, RichTableCell):
-                            content = _escape_text(content, params)
+                            content = doc_serializer.post_process(text=_escape_text(content, params), **kwargs)
                             if not params.use_virtual_text:
                                 content = _wrap(text=content, wrap_tag=DocLangToken.TEXT.value)
                         parts.append(content)
@@ -1933,7 +1966,7 @@ class DocLangTableSerializer(BaseTableSerializer):
 
             out_parts: list[str] = []
             for idp, tres in enumerate(res):
-                if idp > 0 and item.prov[idp - 1].page_no != item.prov[idp].page_no:
+                if idp > 0 and params.add_page_break and item.prov[idp - 1].page_no != item.prov[idp].page_no:
                     pb = _PageBreakNode(
                         self_ref=f"#/pb/{idp}",
                         prev_page=item.prov[idp - 1].page_no,
@@ -2864,6 +2897,6 @@ class DocLangDocSerializer(DocSerializer):
             **kwargs,
         )
         params = self.params.merge_with_patch(patch=kwargs)
-        if params.include_formatting and get_text_direction(text) == "rtl":
+        if params.include_formatting and get_text_direction(_unescape_text(text)) == "rtl":
             res = self.serialize_rtl(text=res, **kwargs)
         return res
