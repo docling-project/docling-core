@@ -501,6 +501,10 @@ class DocLangDocDeserializer(BaseDocDeserializer, BaseModel):
                 return False
         return True
 
+    def _is_empty_item(self, element: Element, *, thread_id: str | None) -> bool:
+        """Return True when ``element`` is an unthreaded item without any content."""
+        return thread_id is None and self._is_empty_text_block(element)
+
     def _parse_text_like(self, *, doc: DoclingDocument, el: Element, parent: NodeItem | None) -> None:
         """Parse text-like tokens (text, caption, footnotes, code, formula)."""
         element_children = [
@@ -510,7 +514,7 @@ class DocLangDocDeserializer(BaseDocDeserializer, BaseModel):
         thread_id = self._extract_thread_id(el)
         simple_text = self._get_children_simple_text_block(el)
         # an element without any content is an empty item, not a (childless) inline group
-        is_empty = simple_text is None and thread_id is None and self._is_empty_text_block(el)
+        is_empty = simple_text is None and self._is_empty_item(el, thread_id=thread_id)
         checkbox_block = self._checkbox_text_block(el) if el.tagName == DocLangToken.TEXT.value else None
         if (
             checkbox_block is None
@@ -695,7 +699,9 @@ class DocLangDocDeserializer(BaseDocDeserializer, BaseModel):
         prov_list = self._extract_provenance(doc=doc, el=el)
         content_layer = self._extract_layer(el=el)
         text = self._get_text(el)
-        if text:
+        thread_id = self._extract_thread_id(el)
+        # An element without any content is an empty heading, as for text-like elements.
+        if text or self._is_empty_item(el, thread_id=thread_id):
             # Flattening a heading with linked runs discards each run's target. The runs
             # then carry the links, including the heading's own (see _extract_hyperlink).
             _, body_nodes = self._split_element_children_head_body(el)
@@ -704,7 +710,6 @@ class DocLangDocDeserializer(BaseDocDeserializer, BaseModel):
             )
             heading_text = "" if has_linked_runs else text
             heading_link = None if has_linked_runs else self._extract_hyperlink(el)
-            thread_id = self._extract_thread_id(el)
             if (
                 thread_id
                 and (existing := self._get_thread_item(thread_id, host=DocLangToken.HEADING.value)) is not None
@@ -748,8 +753,9 @@ class DocLangDocDeserializer(BaseDocDeserializer, BaseModel):
         prov_list = self._extract_provenance(doc=doc, el=el)
         content_layer = self._extract_layer(el=el)
         text = self._get_text(el)
-        if text:
-            thread_id = self._extract_thread_id(el)
+        thread_id = self._extract_thread_id(el)
+        # An element without any content is an empty field heading, as for headings.
+        if text or self._is_empty_item(el, thread_id=thread_id):
             if (
                 thread_id
                 and (existing := self._get_thread_item(thread_id, host=DocLangToken.FIELD_HEADING.value)) is not None
