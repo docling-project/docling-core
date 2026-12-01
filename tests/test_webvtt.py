@@ -617,9 +617,19 @@ def test_webvtt_unclosed_and_stray_end_tags() -> None:
     assert str(vtt[1]).rstrip("\n").endswith("\nwhat she said")
     assert str(vtt[2]).rstrip("\n").endswith("\nLast cue")
 
-    # Misnested end tags are still rejected.
-    with pytest.raises(ValueError, match="Incorrect end tag"):
-        WebVTTCueBlock.parse("00:01.000 --> 00:02.000\n<b><i>both</b></i>\n")
+    # A misnested end tag does not match the innermost open span, so it is
+    # ignored (WebVTT 1, 6.4) and the cue keeps its text: </b> is skipped,
+    # </i> closes the italic span, and <b> is closed at the end of the cue.
+    block = WebVTTCueBlock.parse("00:01.000 --> 00:02.000\n<b><i>both</b></i>\n")
+    assert len(block.payload) == 1
+    assert str(block.payload[0]) == "<b><i>both</i></b>"
+    block = WebVTTCueBlock.parse("00:01.000 --> 00:02.000\n<i>one</b> two</i>\n")
+    assert str(block.payload[0]) == "<i>one two</i>"
+
+    # When </ruby> arrives while another span inside <rt> is still open, </ruby> does
+    # not close <rt> or <ruby>; all open spans are closed at the end of the cue.
+    block = WebVTTCueBlock.parse("00:01.000 --> 00:02.000\n<ruby>a<rt>b<i>c</ruby>d\n")
+    assert str(block.payload[0]) == "<ruby>a<rt>b<i>cd</i></rt></ruby>"
 
 
 def test_webvtt_unknown_tags() -> None:

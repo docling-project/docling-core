@@ -473,9 +473,8 @@ class WebVTTCueBlock(BaseModel):
     underline, voice, language, ruby, and ruby text. Other tags found in real-world
     files, such as `<font>` or an upper-case `<B>`, are removed and their text is
     kept.
-    An end tag that does not match the innermost open span, such as the `</ruby>` in
-    `<ruby>a<rt>b<i>c</ruby>`, makes `parse` raise a `ValueError`. Spans left open at
-    the end of the cue are closed implicitly.
+    An end tag that does not match the innermost open span is ignored (WebVTT 1,
+    6.4). Spans left open at the end of the cue are closed implicitly.
     """
 
     model_config = ConfigDict(regex_engine="python-re")
@@ -653,19 +652,18 @@ class WebVTTCueBlock(BaseModel):
 
             # Following WebVTT 1, 6.4, <rt> only applies directly inside <ruby>; otherwise its
             # start tag, and its end tag when no <rt> is open, are ignored. Any other end tag
-            # without an open span is ignored as well.
+            # that does not close the innermost open span is ignored as well.
             if not gps["end"]:
                 if gps["tag"] != "rt" or (tag_stack and tag_stack[-1].tag == "ruby"):
                     tag_stack.append(_OpenSpan.from_match(match))
                     stack.append([])
-            elif tag_stack and (gps["tag"] != "rt" or tag_stack[-1].tag == "rt"):
+            elif tag_stack:
                 # The end tag of the last ruby text span may be omitted, so
                 # </ruby> implicitly closes an open <rt> (WebVTT 1, 4.2.2).
                 if gps["tag"] == "ruby" and tag_stack[-1].tag == "rt":
                     _close_top_span()
-                if tag_stack[-1].tag != gps["tag"]:
-                    raise ValueError(f"Incorrect end tag: {tag_stack[-1].tag}")
-                _close_top_span()
+                if tag_stack[-1].tag == gps["tag"]:
+                    _close_top_span()
 
             pos = match.end()
             i += 1
