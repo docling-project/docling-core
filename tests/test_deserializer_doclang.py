@@ -2854,25 +2854,55 @@ def test_empty_code_is_kept() -> None:
     assert not doc.groups
 
 
-@pytest.mark.parametrize("label", [DocItemLabel.TITLE, DocItemLabel.SECTION_HEADER])
-def test_empty_heading_survives_roundtrip(label: DocItemLabel) -> None:
+@pytest.mark.parametrize(
+    ("label", "level"),
+    [(DocItemLabel.TITLE, None), (DocItemLabel.SECTION_HEADER, 1)],
+)
+def test_empty_heading_survives_roundtrip(label: DocItemLabel, level: int | None) -> None:
+    """An empty title or section header, and its provenance, survives a DocLang round trip."""
     doc = DoclingDocument(name="t")
     _add_default_page(doc)
-    if label == DocItemLabel.TITLE:
-        doc.add_title(text="", prov=_default_prov())
+    prov = _default_prov()
+    if level is None:
+        doc.add_title(text="", prov=prov)
     else:
-        doc.add_heading(text="", level=1, prov=_default_prov())
+        doc.add_heading(text="", level=level, prov=prov)
     xml = DocLangDocSerializer(doc=doc).serialize().text
 
     back = DocLangDocDeserializer().deserialize_str(xml)
 
     (item,) = back.texts
     assert item.label == label
-    if label == DocItemLabel.SECTION_HEADER:
-        assert item.level == 1
     assert item.text == ""
-    assert len(item.prov) == 1 and item.prov[0].bbox.l < item.prov[0].bbox.r
+    assert getattr(item, "level", None) == level
+    assert len(item.prov) == 1
+    # The 1000 x 1000 page is rescaled to the 512 x 512 DocLang grid.
+    assert item.prov[0].bbox.as_tuple() == pytest.approx((51, 51, 154, 102), abs=1)
     assert DocLangDocSerializer(doc=back).serialize().text == xml
+
+
+def test_whitespace_only_heading_is_kept() -> None:
+    xml = '<doclang version="0.10"><heading level="2">\n  </heading></doclang>'
+
+    doc = DocLangDocDeserializer().deserialize_str(xml)
+
+    (item,) = doc.texts
+    assert item.label == DocItemLabel.SECTION_HEADER
+    assert item.text == ""
+
+
+def test_threaded_empty_heading_fragment_is_not_a_new_item() -> None:
+    xml = (
+        '<doclang version="0.10">'
+        '<heading level="2"><thread thread_id="a"/>Intro</heading>'
+        '<heading level="2"><thread thread_id="a"/></heading>'
+        "</doclang>"
+    )
+
+    doc = DocLangDocDeserializer().deserialize_str(xml)
+
+    (item,) = doc.texts
+    assert item.text == "Intro"
 
 
 def _cdata(text: str) -> str:
