@@ -8,6 +8,7 @@ import pytest
 from tokenizers import Tokenizer
 from tokenizers.models import WordLevel
 from tokenizers.pre_tokenizers import Whitespace
+from tokenizers.processors import TemplateProcessing
 from transformers import PreTrainedTokenizerFast
 
 from docling_core.transforms.chunker.code_chunking import _utils as code_utils
@@ -25,9 +26,13 @@ DEFAULT_FOLDER = "sentence-transformers--all-MiniLM-L6-v2"
 MISSING_WARNING = "was not found in the artifacts path"
 
 
-def _save_tokenizer(folder: Path, max_seq_length: int | None = None, **kwargs) -> None:
-    inner = Tokenizer(WordLevel({"[UNK]": 0, "hello": 1, "world": 2}, unk_token="[UNK]"))
+def _save_tokenizer(
+    folder: Path, max_seq_length: int | None = None, with_special_tokens: bool = False, **kwargs
+) -> None:
+    inner = Tokenizer(WordLevel({"[UNK]": 0, "hello": 1, "world": 2, "[CLS]": 3, "[SEP]": 4}, unk_token="[UNK]"))
     inner.pre_tokenizer = Whitespace()
+    if with_special_tokens:
+        inner.post_processor = TemplateProcessing(single="[CLS] $A [SEP]", special_tokens=[("[CLS]", 3), ("[SEP]", 4)])
     PreTrainedTokenizerFast(tokenizer_object=inner, unk_token="[UNK]", **kwargs).save_pretrained(folder)
     if max_seq_length is not None:
         (folder / "sentence_bert_config.json").write_text(json.dumps({"max_seq_length": max_seq_length}))
@@ -122,6 +127,25 @@ def test_max_tokens_falls_back_to_model_max_length(tmp_path: Path, no_hub: None)
     tokenizer = HuggingFaceTokenizer.from_pretrained(model_name=REPO_ID, artifacts_path=tmp_path)
 
     assert tokenizer.get_max_tokens() == 256
+
+
+@pytest.mark.parametrize("config_key", ["max_seq_length", "model_max_length"])
+def test_artifacts_max_tokens_leaves_room_for_special_tokens(tmp_path: Path, no_hub: None, config_key: str) -> None:
+    kwargs = {config_key: 128}
+    _save_tokenizer(tmp_path / REPO_FOLDER, with_special_tokens=True, **kwargs)
+
+    tokenizer = HuggingFaceTokenizer.from_pretrained(model_name=REPO_ID, artifacts_path=tmp_path)
+
+    assert len(tokenizer.get_tokenizer()("hello")["input_ids"]) == tokenizer.count_tokens("hello") + 2
+    assert tokenizer.get_max_tokens() == 126
+
+
+def test_explicit_max_tokens_is_not_reduced_for_special_tokens(tmp_path: Path, no_hub: None) -> None:
+    _save_tokenizer(tmp_path / REPO_FOLDER, max_seq_length=128, with_special_tokens=True)
+
+    tokenizer = HuggingFaceTokenizer.from_pretrained(model_name=REPO_ID, artifacts_path=tmp_path, max_tokens=100)
+
+    assert tokenizer.get_max_tokens() == 100
 
 
 def test_local_tokenizer_without_declared_limit_needs_max_tokens(tmp_path: Path, no_hub: None) -> None:

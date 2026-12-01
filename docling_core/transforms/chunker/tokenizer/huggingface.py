@@ -144,14 +144,24 @@ def _read_max_seq_length(config_path: Path) -> int:
         return int(json.load(f)["max_seq_length"])
 
 
+def _room_for_content(max_seq_length: int, tokenizer: "PreTrainedTokenizerBase") -> int:
+    """Get the number of content tokens that fit in a model input of `max_seq_length` tokens."""
+    try:
+        num_special_tokens = tokenizer.num_special_tokens_to_add()
+    except NotImplementedError:
+        num_special_tokens = 0
+    # max_seq_length includes special tokens; count_tokens excludes them
+    return max_seq_length - num_special_tokens
+
+
 def _resolve_local_max_tokens(local_dir: Path, tokenizer: "PreTrainedTokenizerBase") -> int:
     """Resolve the maximum number of tokens from a local tokenizer folder."""
     config_path = local_dir / _SENTENCE_BERT_CONFIG
     if config_path.is_file():
-        return _read_max_seq_length(config_path)
+        return _room_for_content(_read_max_seq_length(config_path), tokenizer)
     model_max_length = int(tokenizer.model_max_length)
     if 0 < model_max_length <= _MAX_PLAUSIBLE_MODEL_LENGTH:
-        return model_max_length
+        return _room_for_content(model_max_length, tokenizer)
     raise ValueError(f"'{local_dir}' does not declare a maximum sequence length")
 
 
@@ -189,12 +199,7 @@ class HuggingFaceTokenizer(BaseTokenizer):
                 max_seq_length = _read_max_seq_length(Path(config_path))
             except Exception as e:
                 raise RuntimeError("max_tokens could not be determined automatically; please set explicitly.") from e
-            try:
-                num_special_tokens = self.tokenizer.num_special_tokens_to_add()
-            except NotImplementedError:
-                num_special_tokens = 0
-            # max_seq_length includes special tokens; count_tokens excludes them
-            self.max_tokens = max_seq_length - num_special_tokens
+            self.max_tokens = _room_for_content(max_seq_length, self.tokenizer)
         return self
 
     def count_tokens(self, text: str):
