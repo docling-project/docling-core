@@ -2387,11 +2387,17 @@ class DocLangDocDeserializer(BaseDocDeserializer, BaseModel):
     def _consume_otsl_cell_body_parts(
         self, texts: list[Text | Element], start: int
     ) -> tuple[int, list[Text | Element]]:
-        """Collect OTSL cell body fragments until the next structural token."""
+        """Collect OTSL cell body fragments until the next structural token.
+
+        A ``<custom>`` cell head holds metadata, never cell content, and a table cell has no
+        meta to keep it in, so it is skipped.
+        """
         parts: list[Text | Element] = []
         idx = start
         while idx < len(texts) and self._otsl_structural_token(texts[idx]) is None:
-            parts.append(texts[idx])
+            item = texts[idx]
+            if not (isinstance(item, Element) and item.tagName == DocLangToken.CUSTOM.value):
+                parts.append(item)
             idx += 1
         return idx, parts
 

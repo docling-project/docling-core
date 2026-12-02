@@ -1924,6 +1924,44 @@ def test_otsl_real_text_element_remains_rich() -> None:
     assert cell.text == "not literal"
 
 
+def test_custom_head_text_does_not_leak_into_text() -> None:
+    # issue #790: <custom> is element-only metadata, so its text is a meta field, never content
+    xml = (
+        '<doclang version="0.7"><text><custom><vendor__identity>{"id": "x"}</vendor__identity></custom>'
+        "Speaker note prose here.</text></doclang>"
+    )
+    assert_valid_dclg_xml(xml)
+
+    (item,) = DocLangDocDeserializer().deserialize_str(xml).texts
+
+    assert item.text == "Speaker note prose here."
+    assert item.meta is not None
+    assert item.meta.get_custom_part() == {"vendor__identity": '{"id": "x"}'}
+
+
+@pytest.mark.parametrize(
+    "cell_body",
+    [
+        "<custom><vendor__note>meta</vendor__note></custom>prose",
+        '<location value="1"/><location value="2"/><location value="3"/><location value="4"/>'
+        "<custom><vendor__note>meta</vendor__note></custom>prose",
+    ],
+)
+def test_otsl_cell_custom_head_text_does_not_leak_into_cell(cell_body: str) -> None:
+    # a cell token may be followed by an element head for its virtual text; the <custom> part of
+    # that head is metadata and must not become cell text (or turn the cell into a rich cell)
+    xml = f'<doclang version="0.7"><table><fcel/>{cell_body}<fcel/>b<nl/></table></doclang>'
+    assert_valid_dclg_xml(xml)
+
+    doc = DocLangDocDeserializer().deserialize_str(xml)
+
+    cell = doc.tables[0].data.grid[0][0]
+    assert type(cell) is TableCell
+    assert cell.text == "prose"
+    assert doc.tables[0].data.grid[0][1].text == "b"
+    assert all("meta" not in t.text for t in doc.texts)
+
+
 def test_picture_body_table_is_semantic_content_not_chart_tabular():
     """``<table>`` after the preamble is nested picture content, not ``meta.tabular_chart``."""
     doclang = (
