@@ -61,7 +61,7 @@ from docling_core.types.doc.document import (
     TableData,
     TextItem,
 )
-from docling_core.types.doc.labels import DocItemLabel, GraphCellLabel, GraphLinkLabel
+from docling_core.types.doc.labels import DocItemLabel, GraphCellLabel, GraphLinkLabel, GroupLabel
 
 from .test_data_gen_flag import GEN_TEST_DATA
 
@@ -715,6 +715,149 @@ def test_md_list_item_marker_auto_non_ascii(marker, expected):
     assert actual == expected
 
 
+def test_md_list_item_inline_groups():
+    doc = DoclingDocument(name="inline_groups_in_list_items")
+    group = doc.add_list_group()
+    item = doc.add_list_item(text="", parent=group)
+    text = doc.add_group(label=GroupLabel.INLINE, parent=item)
+    doc.add_text(label=DocItemLabel.TEXT, text="Intro with ", parent=text)
+    doc.add_text(label=DocItemLabel.TEXT, text="a link", parent=text, hyperlink="https://example.org")
+    doc.add_list_item(text="nested", parent=doc.add_list_group(parent=item))
+    after = doc.add_group(label=GroupLabel.INLINE, parent=item)
+    doc.add_text(label=DocItemLabel.TEXT, text="After the list, see ", parent=after)
+    doc.add_text(label=DocItemLabel.TEXT, text="the docs", parent=after, hyperlink="https://example.org")
+    plain = doc.add_list_item(text="Plain item", parent=group)
+    para = doc.add_group(label=GroupLabel.INLINE, parent=plain)
+    doc.add_text(label=DocItemLabel.TEXT, text="Second paragraph, see ", parent=para)
+    doc.add_text(label=DocItemLabel.TEXT, text="the docs", parent=para, hyperlink="https://example.org")
+    rich = doc.add_list_item(text="", parent=group)
+    rich_text = doc.add_group(label=GroupLabel.INLINE, parent=rich)
+    doc.add_text(label=DocItemLabel.TEXT, text="Bold", formatting=Formatting(bold=True), parent=rich_text)
+    doc.add_text(label=DocItemLabel.TEXT, text=" item text", parent=rich_text)
+    doc.add_code(text="run command", parent=rich)
+
+    actual = MarkdownDocSerializer(doc=doc).serialize().text
+
+    # Only the inline group holding the text of a list item stays on the item line.
+    # Any other child is a continuation block at the content column of the item.
+    assert actual == (
+        "- Intro with [a link](https://example.org/)\n\n"
+        "  - nested\n\n"
+        "  After the list, see [the docs](https://example.org/)\n\n"
+        "- Plain item\n\n"
+        "  Second paragraph, see [the docs](https://example.org/)\n\n"
+        "- **Bold** item text\n\n"
+        "  ```\n"
+        "  run command\n"
+        "  ```"
+    )
+
+
+@pytest.mark.parametrize("marker", ["-", "*", "1.", "10."])
+@pytest.mark.parametrize("nested", [False, True])
+def test_md_list_item_continuation_blocks(marker, nested):
+    doc = DoclingDocument(name="loose_list")
+    group = doc.add_list_group()
+    if nested:
+        outer = doc.add_list_item(text="Outer", parent=group)
+        group = doc.add_list_group(parent=outer)
+    doc.add_list_item(text="First", marker=marker, parent=group)
+    item = doc.add_list_item(text="Set the key", marker=marker, parent=group)
+    paragraph = doc.add_text(label=DocItemLabel.TEXT, text="Use this value", parent=item)
+    code = doc.add_code(text="export KEY=value\nrun command", parent=item)
+    doc.add_list_item(text="Last", marker=marker, parent=group)
+    doc.add_text(label=DocItemLabel.TEXT, text="Outside")
+
+    indent = " " * (len(marker) + 1)
+    expected = (
+        f"{marker} First\n"
+        f"{marker} Set the key\n\n"
+        f"{indent}Use this value\n\n"
+        f"{indent}```\n"
+        f"{indent}export KEY=value\n"
+        f"{indent}run command\n"
+        f"{indent}```\n\n"
+        f"{marker} Last"
+    )
+    if nested:
+        expected = "- Outer\n" + "\n".join("    " + line if line else "" for line in expected.split("\n"))
+    expected += "\n\nOutside"
+
+    result = MarkdownDocSerializer(doc=doc).serialize()
+
+    assert result.text == expected
+    assert {paragraph.self_ref, code.self_ref} <= {span.item.self_ref for span in result.spans}
+
+
+def test_md_list_item_continuation_last_item():
+    doc = DoclingDocument(name="last_item")
+    item = doc.add_list_item(text="Item", parent=doc.add_list_group())
+    doc.add_text(label=DocItemLabel.TEXT, text="Continuation", parent=item)
+
+    assert doc.export_to_markdown() == "- Item\n\n  Continuation"
+
+
+def test_md_list_item_continuation_empty_text():
+    doc = DoclingDocument(name="empty_text")
+    item = doc.add_list_item(text="", parent=doc.add_list_group())
+    doc.add_text(label=DocItemLabel.TEXT, text="Only a block", parent=item)
+
+    # A blank line after the marker would end the item.
+    assert doc.export_to_markdown() == "- \n  Only a block"
+
+
+def test_md_list_item_continuation_label_filter():
+    doc = DoclingDocument(name="filtered")
+    item = doc.add_list_item(text="Item", parent=doc.add_list_group())
+    doc.add_code(text="hidden", parent=item)
+
+    assert doc.export_to_markdown(labels={DocItemLabel.LIST_ITEM}) == "- Item"
+
+
+def test_md_list_item_continuation_table_and_picture():
+    doc = DoclingDocument(name="table_and_picture")
+    group = doc.add_list_group()
+    item = doc.add_list_item(text="Results", parent=group)
+    table = doc.add_table(data=TableData(num_rows=2, num_cols=2), parent=item)
+    for row_idx, row in enumerate([["Key", "Value"], ["a", "b"]]):
+        for col_idx, text in enumerate(row):
+            doc.add_table_cell(
+                table_item=table,
+                cell=TableCell(
+                    start_row_offset_idx=row_idx,
+                    end_row_offset_idx=row_idx + 1,
+                    start_col_offset_idx=col_idx,
+                    end_col_offset_idx=col_idx + 1,
+                    text=text,
+                    column_header=row_idx == 0,
+                ),
+            )
+    picture = doc.add_picture(parent=item)
+    caption = doc.add_text(label=DocItemLabel.CAPTION, text="Figure 1", parent=picture)
+    picture.captions.append(caption.get_ref())
+    doc.add_list_item(text="Next", parent=group)
+
+    # Every line of a multi-line block is at the content column of the item.
+    assert doc.export_to_markdown() == (
+        "- Results\n\n"
+        "  | Key   | Value   |\n"
+        "  |-------|---------|\n"
+        "  | a     | b       |\n\n"
+        "  Figure 1\n\n"
+        "  <!-- image -->\n\n"
+        "- Next"
+    )
+
+
+def test_md_nested_list_item_with_line_break():
+    doc = DoclingDocument(name="line_break")
+    outer = doc.add_list_item(text="Outer", parent=doc.add_list_group())
+    doc.add_list_item(text="line1\nline2", parent=doc.add_list_group(parent=outer))
+
+    # The list indent applies to every line of a nested item, not only to the first one.
+    assert doc.export_to_markdown() == "- Outer\n    - line1  \n    line2"
+
+
 def test_md_mark_meta_true():
     src = Path("./tests/data/doc/2408.09869v3_enriched.json")
     doc = DoclingDocument.load_from_json(src)
@@ -952,6 +1095,23 @@ def _cell(text: str, row: int, col: int, *, row_span: int = 1, column_header: bo
             ["class label", "% of Total.Train", "% of Total.Test"],
             [["Caption", "2.5", "2.4"]],
             id="stacked-header-with-unmarked-row-label",
+        ),
+        # "Name" spans both header rows; `grid` repeats it in row 1, where it must
+        # not name the column a second time.
+        pytest.param(
+            3,
+            2,
+            [
+                _cell("Name", 0, 0, row_span=2, column_header=True),
+                _cell("Q1", 0, 1, column_header=True),
+                _cell("Jan", 1, 1, column_header=True),
+                _cell("Ann", 2, 0),
+                _cell("5", 2, 1),
+            ],
+            "| Name | Q1 - Jan |\n| - | - |\n| Ann | 5 |",
+            ["Name", "Q1.Jan"],
+            [["Ann", "5"]],
+            id="row-spanning-header-names-its-column-once",
         ),
         pytest.param(
             2,

@@ -42,7 +42,7 @@ from docling_core.types.doc import (
     TabularChartMetaField,
     TextItem,
 )
-from docling_core.types.doc.document import GroupLabel
+from docling_core.types.doc.document import FieldHeadingItem, GroupLabel
 from docling_core.types.doc.labels import CodeLanguageLabel, PictureClassificationLabel
 from tests.doclang_validation import assert_valid_dclg_xml, doclang_validator
 from tests.test_data_gen_flag import GEN_TEST_DATA
@@ -2852,6 +2852,73 @@ def test_empty_code_is_kept() -> None:
     assert [type(t).__name__ for t in doc.texts] == ["CodeItem", "CodeItem"]
     assert all(t.text == "" for t in doc.texts)
     assert not doc.groups
+
+
+@pytest.mark.parametrize(
+    ("label", "level"),
+    [(DocItemLabel.TITLE, None), (DocItemLabel.SECTION_HEADER, 1)],
+)
+def test_empty_heading_survives_roundtrip(label: DocItemLabel, level: int | None) -> None:
+    """An empty title or section header, and its provenance, survives a DocLang round trip."""
+    doc = DoclingDocument(name="t")
+    _add_default_page(doc)
+    prov = _default_prov()
+    if level is None:
+        doc.add_title(text="", prov=prov)
+    else:
+        doc.add_heading(text="", level=level, prov=prov)
+    xml = DocLangDocSerializer(doc=doc).serialize().text
+
+    back = DocLangDocDeserializer().deserialize_str(xml)
+
+    (item,) = back.texts
+    assert item.label == label
+    assert item.text == ""
+    assert getattr(item, "level", None) == level
+    assert len(item.prov) == 1
+    # The 1000 x 1000 page is rescaled to the 512 x 512 DocLang grid.
+    assert item.prov[0].bbox.as_tuple() == pytest.approx((51, 51, 154, 102), abs=1)
+    assert DocLangDocSerializer(doc=back).serialize().text == xml
+
+
+def test_whitespace_only_heading_is_kept() -> None:
+    xml = '<doclang version="0.10"><heading level="2">\n  </heading></doclang>'
+
+    doc = DocLangDocDeserializer().deserialize_str(xml)
+
+    (item,) = doc.texts
+    assert item.label == DocItemLabel.SECTION_HEADER
+    assert item.text == ""
+
+
+def test_threaded_empty_heading_fragment_is_not_a_new_item() -> None:
+    xml = (
+        '<doclang version="0.10">'
+        '<heading level="2"><thread thread_id="a"/>Intro</heading>'
+        '<heading level="2"><thread thread_id="a"/></heading>'
+        "</doclang>"
+    )
+
+    doc = DocLangDocDeserializer().deserialize_str(xml)
+
+    (item,) = doc.texts
+    assert item.text == "Intro"
+
+
+def test_empty_field_heading_survives_roundtrip() -> None:
+    """An empty field heading survives a DocLang round trip."""
+    doc = DoclingDocument(name="t")
+    region = doc.add_field_region()
+    doc.add_field_heading(text="", level=2, parent=region)
+    xml = DocLangDocSerializer(doc=doc).serialize().text
+
+    back = DocLangDocDeserializer().deserialize_str(xml)
+
+    (item,) = back.texts
+    assert isinstance(item, FieldHeadingItem)
+    assert item.text == ""
+    assert item.level == 2
+    assert DocLangDocSerializer(doc=back).serialize().text == xml
 
 
 def _cdata(text: str) -> str:
