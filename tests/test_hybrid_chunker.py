@@ -1,3 +1,5 @@
+import subprocess
+import sys
 from collections import Counter
 from dataclasses import dataclass
 
@@ -16,7 +18,7 @@ from docling_core.transforms.chunker.hierarchical_chunker import (
 )
 from docling_core.transforms.chunker.hybrid_chunker import HybridChunker
 from docling_core.transforms.chunker.tokenizer.base import BaseTokenizer
-from docling_core.transforms.chunker.tokenizer.huggingface import HuggingFaceTokenizer
+from docling_core.transforms.chunker.tokenizer.huggingface import HuggingFaceTokenizer, get_default_tokenizer
 from docling_core.transforms.chunker.tokenizer.openai import OpenAITokenizer
 from docling_core.transforms.serializer.html import HTMLTableSerializer
 from docling_core.transforms.serializer.markdown import (
@@ -321,6 +323,30 @@ def test_deprecated_no_max_tokens():
     )
 
 
+def test_auto_max_tokens_fits_model_input(dl_doc_0):
+    """Chunks sized by the auto-detected `max_tokens` fit the model input, special tokens included."""
+    max_seq_length = 256  # sentence_bert_config.json of all-MiniLM-L6-v2
+
+    tokenizer = HuggingFaceTokenizer(tokenizer=INNER_TOKENIZER)
+    chunker = HybridChunker(tokenizer=tokenizer)
+
+    assert tokenizer.get_max_tokens() == max_seq_length - INNER_TOKENIZER.num_special_tokens_to_add() == 254
+    assert HuggingFaceTokenizer(tokenizer=INNER_TOKENIZER, max_tokens=300).get_max_tokens() == 300
+    for chunk in chunker.chunk(dl_doc=dl_doc_0):
+        assert len(INNER_TOKENIZER(chunker.contextualize(chunk))["input_ids"]) <= max_seq_length
+
+
+def test_auto_max_tokens_without_special_token_count(monkeypatch):
+    """A tokenizer that does not implement `num_special_tokens_to_add` gets the plain `max_seq_length`."""
+
+    def not_implemented(self, pair=False):
+        raise NotImplementedError
+
+    monkeypatch.setattr(type(INNER_TOKENIZER), "num_special_tokens_to_add", not_implemented)
+
+    assert HuggingFaceTokenizer(tokenizer=INNER_TOKENIZER).get_max_tokens() == 256
+
+
 def test_contextualize_altered_delim():
     EXPECTED_OUT_FILE = "tests/data/chunker/2d_out_ser_chunks.json"
 
@@ -493,7 +519,7 @@ def test_chunk_explicit():
     chunker = HybridChunker(
         tokenizer=HuggingFaceTokenizer.from_pretrained(
             model_name="sentence-transformers/all-MiniLM-L6-v2",
-            max_tokens=256,
+            max_tokens=get_default_tokenizer().get_max_tokens(),
         ),
     )
 
@@ -927,6 +953,18 @@ def test_chunk_raises_on_missing_semchunk(monkeypatch):
         list(chunker.chunk(dl_doc=dl_doc))
 
 
+def test_chunkers_import_without_huggingface_hub():
+    """The chunkers and OpenAITokenizer import when huggingface_hub is not installed."""
+    code = (
+        "import sys\n"
+        "sys.modules['huggingface_hub'] = None\n"
+        "from docling_core.transforms.chunker import HierarchicalChunker, HybridChunker\n"
+        "from docling_core.transforms.chunker.tokenizer.openai import OpenAITokenizer\n"
+    )
+    result = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=False, timeout=120)
+    assert result.returncode == 0, result.stderr
+
+
 class _CountingSerializerProxy:
     """Wraps a serializer and counts serialize calls."""
 
@@ -1046,6 +1084,24 @@ class _WordCountTokenizer(_TestTokenizer):
         self.calls += 1
         self.chars += len(text)
         return len(text.split())
+
+
+@pytest.mark.parametrize("level", [None, 1, 3])
+def test_rich_heading_with_body_keeps_hybrid_chunk_context(level: int | None) -> None:
+    """A rich heading with a body paragraph contextualizes the hybrid chunk of that paragraph."""
+    doc = DoclingDocument(name="rich heading")
+    heading = doc.add_title(text="") if level is None else doc.add_heading(text="", level=level)
+    inline = doc.add_inline_group(parent=heading)
+    doc.add_text(label=DocItemLabel.TEXT, text="Heading eq ", parent=inline)
+    doc.add_text(label=DocItemLabel.FORMULA, text="y=2", parent=inline)
+    doc.add_text(label=DocItemLabel.TEXT, text="Body under it.", parent=heading)
+
+    chunker = HybridChunker(tokenizer=_WordCountTokenizer(max_tokens=100))
+    chunks = list(chunker.chunk(doc))
+    assert len(chunks) == 1
+    assert chunks[0].text == "Body under it."
+    assert chunks[0].meta.headings == ["Heading eq $y=2$"]
+    assert chunker.contextualize(chunks[0]) == "Heading eq $y=2$\nBody under it."
 
 
 class _UnderCountingTokenizer(_TestTokenizer):
