@@ -1924,6 +1924,35 @@ def test_otsl_real_text_element_remains_rich() -> None:
     assert cell.text == "not literal"
 
 
+@pytest.mark.parametrize(
+    ("token", "column_header", "row_header", "row_section"),
+    [
+        ("ched", True, False, False),
+        ("rhed", False, True, False),
+        ("srow", False, False, True),
+        ("corn", True, True, False),
+    ],
+)
+def test_rich_table_cell_keeps_header_flags(
+    token: str, column_header: bool, row_header: bool, row_section: bool
+) -> None:
+    dt = f"""<doclang version="0.10">
+  <table>
+    <{token}/>
+    <formula>E_T</formula>
+    <nl/>
+  </table>
+</doclang>"""
+    assert_valid_dclg_xml(dt)
+
+    doc = DocLangDocDeserializer().deserialize_str(dt)
+    cell = doc.tables[0].data.grid[0][0]
+
+    assert isinstance(cell, RichTableCell)
+    assert (cell.column_header, cell.row_header, cell.row_section) == (column_header, row_header, row_section)
+    assert DocLangDocSerializer(doc=doc).serialize().text.strip() == dt.strip()
+
+
 def test_picture_body_table_is_semantic_content_not_chart_tabular():
     """``<table>`` after the preamble is nested picture content, not ``meta.tabular_chart``."""
     doclang = (

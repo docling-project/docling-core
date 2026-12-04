@@ -2548,6 +2548,9 @@ class DocLangDocDeserializer(BaseDocDeserializer, BaseModel):
                                 start_col_offset_idx=c_idx + col_offset,
                                 end_col_offset_idx=c_idx + col_span + col_offset,
                                 ref=cell_group.get_ref(),
+                                column_header=t in [ched, corn],
+                                row_header=t in [rhed, corn],
+                                row_section=t == srow,
                                 bbox=cell_bbox,
                             )
                         )
