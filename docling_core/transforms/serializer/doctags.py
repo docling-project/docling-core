@@ -689,3 +689,8 @@ class DocTagsDocSerializer(DocSerializer):
     def requires_page_break(self):
         """Whether to add page breaks."""
         return self.params.add_page_break
+
+    @override
+    def _requires_page_break_for(self, params: CommonParams) -> bool:
+        """Whether to add page breaks for a call with the given merged params."""
+        return isinstance(params, DocTagsParams) and params.add_page_break

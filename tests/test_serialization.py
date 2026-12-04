@@ -643,6 +643,19 @@ def test_md_serialize_param_patch_controls_footnote_escaping():
     assert patched == ctor
 
 
+@pytest.mark.parametrize(("ctor", "call"), [(None, _PAGE_BREAK), (_PAGE_BREAK, None)])
+def test_md_serialize_param_patch_controls_page_break(ctor, call):
+    """A per-call page_break_placeholder behaves like the same value given at construction."""
+    doc = _make_paged_doc([("page one", 1), ("page two", 2)], as_list=False, num_pages=2)
+    serializer = MarkdownDocSerializer(doc=doc, params=MarkdownParams(page_break_placeholder=ctor))
+    original = serializer.serialize().text
+
+    expected = MarkdownDocSerializer(doc=doc, params=MarkdownParams(page_break_placeholder=call)).serialize().text
+    assert (_PAGE_BREAK in expected) == (call is not None)
+    assert serializer.serialize(page_break_placeholder=call).text == expected
+    assert serializer.serialize().text == original
+
+
 def test_html_serialize_param_patch_reaches_text_formatting():
     """Per-call serialize() patches apply to HTML text formatting."""
     doc = DoclingDocument(name="test")
