@@ -381,6 +381,26 @@ def _track_with_cue(doc: DoclingDocument, **track_kwargs) -> TrackItem:
     return track
 
 
+def test_track_footnotes_are_written_and_read_back():
+    doc = DoclingDocument(name="doc")
+    track = _track_with_cue(doc)
+    for text in ("First note", "Second note"):
+        track.footnotes.append(doc.add_text(label=DocItemLabel.FOOTNOTE, text=text).get_ref())
+
+    xml = DocLangDocSerializer(doc=doc).serialize().text
+    validate_dclg_xml(xml)
+    assert "<group>" in xml
+    assert "<footnote>First note</footnote>" in xml
+    assert "<footnote>Second note</footnote>" in xml
+
+    back = DocLangDocDeserializer().deserialize_str(xml)
+    assert len(back.tracks) == 1
+    footnotes = [ref.resolve(back) for ref in back.tracks[0].footnotes]
+    assert [note.text for note in footnotes] == ["First note", "Second note"]
+    assert all(note.label == DocItemLabel.FOOTNOTE for note in footnotes)
+    assert DocLangDocSerializer(doc=back).serialize().text == xml
+
+
 def test_cues_take_the_layer_of_their_track():
     doc = DocLangDocDeserializer().deserialize_str(
         '<doclang version="0.10"><track><layer value="furniture"/><bdiv/><seconds value="0"/>hi</track></doclang>'

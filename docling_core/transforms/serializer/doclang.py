@@ -2294,10 +2294,20 @@ def _serialize_track(
         **kwargs,
     )
     inner = head + cover + cues
-    if not inner and params.suppress_empty_elements:
+    before, after = _serialize_floating_satellites(
+        item=item, doc_serializer=doc_serializer, doc=doc, params=params, **kwargs
+    )
+    if not inner and not (before or after) and params.suppress_empty_elements:
         _release_track(doc_serializer, item.self_ref)
         return create_ser_result()
-    return create_ser_result(text=_wrap(text=inner, wrap_tag=DocLangToken.TRACK.value), span_source=item)
+    track_text = _wrap(text=inner, wrap_tag=DocLangToken.TRACK.value)
+    if before or after:
+        # Wrap the host with its satellites so that they can be re-attached on deserialization.
+        track_text = _wrap(
+            text="".join(r.text for r in before) + track_text + "".join(r.text for r in after),
+            wrap_tag=DocLangToken.GROUP.value,
+        )
+    return create_ser_result(text=track_text, span_source=[create_ser_result(span_source=item), *before, *after])
 
 
 def _claim_track(doc_serializer: BaseDocSerializer, key: str) -> None:
