@@ -87,9 +87,53 @@ SAFE_HYPERLINK_SCHEMES: Final[frozenset[str]] = frozenset(
 )
 """URI schemes that are serialized as live hyperlinks; other schemes keep only the link text."""
 
-_URI_SCHEME_RE: Final[re.Pattern[str]] = re.compile(r"([A-Za-z][A-Za-z0-9+.\-]*):")
+_URI_SCHEME: Final[str] = r"[A-Za-z][A-Za-z0-9+.\-]*"
+"""A scheme: `ALPHA *( ALPHA / DIGIT / "+" / "-" / "." )`."""
+
+_URI_PCT_ENCODED: Final[str] = r"%[0-9A-Fa-f]{2}"
+"""A complete percent escape, the only spelling a `%` may have in a destination."""
+
+_URI_USERINFO: Final[str] = rf"(?:[^%@\[\]/?#]|{_URI_PCT_ENCODED})*"
+"""The part of an authority before its `@`."""
+
+_URI_IP_LITERAL: Final[str] = r"\[[^\]]*\]"
+"""A bracketed host, whose content the reference validator does not inspect."""
+
+_URI_REG_NAME: Final[str] = rf"(?:[^%@\[\]/?#:]|{_URI_PCT_ENCODED})*"
+"""An unbracketed host; a `:` here ends it and starts the port."""
+
+_URI_AUTHORITY: Final[str] = rf"(?:{_URI_USERINFO}@)?(?:{_URI_IP_LITERAL}|{_URI_REG_NAME})(?::[0-9]+)?"
+"""`[ userinfo "@" ] host [ ":" port ]`, where a port is digits only."""
+
+_URI_SEGMENT: Final[str] = rf"(?:[^%\[\]/?#]|{_URI_PCT_ENCODED})*"
+"""One path segment."""
+
+_URI_FIRST_SEGMENT: Final[str] = rf"(?:[^%\[\]/?:#]|{_URI_PCT_ENCODED})*"
+"""The first segment of a reference without a scheme, where a `:` would read as one."""
+
+_URI_QUERY: Final[str] = rf"(?:[^%\[\]#]|{_URI_PCT_ENCODED})*"
+"""A query, which may hold `:` and `/` but no brackets or a second `#`."""
+
+_URI_FRAGMENT: Final[str] = rf"(?:[^%#]|{_URI_PCT_ENCODED})*"
+"""A fragment, which the reference validator leaves alone apart from `%` and `#`."""
+
+_ANY_URI_RE: Final[re.Pattern[str]] = re.compile(
+    # A reference is an authority and a path, a scheme and a path, or a relative path.
+    # `//` always starts an authority, so the last two forms cannot read one as a path.
+    r"\A(?:"
+    rf"(?:{_URI_SCHEME}:)?//{_URI_AUTHORITY}(?:/{_URI_SEGMENT})*"
+    rf"|{_URI_SCHEME}:(?!//)(?:{_URI_SEGMENT}(?:/{_URI_SEGMENT})*)?"
+    rf"|(?!//){_URI_FIRST_SEGMENT}(?:/{_URI_SEGMENT})*"
+    rf")(?:\?{_URI_QUERY})?(?:#{_URI_FRAGMENT})?\Z"
+)
+"""A URI reference, as accepted by `xs:anyURI` implementations such as libxml2."""
+
+_URI_SCHEME_RE: Final[re.Pattern[str]] = re.compile(rf"({_URI_SCHEME}):")
 _URI_IGNORED_CHARS_RE: Final[re.Pattern[str]] = re.compile(r"[\t\r\n]")
 _URI_LEADING_CHARS: Final[str] = "".join(chr(c) for c in range(0x21))
+
+_XML_UNREPRESENTABLE_RE: Final[re.Pattern[str]] = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
+"""Characters that XML 1.0 cannot carry in an attribute value, not even escaped."""
 
 _MD_DESTINATION_UNSAFE_RE: Final[re.Pattern[str]] = re.compile(r"[\x00-\x20\x7f()<>\"\\]")
 _MD_ENTITY_RE: Final[re.Pattern[str]] = re.compile(r"&(?=#?\w+;)")
@@ -320,6 +364,33 @@ def hyperlink_uri(hyperlink: AnyUrl | PurePath) -> str:
     if isinstance(hyperlink, PurePath):
         return hyperlink.as_posix()
     return str(hyperlink)
+
+
+def is_valid_any_uri(uri: str) -> bool:
+    """Tell whether a hyperlink destination can be written as an `xs:anyURI` value.
+
+    Hyperlink destinations come from the converted document, where `Path` accepts
+    any string, e.g. the text of an image attribution that a PDF author used as the
+    target of a link. Such a value cannot be repaired by escaping, so a destination
+    that fails this check has to be left out of the markup instead of being written
+    to an `href` or a `src` attribute, which would make the whole document invalid.
+
+    The grammar is the one of the reference XSD validator, which is looser than
+    RFC 3986 about characters (a space is accepted, since `xs:anyURI` maps it to its
+    percent-encoded form) and strict about structure: a well-formed scheme, a single
+    `#`, complete percent escapes, a port made of digits, and `[`/`]` only around a
+    host. A destination that XML cannot represent is rejected as well, since it could
+    not be written at all.
+
+    Args:
+        uri: The hyperlink destination, e.g. as returned by `hyperlink_uri`.
+
+    Returns:
+        `True` if the destination can be written as an `xs:anyURI` attribute value.
+    """
+    if _XML_UNREPRESENTABLE_RE.search(uri):
+        return False
+    return _ANY_URI_RE.match(uri.lstrip(_URI_LEADING_CHARS)) is not None
 
 
 def is_safe_hyperlink(uri: str) -> bool:
