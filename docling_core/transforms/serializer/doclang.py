@@ -7,6 +7,7 @@ written without ``<chapter>`` and per-cue ``<audio>``, which have no counterpart
 
 import base64
 import copy
+import logging
 import re
 import warnings
 import xml.etree.ElementTree as ET
@@ -15,7 +16,7 @@ from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from enum import Enum
-from functools import cached_property
+from functools import cached_property, lru_cache
 from io import BytesIO
 from pathlib import Path, PurePath
 from typing import Annotated, Any, Optional, Union, cast
@@ -81,6 +82,7 @@ from docling_core.transforms.serializer.common import (
     _PageBreakNode,
     _PageBreakSerResult,
     create_ser_result,
+    encode_iri_reference,
     hyperlink_uri,
 )
 from docling_core.types.doc import (
@@ -146,6 +148,8 @@ __all__ = [
     "LayerMode",
     "WrapMode",
 ]
+
+_logger = logging.getLogger(__name__)
 
 
 def _create_page_break_markup(node: _PageBreakNode) -> str:
@@ -355,13 +359,35 @@ def _create_src_token(*, uri: str) -> str:
 
 def _image_src_uri(*, item: FloatingItem, doc: DoclingDocument, params: DocLangParams) -> str | None:
     """Return the ``<src>`` URI of the image of a floating item for the image mode, if any."""
-    if params.image_mode in [ImageRefMode.REFERENCED, ImageRefMode.EMBEDDED] and item.image and item.image.uri:
-        return str(item.image.uri)
-    if params.image_mode == ImageRefMode.EMBEDDED and (img := item.get_image(doc)):
-        buffer = BytesIO()
-        _normalize_image_for_png(img).save(buffer, format="PNG")
-        return f"data:image/png;base64,{base64.b64encode(buffer.getvalue()).decode('utf-8')}"
-    return None
+    if params.image_mode not in [ImageRefMode.REFERENCED, ImageRefMode.EMBEDDED]:
+        return None
+    if item.image and item.image.uri:
+        uri = encode_iri_reference(hyperlink_uri(item.image.uri))
+        if uri is not None:
+            return uri
+        if params.image_mode == ImageRefMode.REFERENCED:
+            _logger.warning("Dropping an image reference that is not a valid IRI reference: %r", str(item.image.uri))
+            return None
+        # Only this fallback tolerates an unreadable image; a page crop raises as before.
+        try:
+            img = item.get_image(doc)
+        except (OSError, ValueError):
+            img = None
+        if img is None:
+            _logger.warning(
+                "Dropping an image whose reference is not a valid IRI reference and whose image cannot be read: %r",
+                str(item.image.uri),
+            )
+            return None
+    elif params.image_mode == ImageRefMode.EMBEDDED:
+        img = item.get_image(doc)
+    else:
+        return None
+    if img is None:
+        return None
+    buffer = BytesIO()
+    _normalize_image_for_png(img).save(buffer, format="PNG")
+    return f"data:image/png;base64,{base64.b64encode(buffer.getvalue()).decode('utf-8')}"
 
 
 def _create_href_token(*, uri: str) -> str:
@@ -372,9 +398,16 @@ def _create_href_token(*, uri: str) -> str:
     )
 
 
+@lru_cache(maxsize=256)
+def _warn_hyperlink_dropped(uri: str) -> None:
+    """Warn about a dropped destination once, as a run is serialized once per enclosing group."""
+    _logger.warning("Dropping a hyperlink that is not a valid IRI reference: %r", uri)
+
+
 def _text_item_hyperlink_uri(item: DocItem) -> str | None:
+    """Return the hyperlink of a text item as an IRI reference, or `None` when it cannot be written as one."""
     if isinstance(item, TextItem) and item.hyperlink is not None:
-        return hyperlink_uri(item.hyperlink)
+        return encode_iri_reference(hyperlink_uri(item.hyperlink))
     return None
 
 
@@ -1290,6 +1323,8 @@ class DocLangTextSerializer(BaseModel, BaseTextSerializer):
         # An href applies to all content of its element. A linked run needs its own
         # element head, unless the enclosing element carries the link (_shared_href).
         href_uri = _text_item_hyperlink_uri(item)
+        if href_uri is None and isinstance(item, TextItem) and item.hyperlink is not None:
+            _warn_hyperlink_dropped(hyperlink_uri(item.hyperlink))
         parent_group = item.parent.resolve(doc) if is_inline_scope and item.parent else None
         if isinstance(parent_group, InlineGroup) and href_uri == _shared_href(group=parent_group, doc=doc):
             href_uri = None

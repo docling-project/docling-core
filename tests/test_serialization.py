@@ -2917,11 +2917,11 @@ def test_markdown_hyperlink_destination_is_encoded(hyperlink: Path, expected: st
 
 
 def test_doclang_hyperlink_stays_inside_href_attribute():
-    """The DocLang output remains well-formed XML and round-trips the destination."""
+    """The DocLang output remains well-formed XML, with the payload percent-encoded in the attribute."""
     payload = Path('x"><script>1</script><a href="')
     root = ET.fromstring(_doc_with_hyperlink(payload).export_to_doclang())
 
-    assert [el.get("uri") for el in root.iter("href")] == [payload.as_posix()]
+    assert [el.get("uri") for el in root.iter("href")] == ["x%22%3E%3Cscript%3E1%3C/script%3E%3Ca%20href=%22"]
     assert not list(root.iter("script"))
 
 
@@ -2961,13 +2961,13 @@ def test_markdown_embedded_data_uri_is_encoded():
 
 
 def test_doclang_src_stays_inside_attribute():
-    """The DocLang output remains well-formed XML and round-trips the image URI."""
+    """The DocLang output remains well-formed XML, with the image URI percent-encoded in the attribute."""
     uri = Path('a"<b>.png')
     doc = DoclingDocument(name="x")
     doc.add_picture(image=_image_ref(uri))
     root = ET.fromstring(doc.export_to_doclang(image_mode=ImageRefMode.REFERENCED))
 
-    assert [el.get("uri") for el in root.iter("src")] == [str(uri)]
+    assert [el.get("uri") for el in root.iter("src")] == ["a%22%3Cb%3E.png"]
 
 
 def test_doclang_serialize_param_patch_controls_formatting():

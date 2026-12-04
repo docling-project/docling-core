@@ -6,7 +6,7 @@ import sys
 import warnings
 from abc import abstractmethod
 from collections.abc import Iterable
-from functools import cached_property
+from functools import cached_property, lru_cache
 from pathlib import Path, PurePath
 from typing import Annotated, Any, ClassVar, Final, Optional, Union
 from urllib.parse import quote, urlsplit, urlunsplit
@@ -87,7 +87,97 @@ SAFE_HYPERLINK_SCHEMES: Final[frozenset[str]] = frozenset(
 )
 """URI schemes that are serialized as live hyperlinks; other schemes keep only the link text."""
 
-_URI_SCHEME_RE: Final[re.Pattern[str]] = re.compile(r"([A-Za-z][A-Za-z0-9+.\-]*):")
+_URI_SCHEME: Final[str] = r"[A-Za-z][A-Za-z0-9+.\-]*"
+"""A scheme: `ALPHA *( ALPHA / DIGIT / "+" / "-" / "." )`."""
+
+_IRI_PCT_ENCODED: Final[str] = r"%[0-9A-Fa-f]{2}"
+"""A complete percent escape, the only spelling a `%` may have in a destination."""
+
+_IRI_PCHAR: Final[str] = r"[A-Za-z0-9\-._~!$&'()*+,;=:@]"
+"""ASCII characters of a path segment: unreserved, sub-delims, `:` and `@`."""
+
+_IRI_USERINFO: Final[str] = rf"(?:[A-Za-z0-9\-._~!$&'()*+,;=:]|{_IRI_PCT_ENCODED})*"
+"""The part of an authority before its `@`."""
+
+_IRI_IP_LITERAL: Final[str] = r"\[[0-9A-Za-z:._~!$&'()*+,;=\-]*\]"
+"""A bracketed host, i.e. an IP literal."""
+
+_IRI_REG_NAME: Final[str] = rf"(?:[A-Za-z0-9\-._~!$&'()*+,;=]|{_IRI_PCT_ENCODED})*"
+"""An unbracketed host; a `:` here ends it and starts the port."""
+
+_IRI_AUTHORITY: Final[str] = rf"(?:{_IRI_USERINFO}@)?(?:{_IRI_IP_LITERAL}|{_IRI_REG_NAME})(?::[0-9]*)?"
+"""`[ userinfo "@" ] host [ ":" port ]`, where a port is digits."""
+
+_IRI_SEGMENT: Final[str] = rf"(?:{_IRI_PCHAR}|{_IRI_PCT_ENCODED})*"
+"""One path segment."""
+
+_IRI_FIRST_SEGMENT: Final[str] = rf"(?:[A-Za-z0-9\-._~!$&'()*+,;=@]|{_IRI_PCT_ENCODED})*"
+"""The first segment of a reference without a scheme, where a `:` would read as one."""
+
+_IRI_QUERY: Final[str] = rf"(?:[A-Za-z0-9\-._~!$&'()*+,;=:@/?]|{_IRI_PCT_ENCODED})*"
+"""A query, which may also hold `:` and `/`, but no `#`."""
+
+_IRI_ASCII_RE: Final[re.Pattern[str]] = re.compile(
+    # A reference is an authority and a path, a scheme and a path, or a relative path.
+    # `//` always starts an authority, so the last two forms cannot read one as a path.
+    r"\A(?:"
+    rf"(?:{_URI_SCHEME}:)?//{_IRI_AUTHORITY}(?:/{_IRI_SEGMENT})*"
+    rf"|{_URI_SCHEME}:(?!//)(?:{_IRI_SEGMENT}(?:/{_IRI_SEGMENT})*)?"
+    rf"|(?!//){_IRI_FIRST_SEGMENT}(?:/{_IRI_SEGMENT})*"
+    rf")(?:\?{_IRI_QUERY})?(?:#{_IRI_QUERY})?\Z"
+)
+"""The ASCII structure of an IRI reference, i.e. of a URI reference (RFC 3986, RFC 3987)."""
+
+_IRI_UCSCHAR_RANGES: Final[tuple[tuple[int, int], ...]] = (
+    (0x00A0, 0xD7FF),
+    (0xF900, 0xFDCF),
+    (0xFDF0, 0xFFEF),
+    (0x10000, 0x1FFFD),
+    (0x20000, 0x2FFFD),
+    (0x30000, 0x3FFFD),
+    (0x40000, 0x4FFFD),
+    (0x50000, 0x5FFFD),
+    (0x60000, 0x6FFFD),
+    (0x70000, 0x7FFFD),
+    (0x80000, 0x8FFFD),
+    (0x90000, 0x9FFFD),
+    (0xA0000, 0xAFFFD),
+    (0xB0000, 0xBFFFD),
+    (0xC0000, 0xCFFFD),
+    (0xD0000, 0xDFFFD),
+    (0xE1000, 0xEFFFD),
+)
+"""`ucschar`, the non-ASCII characters an IRI may contain literally (RFC 3987)."""
+
+_IRI_ALLOWED_ASCII: Final[frozenset[str]] = frozenset(
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~!$&'()*+,;=:@/?#[]%"
+)
+"""ASCII characters that may appear literally in an IRI reference."""
+
+_IRI_BAD_PERCENT_RE: Final[re.Pattern[str]] = re.compile(r"%(?![0-9A-Fa-f]{2})")
+"""A `%` that does not start a complete escape, i.e. a literal percent sign."""
+
+_IRI_SEGMENT_END_RE: Final[re.Pattern[str]] = re.compile(r"[/?#]")
+"""The first character after the path segment in progress, i.e. where the next component starts."""
+
+_IRI_SCHEME_ONLY_RE: Final[re.Pattern[str]] = re.compile(_URI_SCHEME)
+"""A string that reads as a scheme, i.e. whose leading `:` starts an absolute reference."""
+
+_IRI_AUTHORITY_START_RE: Final[re.Pattern[str]] = re.compile(rf"\A(?:{_URI_SCHEME}:)?//")
+"""A reference that starts with an authority, i.e. whose host is written after `//`."""
+
+_IRI_DATA_URI_RE: Final[re.Pattern[str]] = re.compile(
+    r"data:(?!//)[A-Za-z0-9\-._~!$&'()*+;=:@/]*;base64,[A-Za-z0-9+/=]*"
+)
+"""A base64 `data:` URI whose media type is a plain path, never an authority; always a valid IRI reference."""
+
+_IRI_CACHE_SIZE: Final[int] = 4096
+"""Entries kept by `_encode_iri_reference_cached`; one per distinct destination of a group."""
+
+_IRI_CACHEABLE_LENGTH: Final[int] = 4096
+"""Longest destination cached; a large payload is encoded again instead of being pinned in memory."""
+
+_URI_SCHEME_RE: Final[re.Pattern[str]] = re.compile(rf"({_URI_SCHEME}):")
 _URI_IGNORED_CHARS_RE: Final[re.Pattern[str]] = re.compile(r"[\t\r\n]")
 _URI_LEADING_CHARS: Final[str] = "".join(chr(c) for c in range(0x21))
 
@@ -320,6 +410,133 @@ def hyperlink_uri(hyperlink: AnyUrl | PurePath) -> str:
     if isinstance(hyperlink, PurePath):
         return hyperlink.as_posix()
     return str(hyperlink)
+
+
+def _is_iri_ucschar(char: str) -> bool:
+    """Whether a non-ASCII character may appear literally in an IRI (RFC 3987 `ucschar`)."""
+    codepoint = ord(char)
+    return any(low <= codepoint <= high for low, high in _IRI_UCSCHAR_RANGES)
+
+
+def is_valid_iri_reference(value: str) -> bool:
+    """Tell whether a hyperlink destination is a valid IRI reference.
+
+    Hyperlink destinations come from the converted document, where `Path` accepts any
+    string, e.g. the text of an image attribution that a PDF author used as the target
+    of a link. DocLang defines the `uri` attribute of `<href>` and `<src>` as an IRI
+    reference (RFC 3987), so that is the rule the serializer follows;
+    `encode_iri_reference` repairs a destination that does not satisfy it.
+
+    The check is conservative for `iprivate` characters (U+E000 to U+F8FF): RFC 3987
+    allows them literally in a query, but they are rejected here and percent-encoded by
+    `encode_iri_reference`, which is always a valid spelling.
+
+    Args:
+        value: The hyperlink destination, e.g. as returned by `hyperlink_uri`.
+
+    Returns:
+        `True` if the value is an IRI reference, absolute or relative.
+    """
+    if not value.isascii():
+        if not all(_is_iri_ucschar(char) for char in value if not char.isascii()):
+            return False
+        # A `ucschar` is allowed wherever an ASCII unreserved character is. Substitute
+        # `_` (unreserved, but neither ALPHA nor DIGIT, hence neither a scheme start nor
+        # a hex digit) so that a non-ASCII character cannot be read as either.
+        value = "".join("_" if not char.isascii() else char for char in value)
+    return _IRI_ASCII_RE.match(value) is not None
+
+
+def encode_iri_reference(value: str) -> str | None:
+    """Return a hyperlink destination as an IRI reference, percent-encoding what it cannot hold.
+
+    A destination that is not a valid IRI reference is repaired where that is possible:
+    a `%` that does not start an escape becomes `%25`, a `#` after the first one becomes
+    `%23`, a `:` that would read as a scheme is escaped, a bracket outside an IP literal
+    is escaped, and any other character an IRI cannot carry is percent-encoded. A value
+    that is already a valid IRI reference is returned unchanged, so encoding is
+    idempotent. It is not lossless: a literal `%XX` in a destination is indistinguishable
+    from an escape, so it is kept and decoded as one on the way back.
+
+    Args:
+        value: The hyperlink destination, e.g. as returned by `hyperlink_uri`.
+
+    Returns:
+        The destination as an IRI reference, or `None` when it cannot be made one, for
+        example because it contains a lone surrogate.
+    """
+    # A base64 `data:` URI is a valid reference on its own; checking it here keeps a
+    # multi-megabyte payload out of the cache and out of the character-by-character path.
+    if value.startswith("data:") and _IRI_DATA_URI_RE.fullmatch(value) is not None:
+        return value
+    if len(value) > _IRI_CACHEABLE_LENGTH:
+        return _encode_iri_reference(value)
+    # The serializer encodes the same run once per enclosing group (see `_shared_href`),
+    # so the cache runs the encoder once per distinct destination and leaves a lookup,
+    # rather than the grammar and repair, on the repeated calls.
+    return _encode_iri_reference_cached(value)
+
+
+@lru_cache(maxsize=_IRI_CACHE_SIZE)
+def _encode_iri_reference_cached(value: str) -> str | None:
+    """Return `encode_iri_reference(value)`, remembering the result for the next run."""
+    return _encode_iri_reference(value)
+
+
+def _encode_iri_reference(value: str) -> str | None:
+    """Return a hyperlink destination as an IRI reference, percent-encoding what it cannot hold."""
+    if is_valid_iri_reference(value):
+        return value
+    repaired = _repair_iri_reference(value)
+    return repaired if repaired is not None and is_valid_iri_reference(repaired) else None
+
+
+def _repair_iri_reference(value: str) -> str | None:
+    """Percent-encode the parts of a destination that an IRI reference cannot carry literally."""
+    # A `%` that does not start a complete escape is a literal percent sign.
+    value = _IRI_BAD_PERCENT_RE.sub("%25", value)
+    # Only the first `#` delimits the fragment.
+    head, separator, fragment = value.partition("#")
+    value = head + separator + fragment.replace("#", "%23")
+    # A `:` in the first segment of a reference without a scheme would be read as a scheme.
+    segment_end = _IRI_SEGMENT_END_RE.search(value)
+    end = segment_end.start() if segment_end is not None else len(value)
+    first_segment = value[:end]
+    colon = first_segment.find(":")
+    if colon != -1 and _IRI_SCHEME_ONLY_RE.fullmatch(first_segment[:colon]) is None:
+        value = first_segment.replace(":", "%3A") + value[end:]
+    # `[` and `]` are only allowed around the host of an authority.
+    start = stop = 0
+    if (authority := _IRI_AUTHORITY_START_RE.match(value)) is not None:
+        start = authority.end()
+        tail = _IRI_SEGMENT_END_RE.search(value, start)
+        stop = tail.start() if tail is not None else len(value)
+    value = (
+        value[:start].replace("[", "%5B").replace("]", "%5D")
+        + value[start:stop]
+        + value[stop:].replace("[", "%5B").replace("]", "%5D")
+    )
+    encoded: list[str] = []
+    for char in value:
+        if char.isascii():
+            encoded.append(char if char in _IRI_ALLOWED_ASCII else f"%{ord(char):02X}")
+            continue
+        if _is_iri_ucschar(char):
+            encoded.append(char)
+            continue
+        escaped = _percent_encode(char)
+        if escaped is None:
+            return None
+        encoded.append(escaped)
+    return "".join(encoded)
+
+
+def _percent_encode(char: str) -> str | None:
+    """Percent-encode one character as UTF-8, or `None` when it is a lone surrogate."""
+    try:
+        return quote(char, safe="")
+    except UnicodeEncodeError:
+        return None
 
 
 def is_safe_hyperlink(uri: str) -> bool:
