@@ -1,8 +1,27 @@
+import json
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Any
 
-from pydantic import AliasChoices, Field
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic import AliasChoices, Field, field_validator
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+
+
+def _parse_str_list(value: Any) -> Any:
+    """Parse a list setting given as a string: a JSON array or comma-separated values.
+
+    Non-string values are returned unchanged for the field validation.
+    """
+    if not isinstance(value, str):
+        return value
+    text = value.strip()
+    if not text:
+        return []
+    if text.startswith("["):
+        parsed = json.loads(text)
+        if not isinstance(parsed, list):
+            raise ValueError("expected a JSON array")
+        return [str(item) for item in parsed]
+    return [item.strip() for item in text.split(",") if item.strip()]
 
 
 class CoreSettings(BaseSettings):
@@ -31,9 +50,11 @@ class CoreSettings(BaseSettings):
     ] = False
     allowed_private_ips: Annotated[
         list[str],
+        NoDecode,
         Field(
             description=(
                 "List of IP addresses and/or CIDR ranges that bypass SSRF protection. "
+                "In the environment, give a JSON array or a comma-separated list. "
                 "Defaults to empty, which preserves full SSRF protection."
             ),
             examples=[
@@ -41,6 +62,34 @@ class CoreSettings(BaseSettings):
             ],
         ),
     ] = []
+    allowed_private_hosts: Annotated[
+        list[str],
+        NoDecode,
+        Field(
+            description=(
+                "List of hostnames, as `host` or `host:port`, whose private, loopback or "
+                "link-local addresses bypass SSRF protection, e.g. a service name on a "
+                "Docker Compose network or a Kubernetes Service. The URL hostname must "
+                "match exactly (case-insensitive, trailing dot ignored, no wildcards); "
+                "an entry with a port matches only that port, and a URL without a port "
+                "uses the scheme default. IP literals are ignored here, use "
+                "allowed_private_ips for them. Each redirect hop is checked on its own "
+                "hostname, and connections stay pinned to the validated address. "
+                "An entry trusts the DNS answers for that name: whoever controls them "
+                "can point it to any private address. "
+                "In the environment, give a JSON array or a comma-separated list. "
+                "Defaults to empty, which preserves full SSRF protection."
+            ),
+            examples=[
+                ["minio:9000", "my-service.my-namespace.svc.cluster.local"],
+            ],
+        ),
+    ] = []
+
+    @field_validator("allowed_private_ips", "allowed_private_hosts", mode="before")
+    @classmethod
+    def _split_str_list(cls, value: Any) -> Any:
+        return _parse_str_list(value)
 
     max_table_cells: Annotated[
         int,
