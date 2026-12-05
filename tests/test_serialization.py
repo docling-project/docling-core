@@ -703,6 +703,10 @@ def test_md_list_item_markers(sample_doc):
         pytest.param("①", "- ① item", id="enclosed-circle"),
         pytest.param("壹、", "- 壹、 item", id="cjk-legal"),
         pytest.param("•", "- item", id="bullet-glyph"),
+        # CommonMark list markers only accept ASCII digits (Python's \d also matches other digits).
+        pytest.param("3.", "3. item", id="ascii-digits"),
+        pytest.param("\u0967.", "- \u0967. item", id="devanagari-digits"),
+        pytest.param("\uff13.", "- \uff13. item", id="fullwidth-digits"),
     ],
 )
 def test_md_list_item_marker_auto_non_ascii(marker, expected):
