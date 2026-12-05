@@ -214,7 +214,8 @@ class LaTeXTextSerializer(BaseModel, BaseTextSerializer):
                         hyperlink=item.hyperlink,
                         **kwargs,
                     )
-                text_part = f"\\item {text}"
+                # `{}` keeps a leading `[` from being read as \item's optional label
+                text_part = f"\\item {{}}{text}" if text.startswith("[") else f"\\item {text}"
                 post_process = False
             elif isinstance(item, TitleItem):
                 # Emit document title using \title{...}
