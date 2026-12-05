@@ -479,7 +479,10 @@ class MarkdownTextSerializer(BaseModel, BaseTextSerializer):
             escape_underscores = False
         elif params.wrap_width:
             # although wrapping is not guaranteed if post-processing makes changes
-            text_part = textwrap.fill(text, width=params.wrap_width)
+            # inline runs carry their own edge whitespace, which fill drops
+            core = text.strip() if is_inline_scope else text
+            start = text.index(core)
+            text_part = text[:start] + textwrap.fill(core, width=params.wrap_width) + text[start + len(core) :]
         else:
             # Apply GFM hard line breaks: single \n -> "  \n", \n\n preserved.
             text_part = self._md_line_breaks(text)
