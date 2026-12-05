@@ -15,6 +15,7 @@ from docling_core.transforms.chunker.hierarchical_chunker import (
     ChunkingSerializerProvider,
     DocChunk,
     HierarchicalChunker,
+    TripletTableSerializer,
 )
 from docling_core.transforms.chunker.hybrid_chunker import HybridChunker
 from docling_core.transforms.chunker.tokenizer.base import BaseTokenizer
@@ -1688,3 +1689,52 @@ def test_split_using_plain_text_no_headings_avoids_infinite_recursion():
         tc = tokenizer.count_tokens(chunker.contextualize(chunk))
         assert tc <= max_tokens, f"Chunk {i} exceeds token limit: {tc} > {max_tokens}"
         assert chunk.meta.headings is None
+
+
+def test_hybrid_chunker_triplet_table_preserves_row_newlines_across_chunks():
+    """TripletTableSerializer.get_header_and_body_lines preserves trailing newlines
+    so HybridChunker does not fuse adjacent table rows onto one line.
+    """
+    table_ser = TripletTableSerializer()
+    headers, body_lines = table_ser.get_header_and_body_lines(
+        table_text="Row1, Col = Val1\n\nRow2, Col = Val2\nRow3, Col = Val3"
+    )
+    assert headers == []
+    assert body_lines == ["Row1, Col = Val1\n", "Row2, Col = Val2\n", "Row3, Col = Val3"]
+
+    doc = DoclingDocument(name="sparse_hybrid")
+    cells = [
+        TableCell(
+            start_row_offset_idx=r,
+            end_row_offset_idx=r + 1,
+            start_col_offset_idx=c,
+            end_col_offset_idx=c + 1,
+            text=val,
+            column_header=(r == 0),
+        )
+        for r, row in enumerate(
+            [
+                ["Item", "Cost"],
+                ["Alpha", "100"],
+                ["Beta", "200"],
+                ["Gamma", "300"],
+                ["Delta", "400"],
+            ]
+        )
+        for c, val in enumerate(row)
+    ]
+    doc.add_table(data=TableData(num_rows=5, num_cols=2, table_cells=cells))
+
+    chunker = HybridChunker(
+        tokenizer=OpenAITokenizer(
+            tokenizer=tiktoken.get_encoding("cl100k_base"),
+            max_tokens=16,
+        ),
+        merge_peers=False,
+    )
+    chunks = list(chunker.chunk(dl_doc=doc))
+    assert len(chunks) >= 2
+    for chunk in chunks:
+        lines = chunk.text.splitlines()
+        assert len(lines) >= 1
+        assert all(" = " in ln and ln.count(" = ") == 1 for ln in lines)
