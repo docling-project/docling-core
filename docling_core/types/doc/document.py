@@ -1983,10 +1983,11 @@ class DoclingDocument(BaseModel):
         audio: MediaRef | None = None,
         video: MediaRef | None = None,
     ) -> TrackItem:
-        """Add a track: a time-aligned media transcript.
+        """Add a track: a sequence of cues, e.g. a media transcript or a conversation.
 
         Add the cues of the track as its children, e.g. with ``add_text(...,
-        parent=track, source=TrackSource(...))``.
+        parent=track, source=TrackSource(...))``; a cue without timing has a
+        ``TrackSource`` without start and end time.
 
         :param image: Optional[ImageRef]: The cover of the track. (Default value = None)
         :param caption: Optional[Union[TextItem, RefItem]]: (Default value = None)

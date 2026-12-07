@@ -2092,10 +2092,59 @@ class DocLangInlineSerializer(BaseInlineSerializer):
 
 
 def _track_source(item: NodeItem) -> TrackSource | None:
-    """Return the track source of a cue item, if it has one."""
+    """Return the track source of a cue item, timed or not, if it has one."""
     if isinstance(item, DocItem):
         return next((source for source in item.source if isinstance(source, TrackSource)), None)
     return None
+
+
+def _group_track_source(item: GroupItem, doc: DoclingDocument) -> TrackSource | None:
+    """Return the track source of a group: the first one of its members, in document order.
+
+    A group has no source of its own: the members of a group in a turn (e.g. the items of a
+    list) each carry the source of the turn. Members with another source are reported by
+    ``_warn_track_source_conflicts``.
+    """
+    for ref in item.children:
+        member = ref.resolve(doc)
+        source = _group_track_source(member, doc) if isinstance(member, GroupItem) else _track_source(member)
+        if source is not None:
+            return source
+    return None
+
+
+def _shared_run_source(item: InlineGroup, doc: DoclingDocument) -> TrackSource | None:
+    """Return the track source that all runs of inline runs share, if they do."""
+    sources = [_track_source(ref.resolve(doc)) for ref in item.children]
+    first = sources[0] if sources else None
+    return first if first is not None and all(source == first for source in sources) else None
+
+
+def _warn_track_source_conflicts(item: NodeItem, source: TrackSource, doc: DoclingDocument) -> None:
+    """Warn about the items of a cue that DocLang cannot write with their own track source.
+
+    In DocLang, the times and voice of a turn apply to all of its content. An item of the cue
+    with another track source, or with several, is written with the source of the turn. The
+    cues of a nested track have times of their own.
+    """
+    conflicts: list[str] = []
+
+    def check(node: NodeItem) -> None:
+        if isinstance(node, DocItem):
+            track_sources = [s for s in node.source if isinstance(s, TrackSource)]
+            if len(track_sources) > 1 or any(s != source for s in track_sources):
+                conflicts.append(node.self_ref)
+        if not isinstance(node, TrackItem):
+            for ref in node.children:
+                check(ref.resolve(doc))
+
+    check(item)
+    if conflicts:
+        warnings.warn(
+            f"{', '.join(conflicts)} in the cue {item.self_ref} have another or several track sources, "
+            "which DocLang cannot write: they are written with the source of the turn",
+            stacklevel=3,
+        )
 
 
 def _create_timestamp_tokens(*, msecs: int) -> str:
@@ -2116,84 +2165,135 @@ def _create_timestamp_tokens(*, msecs: int) -> str:
 
 
 @dataclass
-class _TrackTurn:
-    """A transcript turn: its text and its track source."""
+class _TrackCue:
+    """A cue of a track: the text of a turn, an item of a turn, or a frame."""
 
-    text: str
     source: TrackSource
+    item: NodeItem | None = None  # the cue item; None for a turn split out of inline runs
+    text: str | None = None  # a plain text, that a turn of its own writes as a virtual <text>
+    frame: bool = False
+
+    @property
+    def times(self) -> tuple[int, int] | None:
+        """The start and end time in milliseconds, or None for a cue without timing."""
+        start, end = self.source.start_time, self.source.end_time
+        if start is None or end is None:
+            return None
+        return round(start * 1000), round(end * 1000)
 
 
 @dataclass
 class _TrackCueBlock:
-    """The cues of a track that share a start and an end time."""
+    """Consecutive cues of a track with the same times, or a turn without timing."""
 
-    start: int
-    end: int
+    start: int | None
+    end: int | None
     frame: PictureItem | None = None
-    turns: list[_TrackTurn] = field(default_factory=list)
+    cues: list[_TrackCue] = field(default_factory=list)
 
 
-def _is_timed_unit(item: NodeItem, doc: DoclingDocument) -> bool:
-    """Whether an item is a cue: a timed text or picture, or an inline group of timed texts."""
+def _is_plain_text(item: NodeItem) -> bool:
+    """Whether an item is a plain text, which a turn can hold as a virtual ``<text>``."""
+    return type(item) is TextItem and item.label == DocItemLabel.TEXT
+
+
+def _inline_runs_text(item: TextItem, doc: DoclingDocument) -> str:
+    """Return the text of a text, or of its inline group child when its own text is empty (a formatted turn)."""
+    return item.text or "".join(
+        run.text
+        for ref in item.children
+        if isinstance(group := ref.resolve(doc), InlineGroup)
+        for run_ref in group.children
+        if isinstance(run := run_ref.resolve(doc), TextItem)
+    )
+
+
+def _track_cues(item: NodeItem, doc: DoclingDocument) -> list[_TrackCue] | None:
+    """Return the cues of a child of a track, or None if it is not a cue.
+
+    A cue is an item with a track source, timed or not, or a group whose members have one.
+    A timed picture without a voice is a frame. Inline runs with different track sources
+    are split into turns of their text, where time or voice changes; formatting is not kept.
+    """
+    if isinstance(item, InlineGroup):
+        if source := _shared_run_source(item, doc):
+            return [_TrackCue(source=source, item=item)]
+        runs = [ref.resolve(doc) for ref in item.children]
+        if not runs or not all(isinstance(run, TextItem) and _track_source(run) for run in runs):
+            return None
+        cues: list[_TrackCue] = []
+        for run in runs:
+            source = cast(TrackSource, _track_source(run))
+            if cues and cues[-1].source == source:
+                cues[-1].text = cast(str, cues[-1].text) + cast(TextItem, run).text
+            else:
+                cues.append(_TrackCue(source=source, text=cast(TextItem, run).text))
+        return cues
+    if isinstance(item, GroupItem):
+        return [_TrackCue(source=source, item=item)] if (source := _group_track_source(item, doc)) else None
+    if (source := _track_source(item)) is None:
+        return None
+    if isinstance(item, PictureItem) and source.start_time is not None and source.voice is None:
+        return [_TrackCue(source=source, item=item, frame=True)]
+    if _is_plain_text(item):
+        return [_TrackCue(source=source, item=item, text=_inline_runs_text(cast(TextItem, item), doc))]
+    return [_TrackCue(source=source, item=item)]
+
+
+def _is_loose_cue(item: NodeItem, doc: DoclingDocument) -> bool:
+    """Whether an item outside a track is a cue of an implicit track.
+
+    That is a text or a picture with a track source, timed or not, or inline runs that all have one.
+    """
     if isinstance(item, InlineGroup):
         runs = [ref.resolve(doc) for ref in item.children]
         return bool(runs) and all(isinstance(run, TextItem) and _track_source(run) for run in runs)
     return isinstance(item, TextItem | PictureItem) and _track_source(item) is not None
 
 
-def _track_turns(item: NodeItem, doc: DoclingDocument) -> list[_TrackTurn]:
-    """Return the turns of a timed text, or of an inline group split where time or voice changes.
+def _track_cue_blocks(cues: list[_TrackCue]) -> list[_TrackCueBlock]:
+    """Group cues into cue blocks, in document order.
 
-    A text with empty text takes the text of its inline group child (a formatted turn).
-    Formatting is not kept.
+    Consecutive cues with the same start and end time share a block. A frame is the still at
+    its start time: it joins the block before it if that starts then and has no frame yet,
+    else it starts a block. Without timing, a block holds the consecutive cues of one source.
     """
-    if isinstance(item, TextItem) and (source := _track_source(item)):
-        text = item.text or "".join(
-            run.text
-            for ref in item.children
-            if isinstance(group := ref.resolve(doc), InlineGroup)
-            for run_ref in group.children
-            if isinstance(run := run_ref.resolve(doc), TextItem)
-        )
-        return [_TrackTurn(text=text, source=source)]
-    turns: list[_TrackTurn] = []
-    for ref in item.children:
-        run = ref.resolve(doc)
-        if isinstance(run, TextItem) and (source := _track_source(run)):
-            last = turns[-1].source if turns else None
-            if last and (last.start_time, last.end_time, last.voice) == (
-                source.start_time,
-                source.end_time,
-                source.voice,
-            ):
-                turns[-1].text += run.text
-            else:
-                turns.append(_TrackTurn(text=run.text, source=source))
-    return turns
-
-
-def _track_cue_blocks(cues: list[tuple[int, int, _TrackTurn | PictureItem]]) -> list[_TrackCueBlock]:
-    """Group cues into blocks, in order of start time.
-
-    Consecutive turns with the same start and end time share a block. A frame is the
-    still at its start time: it goes in the first block that starts then and has no frame
-    yet, else in a block of its own.
-    """
-    ordered = sorted(cues, key=lambda cue: cue[0])
     blocks: list[_TrackCueBlock] = []
-    for start, end, cue in ordered:
-        if isinstance(cue, _TrackTurn):
-            if not blocks or (blocks[-1].start, blocks[-1].end) != (start, end):
-                blocks.append(_TrackCueBlock(start=start, end=end))
-            blocks[-1].turns.append(cue)
-    for start, _, cue in ordered:
-        if isinstance(cue, PictureItem):
-            block = next((b for b in blocks if b.start == start and b.frame is None), None)
-            if block is None:
-                block = _TrackCueBlock(start=start, end=start)
-                blocks.append(block)
-            block.frame = cue
-    return sorted(blocks, key=lambda block: block.start)
+    for cue in cues:
+        last = blocks[-1] if blocks else None
+        times = cue.times
+        if cue.frame and times is not None:
+            if last is not None and last.start == times[0] and last.frame is None:
+                last.frame = cast(PictureItem, cue.item)
+            else:
+                blocks.append(_TrackCueBlock(start=times[0], end=times[0], frame=cast(PictureItem, cue.item)))
+        elif times is None:
+            if last is None or last.start is not None or not last.cues or last.cues[-1].source != cue.source:
+                blocks.append(_TrackCueBlock(start=None, end=None))
+            blocks[-1].cues.append(cue)
+        else:
+            if last is not None and last.start == times[0] and last.frame is not None and not last.cues:
+                last.end = times[1]  # the turns of a block that a frame started
+            elif last is None or (last.start, last.end) != times:
+                blocks.append(_TrackCueBlock(start=times[0], end=times[1]))
+            blocks[-1].cues.append(cue)
+    return blocks
+
+
+def _track_block_turns(block: _TrackCueBlock) -> list[list[_TrackCue]]:
+    """Split the cues of a block into turns.
+
+    Consecutive cues with the same source are one turn of semantic elements, unless they are
+    all plain texts: then each is a turn of its own, as a virtual ``<text>``.
+    """
+    turns: list[list[_TrackCue]] = []
+    for _, group in groupby(block.cues, key=lambda cue: cue.source.model_dump_json()):
+        run = list(group)
+        if all(cue.text is not None for cue in run):
+            turns.extend([cue] for cue in run)
+        else:
+            turns.append(run)
+    return turns
 
 
 def _serialize_track_cues(
@@ -2205,10 +2305,10 @@ def _serialize_track_cues(
     params: DocLangParams,
     **kwargs: Any,
 ) -> str:
-    """Serialize timed items as the cue blocks of a track."""
+    """Serialize the cues of a track as cue blocks, in document order."""
     excluded = doc_serializer.get_excluded_refs(**kwargs)
     visited: set[str] = kwargs.get("visited") or set()
-    cues: list[tuple[int, int, _TrackTurn | PictureItem]] = []
+    cues: list[_TrackCue] = []
     add_text = ContentType.TEXT_OTHER in params.content_types
     for item in items:
         if item.self_ref in excluded:
@@ -2220,26 +2320,27 @@ def _serialize_track_cues(
                 root=item, with_groups=True, traverse_pictures=True, included_content_layers=set(ContentLayer)
             )
         )
-        if not _is_timed_unit(item, doc):
+        item_cues = _track_cues(item, doc)
+        if item_cues is None:
             warnings.warn(
-                f"{item.self_ref} in track {owner} is not a text or picture with a track source, "
-                "so it is not serialized",
+                f"{item.self_ref} in track {owner} is not an item with a track source, so it is not serialized",
                 stacklevel=2,
             )
-        elif isinstance(item, PictureItem) and (source := _track_source(item)):
-            cues.append((round(source.start_time * 1000), round(source.end_time * 1000), item))
-        elif add_text:  # without text, a turn and its voice are left out
-            cues.extend(
-                (round(turn.source.start_time * 1000), round(turn.source.end_time * 1000), turn)
-                for turn in _track_turns(item, doc)
-            )
+            continue
+        for cue in item_cues:
+            if cue.item is not None:
+                _warn_track_source_conflicts(cue.item, cue.source, doc)
+        # without text, a turn and its voice are left out
+        cues.extend(cue for cue in item_cues if add_text or cue.text is None)
 
+    item_kwargs = {key: value for key, value in kwargs.items() if key != "visited"}
     body: list[str] = []
     for block in _track_cue_blocks(cues):
         body.append(DocLangVocabulary._create_selfclosing_token(token=DocLangToken.BDIV))
-        body.append(_create_timestamp_tokens(msecs=block.start))
-        if block.end > block.start:
-            body.append(_create_timestamp_tokens(msecs=block.end))
+        if block.start is not None:
+            body.append(_create_timestamp_tokens(msecs=block.start))
+            if block.end is not None and block.end > block.start:
+                body.append(_create_timestamp_tokens(msecs=block.end))
         if block.frame is not None:
             frame_caption = _serialize_floating_caption_head(
                 item=block.frame, doc_serializer=doc_serializer, doc=doc, params=params, **kwargs
@@ -2248,13 +2349,29 @@ def _serialize_track_cues(
             if frame_uri := _image_src_uri(item=block.frame, doc=doc, params=params):
                 frame_parts.append(_create_src_token(uri=frame_uri))
             body.append(_wrap(text="".join(frame_parts), wrap_tag=DocLangToken.FRAME.value))
-        for index, turn in enumerate(block.turns):
-            if turn.source.voice:
-                body.append(_wrap(text=_escape_text(turn.source.voice, params), wrap_tag=DocLangToken.VOICE.value))
+        for index, turn in enumerate(_track_block_turns(block)):
+            if voice := turn[0].source.voice:
+                body.append(_wrap(text=_escape_text(voice, params), wrap_tag=DocLangToken.VOICE.value))
             elif index > 0:
                 # an empty voice ends the previous turn
                 body.append(_wrap(text="", wrap_tag=DocLangToken.VOICE.value))
-            body.append(_escape_text(turn.text, params))
+            if len(turn) == 1 and (text := turn[0].text) is not None:
+                # a virtual <text>, with the element head of its item
+                if isinstance(head_item := turn[0].item, DocItem):
+                    body.append(_element_head_prefix(item=head_item, doc=doc, params=params, include_layer=False))
+                body.append(_escape_text(text, params))
+                continue
+            for cue in turn:
+                if cue.item is None:
+                    body.append(_wrap(text=_escape_text(cast(str, cue.text), params), wrap_tag=DocLangToken.TEXT.value))
+                else:
+                    # the walk of the document skips the cues: serialize each with a walk of its own,
+                    # in which nothing starts an implicit track
+                    body.append(
+                        doc_serializer.serialize(
+                            item=cue.item, visited=set(), **(item_kwargs | {_IN_TRACK_CUE: True})
+                        ).text
+                    )
     return "".join(body)
 
 
@@ -2265,11 +2382,14 @@ def _serialize_track(
     doc: DoclingDocument,
     **kwargs: Any,
 ) -> SerializationResult:
-    """Serialize a track as ``<track>``: element head, ``<cover>``, then one cue block per time.
+    """Serialize a track as ``<track>``: element head, ``<cover>``, then its cue blocks.
 
-    The cues are the children that are a text or a picture with a ``TrackSource``. Each
-    text is a transcript turn, after a ``<voice>`` when the source has one. A picture is
-    the ``<frame>`` of its cue block.
+    The cues are the children with a ``TrackSource``, timed or not, or groups whose members
+    have one (see ``_track_cues``), in document order. A plain text is a turn of
+    its own, written as a virtual ``<text>``; consecutive cues with the same source that
+    are not all plain texts are one turn of semantic elements. A turn follows a ``<voice>``
+    when its source has one. A timed picture without a voice is the ``<frame>`` of its cue
+    block. A cue without timing is in a cue block without times.
     """
     params = DocLangParams(**kwargs)
     excluded = doc_serializer.get_excluded_refs(**kwargs)
@@ -2313,24 +2433,26 @@ def _release_track(doc_serializer: BaseDocSerializer, key: str) -> None:
 
 
 _IMPLICIT_TRACK = "(implicit)"
+_IN_TRACK_CUE = "_in_track_cue"  # serializer keyword: serializing the content of a cue of a track
 
 
 def _implicit_track(item: NodeItem, doc: DoclingDocument) -> list[NodeItem]:
-    """Return the run of timed sibling items that starts at a timed item outside a ``TrackItem``.
+    """Return the run of cue sibling items that starts at a cue item outside a ``TrackItem``.
 
-    Consecutive timed items form an implicit track, which any other item ends. A track
+    Consecutive cue items form an implicit track, which any other item ends. A track
     cannot cross an element boundary, so the run stays within the parent of the item.
+    The runs of inline runs that are a cue are part of that cue.
     """
-    if item.parent is None or not _is_timed_unit(item, doc):
+    if item.parent is None or not _is_loose_cue(item, doc):
         return []
     parent = item.parent.resolve(doc)
-    if isinstance(parent, TrackItem):
+    if isinstance(parent, TrackItem) or _is_loose_cue(parent, doc):
         return []
     siblings = [ref.resolve(doc) for ref in parent.children]
     start = next(i for i, sibling in enumerate(siblings) if sibling.self_ref == item.self_ref)
     run: list[NodeItem] = []
     for sibling in siblings[start:]:
-        if not _is_timed_unit(sibling, doc):
+        if not _is_loose_cue(sibling, doc):
             break
         run.append(sibling)
     return run
@@ -2483,7 +2605,7 @@ class DocLangDocSerializer(DocSerializer):
             if key in self._suppressed_page_breaks:
                 self._suppressed_page_breaks.discard(key)
                 return create_ser_result()
-        if item is not None and (run := _implicit_track(item, self.doc)):
+        if item is not None and not kwargs.get(_IN_TRACK_CUE) and (run := _implicit_track(item, self.doc)):
             my_kwargs = {**self.params.model_dump(), **kwargs}
             my_visited = visited if visited is not None else set()
             my_visited.add(item.self_ref)

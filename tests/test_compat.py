@@ -284,6 +284,35 @@ class TestSchemaSnapshotRendering:
         assert set(schema["$defs"]["FieldItem"]["properties"]) == set(FieldItem.model_fields)
 
 
+class TestProjector_1_13_to_1_12:
+    """Tests for the 1.13 → 1.12 downgrade projector."""
+
+    def _apply(self, data: dict) -> dict:
+        from docling_core.compat import _project_1_13_to_1_12
+
+        return _project_1_13_to_1_12(data)
+
+    def test_version_set_to_1_12(self):
+        result = self._apply(_minimal_doc_dict("1.13.0"))
+        assert result["version"] == "1.12.0"
+
+    def test_untimed_sources_are_dropped(self):
+        """A 1.12 client has no untimed cue: the item stays, without its untimed source."""
+        from docling_core.types.doc import TrackSource
+
+        doc = DoclingDocument(name="doc")
+        track = doc.add_track()
+        untimed = TrackSource(start_time=None, end_time=None, voice="user")
+        doc.add_text(label=DocItemLabel.TEXT, text="a", parent=track, source=untimed)
+        doc.add_text(label=DocItemLabel.TEXT, text="b", parent=track, source=TrackSource(start_time=1, end_time=2))
+
+        result = self._apply(doc.model_dump(mode="python"))
+
+        assert [[s["kind"] for s in t["source"]] for t in result["texts"]] == [[], ["track"]]
+        assert [t["text"] for t in result["texts"]] == ["a", "b"]
+        DoclingDocument.model_validate(result)
+
+
 class TestProjector_1_12_to_1_11:
     """Tests for the 1.12 → 1.11 downgrade projector."""
 

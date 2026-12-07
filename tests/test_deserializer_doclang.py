@@ -1936,7 +1936,7 @@ def test_otsl_real_text_element_remains_rich() -> None:
 def test_rich_table_cell_keeps_header_flags(
     token: str, column_header: bool, row_header: bool, row_section: bool
 ) -> None:
-    dt = f"""<doclang version="0.10">
+    dt = f"""<doclang version="0.11">
   <table>
     <{token}/>
     <formula>E_T</formula>
