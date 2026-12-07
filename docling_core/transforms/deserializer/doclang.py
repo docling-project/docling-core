@@ -1,8 +1,8 @@
 """Define classes for DocLang deserialization.
 
 Aligned to the DocLang specification version ``_DOCLANG_VERSION``. In a ``<track>``,
-``<chapter>`` and per-cue ``<audio>`` have no counterpart in ``DoclingDocument`` yet and
-are skipped with a warning.
+``<chapter>``, per-cue ``<audio>`` and the ``<frame>`` of a cue block without a start time
+have no counterpart in ``DoclingDocument`` yet and are skipped with a warning.
 """
 
 import re
@@ -1912,14 +1912,17 @@ class DocLangDocDeserializer(BaseDocDeserializer, BaseModel):
             elif content:
                 content.append(node)
         end_run()
-        if not runs:
-            warnings.warn("<track> cue block without a start time; skipped", stacklevel=2)
-            return
-        start = runs[0]
+        timed = bool(runs)
+        start = runs[0] if timed else 0
         end = runs[1] if len(runs) > 1 else start  # without an end time, the block is an instant
         if end < start:
             warnings.warn("<track> cue block ends before it starts; read as an instant", stacklevel=2)
             end = start
+
+        def cue_source(voice: str | None) -> TrackSource:
+            if timed:
+                return TrackSource(start_time=start / 1000, end_time=end / 1000, voice=voice)
+            return TrackSource(start_time=None, end_time=None, voice=voice)  # a cue block without timing
 
         voice: str | None = None
         turn: list[Node] = []
@@ -1929,21 +1932,24 @@ class DocLangDocDeserializer(BaseDocDeserializer, BaseModel):
 
         def add_turn() -> None:
             nonlocal has_items
-            text = self._track_turn_text(turn)
-            if text or in_turn:
-                item = doc.add_text(
-                    label=DocItemLabel.TEXT,
-                    text=text,
-                    parent=track,
-                    content_layer=track.content_layer,
-                    source=TrackSource(start_time=start / 1000, end_time=end / 1000, voice=voice),
+            if self._is_track_turn_virtual_text(turn):
+                has_items = (
+                    self._add_track_turn_virtual_text(
+                        doc=doc, track=track, nodes=turn, source=cue_source(voice), bound=bound, force=in_turn
+                    )
+                    or has_items
                 )
-                self._source_recorder.bind_item(bound, item)
+            else:
+                self._add_track_turn_elements(doc=doc, track=track, nodes=turn, source=cue_source(voice))
                 has_items = True
 
         for node in content:
             name = node.tagName if isinstance(node, Element) else None
-            if name == DocLangToken.FRAME.value:
+            if name == DocLangToken.FRAME.value and not timed:
+                warnings.warn(
+                    "<frame> in a <track> cue block without a start time is not supported yet; skipped", stacklevel=2
+                )
+            elif name == DocLangToken.FRAME.value:
                 frame_el = cast(Element, node)
                 captions = self._extract_captions(doc=doc, el=frame_el)
                 prov_list = self._extract_provenance(doc=doc, el=frame_el)
@@ -1973,6 +1979,83 @@ class DocLangDocDeserializer(BaseDocDeserializer, BaseModel):
         # a block without a turn or a frame keeps its time as an empty turn
         in_turn = in_turn or not has_items
         add_turn()
+
+    def _is_track_turn_virtual_text(self, nodes: Sequence[Node]) -> bool:
+        """Whether the content of a transcript turn is a virtual ``<text>``, as in a list item.
+
+        A turn without content counts as an empty virtual ``<text>``.
+        """
+        return self._first_non_whitespace_node(nodes) is None or self._is_list_item_virtual_text(nodes)
+
+    def _add_track_turn_virtual_text(
+        self,
+        *,
+        doc: DoclingDocument,
+        track: TrackItem,
+        nodes: Sequence[Node],
+        source: TrackSource,
+        bound: Element,
+        force: bool,
+    ) -> bool:
+        """Add the virtual ``<text>`` of a turn as a text cue; its element head gives its location.
+
+        Return whether a cue was added: a turn without text is kept only when ``force`` is set.
+        """
+        head: list[Node] = []
+        for node in nodes:
+            if isinstance(node, Element) and self._is_element_head_tag(node):
+                head.append(node)
+            elif not (isinstance(node, Text) and not node.data.strip(_XML_WHITESPACE)):
+                break
+        text = self._track_turn_text(self._content_nodes_after_list_item_head(nodes))
+        if not text and not head and not force:
+            return False
+        prov_list = self._provenance_from_location_nodes(doc=doc, nodes=head)
+        item = doc.add_text(
+            label=DocItemLabel.TEXT,
+            text=text,
+            parent=track,
+            prov=(prov_list[0] if prov_list else None),
+            content_layer=track.content_layer,
+            source=source,
+        )
+        item.prov.extend(prov_list[1:])
+        self._source_recorder.bind_item(bound, item)
+        return True
+
+    def _add_track_turn_elements(
+        self, *, doc: DoclingDocument, track: TrackItem, nodes: Sequence[Node], source: TrackSource
+    ) -> None:
+        """Add the semantic elements of a turn as cues of the track, each with the source of the turn.
+
+        A group has no source, so the members of a group (e.g. the items of a list) carry it.
+        An element without a layer of its own takes the layer of the track.
+        """
+        for node in nodes:
+            if not isinstance(node, Element):
+                continue  # raw text only occurs in a virtual <text>
+            first = len(track.children)
+            self._dispatch_element(doc=doc, el=node, parent=track)
+            inherit_layer = self._extract_layer(el=node) is None
+            for ref in track.children[first:]:
+                self._set_track_turn_source(
+                    item=ref.resolve(doc), doc=doc, source=source, layer=track.content_layer if inherit_layer else None
+                )
+
+    def _set_track_turn_source(
+        self, *, item: NodeItem, doc: DoclingDocument, source: TrackSource, layer: ContentLayer | None
+    ) -> None:
+        """Give an item of a turn the source of the turn (through groups, to their members) and a layer."""
+        if layer is not None:
+            for node, _ in doc.iterate_items(
+                root=item, with_groups=True, traverse_pictures=True, included_content_layers=set(ContentLayer)
+            ):
+                node.content_layer = layer
+        if isinstance(item, DocItem):
+            item.source = [source]
+        elif isinstance(item, GroupItem):
+            for ref in item.children:
+                self._set_track_turn_source(item=ref.resolve(doc), doc=doc, source=source, layer=None)
 
     def _track_turn_text(self, nodes: list[Node]) -> str:
         """Return the text of a transcript turn: whitespace collapsed, except inside ``<content>``."""

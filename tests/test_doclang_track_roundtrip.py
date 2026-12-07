@@ -1,6 +1,6 @@
 """DocLang round trip of ``<track>``: DocLang -> ``DoclingDocument`` -> DocLang.
 
-The fixtures in ``tests/data/doc/doclang_track`` are the track examples of the DocLang 0.9.1
+The fixtures in ``tests/data/doc/doclang_track`` are the track examples of the DocLang 0.11
 reference repository. Each case is compared by what it means, not byte by byte: see
 ``_canonical``. A known gap is an ``xfail`` with its reason, and a strict one, so that
 closing a gap has to remove its marker.
@@ -35,19 +35,34 @@ def _spaces(text: str | None) -> str:
     return re.sub(r"[ \t\r\n]+", " ", text or "")
 
 
+# Elements that are blocks of their own: whitespace between them and the text around is not text.
+_BLOCKS = {
+    *_ELEMENT_HEAD,
+    *("text", "list", "ldiv", "table", "picture", "track", "group", "heading"),
+    *("fcel", "ecel", "ched", "rhed", "srow", "corn", "lcel", "ucel", "xcel", "nl"),
+    *("cover", "bdiv", "hours", "minutes", "seconds", "msecs", "chapter", "frame", "audio", "voice"),
+}
+
+
+def _between(text: str | None, before: ET.Element | None, after: ET.Element | None) -> str:
+    """Render text between two elements: whitespace at an edge next to a block is not text."""
+    text = _spaces(text)
+    if before is not None and _tag(before) in _BLOCKS:
+        text = text.lstrip(" ")
+    if after is not None and _tag(after) in _BLOCKS:
+        text = text.rstrip(" ")
+    return text
+
+
 def _inner(el: ET.Element) -> str:
     """Render the body of an element: inline markup kept, whitespace as DocLang reads it."""
     children = list(el)
-    # whitespace next to an element head is not text
-    parts = [
-        _spaces(el.text)
-        if el.text and (el.text.strip() or not children or _tag(children[0]) not in _ELEMENT_HEAD)
-        else ""
-    ]
-    for child in children:
+    # the edges of the body of a block are next to that block
+    edge = el if _tag(el) in _BLOCKS else None
+    parts = [_between(el.text, edge, children[0] if children else edge)]
+    for i, child in enumerate(children):
         parts.append(_markup(child))
-        tail = child.tail or ""
-        parts.append("" if _tag(child) in _ELEMENT_HEAD and not tail.strip() else _spaces(tail))
+        parts.append(_between(child.tail, child, children[i + 1] if i + 1 < len(children) else edge))
     return "".join(parts)
 
 
@@ -86,15 +101,21 @@ def _track_lines(track: ET.Element) -> list[str]:
         end_run()
         if has_times:
             return
-        start = runs[0]
-        end = runs[1] if len(runs) > 1 and runs[1] != start else None
-        lines.append(f"block {start}" if end is None else f"block {start}-{end}")
+        if not runs:
+            lines.append("block -")  # a cue block without times
+        else:
+            start = runs[0]
+            end = runs[1] if len(runs) > 1 and runs[1] != start else None
+            lines.append(f"block {start}" if end is None else f"block {start}-{end}")
         has_times = True
         runs = []
 
     def end_turn() -> None:
         nonlocal turn, voice_used
         if text := _text_block(turn):
+            # a turn of one <text> reads the same as its virtual <text>
+            if (lone := re.fullmatch(r"<text>(.*)</text>", text)) and "<text>" not in lone[1]:
+                text = lone[1]
             lines.append(f"turn [{voice or ''}] {text}")
             voice_used = True
         turn = []
@@ -109,7 +130,11 @@ def _track_lines(track: ET.Element) -> list[str]:
         if in_block and _spaces(el.tail).strip():
             end_times()
         if has_times:
-            turn.append(_spaces(el.tail))
+            tail = el.tail or ""
+            # whitespace alone after a formula or code at the level of the turn is between blocks
+            if _tag(el) in {"formula", "code"} and not tail.strip():
+                tail = ""
+            turn.append(_between(tail, el, None))
 
     for el in track:
         name = _tag(el)
@@ -145,7 +170,7 @@ def _track_lines(track: ET.Element) -> list[str]:
 
 
 def _merge_same_time_blocks(lines: list[str]) -> list[str]:
-    """Merge a block into the previous one when both have the same times and it holds only turns.
+    """Merge a block into the previous one when both have the same times, or none, and it holds only turns.
 
     ``DoclingDocument`` has no cue block, so this is the canonical form a round trip gives.
     """
@@ -166,7 +191,8 @@ def _canonical(xml: str) -> list[str]:
 
     Comments, CDATA, zero time units, an end time equal to the start time and indentation
     all read the same in DocLang, so they do not count as differences. Nor does splitting
-    turns with the same times over several blocks.
+    turns with the same times, or without times, over several blocks, or writing the text
+    of a turn as a ``<text>`` or a virtual one.
     """
 
     def walk(el: ET.Element) -> list[str]:
@@ -227,6 +253,8 @@ _GENERIC_HEAD = "not specific to tracks: href and a lone thread are dropped on o
 _GROUP = "not specific to tracks: the group wrapper is dropped around other elements too"
 _RICH = "turns and voices keep their text but not their formatting or head"
 _SRC = "not specific to tracks: a <src> is only restored from an archive, also on pictures"
+_UNTIMED_FRAME = "the frame of a cue block without times has no counterpart in DoclingDocument"
+_TURN_LABEL = "not specific to tracks: the label of a virtual <text> is dropped, as in a list item"
 
 FIXTURE_GAPS: dict[str, str] = {
     "ok_track_frame_point": _SRC,
@@ -241,6 +269,10 @@ FIXTURE_GAPS: dict[str, str] = {
     "ok_track_frame_audio": _AUDIO,
     "ok_track_audio_seconds_only_runs": _AUDIO,
     "ok_track_in_group_and_cell": _GROUP,
+    "ok_track_chapters_same_start": _CHAPTER,
+    "ok_track_mixed": _CHAPTER,
+    "ok_track_semantic_transcript": _LABEL,
+    "ok_track_turn_element_head": _RICH,
 }
 
 # Ladder of hand-written cases, from the simplest to the most advanced.
@@ -327,6 +359,60 @@ CASES: dict[str, tuple[str, str | None]] = {
     "bold_turn": (_track(f"<bdiv/>{_sec(1)}<bold>Hello</bold> there"), _RICH),
     "italic_voice": (_track(f"<bdiv/>{_sec(1)}<voice><italic>Ann</italic></voice>Hello"), _RICH),
     "voice_with_location": (_track(f"<bdiv/>{_sec(1)}<voice>{_LOC}Ann</voice>Hello"), _RICH),
+    # 9. Cue blocks without times (DocLang 0.11)
+    "untimed": (_track("<bdiv/>Hello"), None),
+    "untimed_empty_block": (_track(f"<bdiv/><bdiv/>{_sec(2)}Hello"), None),
+    "untimed_only_empty_block": (_track("<bdiv/>"), None),
+    "untimed_conversation": (
+        _track("<bdiv/><voice>user</voice>Hi<bdiv/><voice>assistant</voice>Hello<bdiv/><voice>user</voice>Bye"),
+        None,
+    ),
+    "untimed_two_voices_in_a_block": (_track("<bdiv/><voice>John</voice>Hi Mary!<voice>Mary</voice>Hello John!"), None),
+    "untimed_empty_voice": (_track("<bdiv/><voice>Ann</voice>Hi<voice/>laughter"), None),
+    "mixed_timed_and_untimed": (
+        _track(f"<bdiv/>{_sec(1)}A<bdiv/><voice>Ann</voice>B<bdiv/>{_sec(3)}{_sec(4)}C<bdiv/>D"),
+        None,
+    ),
+    "blocks_out_of_order": (_track(f"<bdiv/>{_sec(5)}A<bdiv/>{_sec(1)}B<bdiv/>{_sec(3)}C"), None),
+    "untimed_frame": (_track("<bdiv/><frame/>Hello"), _UNTIMED_FRAME),
+    # 10. Turns with semantic elements (DocLang 0.11)
+    "turn_of_text_formula_code": (
+        _track(
+            f"<bdiv/>{_sec(1)}{_sec(9)}<voice>Ann</voice><text>Einstein wrote:</text>"
+            "<formula>E = mc^2</formula><code><content>print(1)</content></code>"
+        ),
+        None,
+    ),
+    "untimed_turn_of_semantic_elements": (
+        _track(
+            "<bdiv/><voice>user</voice>How is compound interest computed?"
+            "<bdiv/><voice>assistant</voice><text>After <formula>n</formula> years:</text>"
+            "<formula>A = P(1 + r)^n</formula>"
+        ),
+        None,
+    ),
+    "unattributed_semantic_turn": (_track(f"<bdiv/>{_sec(1)}<text>One</text><formula>x</formula>"), None),
+    "semantic_turn_then_text_turn": (
+        _track("<bdiv/><voice>Ann</voice><formula>x</formula><voice>Bob</voice>Hi"),
+        None,
+    ),
+    "text_turn_then_semantic_turn": (
+        _track(f"<bdiv/>{_sec(1)}<voice>Ann</voice>Hi<voice>Bob</voice><formula>x</formula>"),
+        None,
+    ),
+    "lone_text_element_turn": (_track("<bdiv/><voice>Ann</voice><text>Hi</text>"), None),
+    "turn_with_a_list": (_track("<bdiv/><voice>Ann</voice><list><ldiv/>one<ldiv/>two</list>"), None),
+    "turn_with_a_table": (_track(f"<bdiv/>{_sec(1)}<voice>Ann</voice><table><fcel/>a<fcel/>b<nl/></table>"), None),
+    "turn_with_a_picture": (_track(f"<bdiv/>{_sec(1)}{_sec(2)}<voice>Ann</voice><picture/>"), None),
+    "turn_with_a_nested_track": (
+        _track(f"<bdiv/><voice>Ann</voice><track><bdiv/>{_sec(1)}Inner</track>"),
+        None,
+    ),
+    "turn_with_a_group": (_track("<bdiv/><voice>Ann</voice><group><text>a</text><formula>x</formula></group>"), _GROUP),
+    # 11. Element head of the virtual <text> of a turn (DocLang 0.11)
+    "virtual_text_with_location": (_track(f"<bdiv/>{_sec(1)}<voice>Ann</voice>{_LOC}Hello"), None),
+    "untimed_virtual_text_with_location": (_track(f"<bdiv/>{_LOC}Hello"), None),
+    "virtual_text_with_label": (_track('<bdiv/><voice>Ann</voice><label value="note"/>Hello'), _TURN_LABEL),
 }
 
 

@@ -176,7 +176,7 @@ def test_track_child_without_track_source_is_not_serialized():
     doc.add_text(label=DocItemLabel.TEXT, text="no time", parent=track)
     doc.add_text(label=DocItemLabel.TEXT, text="cue", parent=track, source=TrackSource(start_time=1, end_time=2))
 
-    with pytest.warns(UserWarning, match="is not a text or picture with a track source"):
+    with pytest.warns(UserWarning, match="is not an item with a track source"):
         xml = DocLangDocSerializer(doc=doc, params=DocLangParams(pretty_indentation=None)).serialize().text
 
     assert "no time" not in xml
@@ -306,7 +306,7 @@ def test_loose_timed_items_form_implicit_tracks():
     _timed(doc, "C", 1, 2)
 
     assert _compact(doc) == (
-        '<doclang version="0.10"><text>Intro</text>'
+        '<doclang version="0.11"><text>Intro</text>'
         '<track><bdiv/><seconds value="1"/><seconds value="2"/><voice>Ann</voice>A'
         '<bdiv/><seconds value="2"/><seconds value="3"/>B</track>'
         '<text><layer value="furniture"/>Break</text>'
@@ -322,7 +322,7 @@ def test_implicit_track_ends_at_its_group():
     _timed(doc, "B", 3, 4)
 
     assert _compact(doc) == (
-        '<doclang version="0.10"><track><bdiv/><seconds value="1"/><seconds value="2"/>A</track>'
+        '<doclang version="0.11"><track><bdiv/><seconds value="1"/><seconds value="2"/>A</track>'
         '<track><bdiv/><seconds value="3"/><seconds value="4"/>B</track></doclang>'
     )
 
@@ -356,7 +356,7 @@ def test_inline_runs_of_a_cue_are_one_turn():
     doc.add_text(label=DocItemLabel.TEXT, text="turn", parent=runs, formatting=Formatting(bold=True))
 
     assert _compact(doc) == (
-        '<doclang version="0.10"><track><bdiv/><seconds value="0"/><seconds value="1"/>First'
+        '<doclang version="0.11"><track><bdiv/><seconds value="0"/><seconds value="1"/>First'
         '<bdiv/><seconds value="1"/><seconds value="2"/><voice>Esme</voice><content>Hee! </content><voice/>laughter'
         '<bdiv/><seconds value="2"/><seconds value="3"/><voice>Ann</voice>Formatted turn</track></doclang>'
     )
@@ -383,7 +383,7 @@ def _track_with_cue(doc: DoclingDocument, **track_kwargs) -> TrackItem:
 
 def test_cues_take_the_layer_of_their_track():
     doc = DocLangDocDeserializer().deserialize_str(
-        '<doclang version="0.10"><track><layer value="furniture"/><bdiv/><seconds value="0"/>hi</track></doclang>'
+        '<doclang version="0.11"><track><layer value="furniture"/><bdiv/><seconds value="0"/>hi</track></doclang>'
     )
     assert doc.tracks[0].content_layer == ContentLayer.FURNITURE
     assert doc.texts[0].content_layer == ContentLayer.FURNITURE
@@ -394,7 +394,7 @@ def test_cues_take_the_layer_of_their_track():
 def test_invalid_timestamp_skips_only_its_cue_block(value):
     with pytest.warns(UserWarning, match="invalid <seconds> value"):
         doc = DocLangDocDeserializer().deserialize_str(
-            f'<doclang version="0.10"><track><bdiv/><seconds value="{value}"/>bad'
+            f'<doclang version="0.11"><track><bdiv/><seconds value="{value}"/>bad'
             '<bdiv/><seconds value="2"/>good</track></doclang>'
         )
     assert [text.text for text in doc.texts] == ["good"]
@@ -429,3 +429,158 @@ def test_track_captions_in_markdown_html_and_latex():
     html = doc.export_to_html()
     assert html.index("<figure>") < html.index("Talk title") < html.index("cue") < html.index("</figure>")
     assert "Talk title\n\ncue" in LaTeXDocSerializer(doc=doc).serialize().text
+
+
+def _turns(doc: DoclingDocument, track: TrackItem) -> list[tuple[str, str, str | None]]:
+    """Describe the cues of a track as (kind of source, type of item, voice)."""
+    return [
+        (item.source[0].kind, type(item).__name__, item.source[0].voice)
+        for item, _ in doc.iterate_items(root=track, with_groups=False)
+        if item is not track and item.source
+    ]
+
+
+def _untimed(voice: str | None = None) -> TrackSource:
+    return TrackSource(start_time=None, end_time=None, voice=voice)
+
+
+@pytest.mark.parametrize(("start", "end"), [(None, 2.0), (1.0, None)])
+def test_track_source_has_both_times_or_neither(start, end):
+    """An end time without a start time, or the reverse, is an error: neither is guessed."""
+    with pytest.raises(ValueError, match="both a start and an end time, or neither"):
+        TrackSource(start_time=start, end_time=end)
+
+
+def test_untimed_cue_blocks_read_as_untimed_sources():
+    """A cue block without times gives cues with a track source without times, which keeps the voice."""
+    doc = DocLangDocDeserializer().deserialize_str(
+        "<doclang><track><bdiv/><voice>user</voice>Hi<bdiv/><voice>assistant</voice>Hello"
+        "<bdiv/><seconds value='2'/>Timed</track></doclang>"
+    )
+
+    assert [(t.text, t.source) for t in doc.texts] == [
+        ("Hi", [_untimed("user")]),
+        ("Hello", [_untimed("assistant")]),
+        ("Timed", [TrackSource(start_time=2, end_time=2)]),
+    ]
+
+
+def test_semantic_elements_of_a_turn_carry_its_source():
+    """Each item of a turn carries its source; the members of a list do, since a group has none."""
+    doc = DocLangDocDeserializer().deserialize_str(
+        "<doclang><track><bdiv/><seconds value='1'/><seconds value='9'/><voice>Ann</voice>"
+        "<text>See:</text><formula>E = mc^2</formula><code>print(1)</code><list><ldiv/>a<ldiv/>b</list>"
+        "<voice>Bob</voice>Right.</track></doclang>"
+    )
+
+    track = doc.tracks[0]
+    assert _turns(doc, track) == [
+        ("track", "TextItem", "Ann"),
+        ("track", "FormulaItem", "Ann"),
+        ("track", "CodeItem", "Ann"),
+        ("track", "ListItem", "Ann"),
+        ("track", "ListItem", "Ann"),
+        ("track", "TextItem", "Bob"),
+    ]
+    assert all(s.start_time == 1 and s.end_time == 9 for t in doc.texts for s in t.source)
+
+
+def test_conversation_built_with_untimed_sources_is_valid_doclang():
+    """A conversation without timing is written as cue blocks without times, a turn per block."""
+    doc = DoclingDocument(name="chat")
+    track = doc.add_track()
+    doc.add_text(label=DocItemLabel.TEXT, text="What is 2 + 2?", parent=track, source=_untimed("user"))
+    answer = _untimed("assistant")
+    doc.add_text(label=DocItemLabel.TEXT, text="It is:", parent=track, source=answer)
+    doc.add_formula(text="2 + 2 = 4", parent=track, source=answer)
+
+    xml = _compact(doc)
+
+    validate_dclg_xml(xml)
+    assert "<track><bdiv/><voice>user</voice>What is 2 + 2?<bdiv/><voice>assistant</voice>" in xml
+    assert "<text>It is:</text><formula>2 + 2 = 4</formula></track>" in xml
+
+
+def test_cue_blocks_keep_the_document_order():
+    """Cue blocks need not be in time order: they are written in the order of the document."""
+    doc = DoclingDocument(name="doc")
+    track = doc.add_track()
+    for text, start in (("later", 5), ("earlier", 1)):
+        doc.add_text(
+            label=DocItemLabel.TEXT, text=text, parent=track, source=TrackSource(start_time=start, end_time=start)
+        )
+
+    assert '<bdiv/><seconds value="5"/>later<bdiv/><seconds value="1"/>earlier' in _compact(doc)
+
+
+def test_group_with_members_of_other_sources_is_written_whole_with_a_warning():
+    """DocLang has one source per turn: a list whose members differ is written under the first, with a warning."""
+    doc = DoclingDocument(name="doc")
+    track = doc.add_track()
+    items = doc.add_list_group(parent=track)
+    doc.add_list_item(text="a", parent=items, source=TrackSource(start_time=1, end_time=2, voice="Ann"))
+    other = doc.add_list_item(text="b", parent=items, source=TrackSource(start_time=5, end_time=9, voice="Bob"))
+
+    with pytest.warns(UserWarning, match=f"{other.self_ref} in the cue {items.self_ref} have another"):
+        xml = _compact(doc)
+
+    assert "<voice>Ann</voice><list><ldiv/>a<ldiv/>b</list>" in xml
+    assert "Bob" not in xml
+
+
+def test_item_with_several_track_sources_is_written_with_a_warning():
+    """Only one track source of an item can be written."""
+    doc = DoclingDocument(name="doc")
+    track = doc.add_track()
+    text = doc.add_text(label=DocItemLabel.TEXT, text="Hi", parent=track, source=TrackSource(start_time=1, end_time=2))
+    text.source.append(TrackSource(start_time=3, end_time=4))
+
+    with pytest.warns(UserWarning, match="another or several track sources"):
+        xml = _compact(doc)
+
+    assert '<bdiv/><seconds value="1"/><seconds value="2"/>Hi</track>' in xml
+
+
+def _webvtt_track(xml: str) -> DoclingDocument:
+    return DocLangDocDeserializer().deserialize_str(f"<doclang><track>{xml}</track></doclang>")
+
+
+def test_webvtt_export_skips_untimed_cues_with_a_warning(caplog):
+    """WebVTT needs times: cues without timing are left out, with a warning."""
+    doc = _webvtt_track(
+        "<bdiv/><seconds value='4'/><seconds value='5'/>First"
+        "<bdiv/><voice>Ann</voice>Untimed"
+        "<bdiv/><seconds value='6'/><seconds value='7'/><voice>Bob</voice>Second"
+    )
+
+    vtt = doc.export_to_vtt()
+
+    assert "Untimed" not in vtt
+    assert vtt.index("First") < vtt.index("Second")
+    assert "1 track cue(s) without timing are not exported to WebVTT" in caplog.text
+
+
+def test_webvtt_export_fails_on_cues_out_of_order():
+    """WebVTT cues must be in time order: reordering would not keep the document, so the export fails.
+
+    An untimed cue in between does not count: it is not in the WebVTT output.
+    """
+    doc = _webvtt_track(
+        "<bdiv/><seconds value='4'/><seconds value='5'/>Later"
+        "<bdiv/>Untimed"
+        "<bdiv/><seconds value='3'/><seconds value='4'/>Earlier"
+    )
+
+    with pytest.raises(ValueError, match=r"out of order of start time: the cue at 00:00:03\.000 .*'Earlier'"):
+        doc.export_to_vtt()
+
+
+def test_webvtt_export_keeps_cues_with_the_same_start():
+    """Cues may start at the same time: WebVTT only requires no earlier start."""
+    doc = _webvtt_track(
+        "<bdiv/><seconds value='4'/><seconds value='5'/>One<bdiv/><seconds value='4'/><seconds value='6'/>Two"
+    )
+
+    vtt = doc.export_to_vtt()
+
+    assert vtt.index("One") < vtt.index("Two")
