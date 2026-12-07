@@ -1,3 +1,13 @@
+## [v2.110.0](https://github.com/docling-project/docling-core/releases/tag/v2.110.0) - 2026-12-07
+
+### Feature
+
+* Adopt DocLang 0.11 tracks with optional times and rich turns ([#1125](https://github.com/docling-project/docling-core/issues/1125)) ([`120f333`](https://github.com/docling-project/docling-core/commit/120f3330a4c16f7926bce3969c21ee4dd1ffcfe0))
+
+### Fix
+
+* **doclang:** Keep header flags on rich table cells when deserializing DocLang ([#1116](https://github.com/docling-project/docling-core/issues/1116)) ([`24ee022`](https://github.com/docling-project/docling-core/commit/24ee022b98953d2b5fe2a2306a9e16c2e5941b89))
+
 ## [v2.109.0](https://github.com/docling-project/docling-core/releases/tag/v2.109.0) - 2026-12-01
 
 ### Feature
