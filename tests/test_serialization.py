@@ -62,6 +62,12 @@ from docling_core.types.doc.document import (
     TextItem,
 )
 from docling_core.types.doc.labels import DocItemLabel, GraphCellLabel, GraphLinkLabel, GroupLabel
+from docling_core.types.doc.webvtt import (
+    WebVTTCueBoldSpan,
+    WebVTTCueTextSpan,
+    WebVTTCueVoiceSpan,
+    WebVTTFile,
+)
 
 from .test_data_gen_flag import GEN_TEST_DATA
 
@@ -2634,6 +2640,50 @@ def test_webvtt_cue_shorter_than_a_millisecond_stays_serializable(caplog):
     assert "short cue" in actual
     assert "00:00:12.000 --> 00:00:13.500" in actual
     assert "normal cue" in actual
+
+
+@pytest.mark.parametrize(
+    ("text", "formatting", "voice", "expected_cue_line"),
+    [
+        ("Step 1 --> Step 2", None, None, "Step 1 --&gt; Step 2"),
+        ("--->", None, None, "---&gt;"),
+        ("-->-->", None, None, "--&gt;--&gt;"),
+        ("--&gt;", None, None, "--&amp;gt;"),
+        ("a > b", None, None, "a > b"),
+        ("a --> b", Formatting(bold=True), None, "<b>a --&gt; b</b>"),
+        ("a --> b", None, "Alice", "<v Alice>a --&gt; b</v>"),
+    ],
+)
+def test_webvtt_serializer_escapes_arrow_in_cue_text(
+    text: str,
+    formatting: Formatting | None,
+    voice: str | None,
+    expected_cue_line: str,
+) -> None:
+    """Verify WebVTTDocSerializer escapes `-->` in cue text and round-trips through WebVTTFile.parse."""
+    doc = DoclingDocument(name="arrow-cue")
+    doc.add_text(
+        label=DocItemLabel.TEXT,
+        text=text,
+        formatting=formatting,
+        source=TrackSource(start_time=0.0, end_time=2.0, voice=voice),
+    )
+
+    actual = WebVTTDocSerializer(doc=doc).serialize().text
+    assert actual == f"WEBVTT\n\n00:00:00.000 --> 00:00:02.000\n{expected_cue_line}"
+
+    reparsed = WebVTTFile.parse(actual)
+    assert len(reparsed) == 1
+    component = reparsed.cue_blocks[0].payload[0].component
+    if voice is not None:
+        assert isinstance(component, WebVTTCueVoiceSpan)
+        assert component.start_tag.annotation == voice
+        component = component.internal_text.components[0].component
+    if formatting is not None and formatting.bold:
+        assert isinstance(component, WebVTTCueBoldSpan)
+        component = component.internal_text.components[0].component
+    assert isinstance(component, WebVTTCueTextSpan)
+    assert component.text == text
 
 
 def test_html_meta_emits_xhtml_compatible_attributes():
