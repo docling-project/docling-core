@@ -17,7 +17,6 @@ from dataclasses import dataclass, field
 from enum import Enum
 from functools import cached_property
 from io import BytesIO
-from itertools import groupby
 from pathlib import Path, PurePath
 from typing import Annotated, Any, Optional, Union, cast
 from xml.dom.minidom import Element, Node, Text
@@ -2284,12 +2283,17 @@ def _track_cue_blocks(cues: list[_TrackCue]) -> list[_TrackCueBlock]:
 def _track_block_turns(block: _TrackCueBlock) -> list[list[_TrackCue]]:
     """Split the cues of a block into turns.
 
-    Consecutive cues with the same source are one turn of semantic elements, unless they are
-    all plain texts: then each is a turn of its own, as a virtual ``<text>``.
+    Consecutive cues with the same source form one turn of semantic elements, unless they are all
+    plain texts: then each is a turn of its own, as a virtual ``<text>``.
     """
+    runs: list[list[_TrackCue]] = []
+    for cue in block.cues:
+        if runs and runs[-1][0].source == cue.source:
+            runs[-1].append(cue)
+        else:
+            runs.append([cue])
     turns: list[list[_TrackCue]] = []
-    for _, group in groupby(block.cues, key=lambda cue: cue.source.model_dump_json()):
-        run = list(group)
+    for run in runs:
         if all(cue.text is not None for cue in run):
             turns.extend([cue] for cue in run)
         else:
