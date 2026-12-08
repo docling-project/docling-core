@@ -616,6 +616,40 @@ def test_webvtt_export_skips_untimed_cues_with_a_warning(caplog):
     assert "1 track cue(s) without timing are not exported to WebVTT" in caplog.text
 
 
+def _formatted_turn(doc: DoclingDocument, track: TrackItem, *, start: float | None) -> TrackItem:
+    """Add a formatted turn to a track: a cue with empty text and an inline group of runs."""
+    source = _untimed("user") if start is None else TrackSource(start_time=start, end_time=start + 1, voice="user")
+    turn = doc.add_text(label=DocItemLabel.TEXT, text="", parent=track, source=source)
+    runs = doc.add_inline_group(parent=turn)
+    doc.add_text(label=DocItemLabel.TEXT, text="formatted cue", parent=runs)
+    return turn
+
+
+def test_webvtt_export_reports_untimed_formatted_turns(caplog):
+    """A formatted turn without timing is left out like any other untimed cue, and is reported."""
+    doc = DoclingDocument(name="doc")
+    _formatted_turn(doc, doc.add_track(), start=None)
+
+    vtt = doc.export_to_vtt()
+
+    assert "formatted cue" not in vtt
+    assert "1 track cue(s) without timing are not exported to WebVTT" in caplog.text
+
+
+def test_webvtt_export_reports_only_cues_that_hold_text(caplog):
+    """Only cues with text are reported: a cue with timing, or without text, loses nothing in WebVTT."""
+    doc = DoclingDocument(name="doc")
+    track = doc.add_track()
+    doc.add_text(label=DocItemLabel.TEXT, text="", parent=track, source=_untimed())
+    doc.add_text(label=DocItemLabel.TEXT, text="", parent=track, source=TrackSource(start_time=1, end_time=2))
+    formatted = doc.add_text(label=DocItemLabel.TEXT, text="", parent=track, source=_untimed())
+    doc.add_inline_group(parent=formatted)
+
+    doc.export_to_vtt()
+
+    assert "without timing" not in caplog.text
+
+
 def test_webvtt_export_fails_on_cues_out_of_order():
     """WebVTT cues must be in time order: reordering would not keep the document, so the export fails.
 

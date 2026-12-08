@@ -128,6 +128,20 @@ def _is_timed_cue(item: TextItem) -> bool:
     return bool(item.text) and _is_track_cue(item) and item.source[0].start_time is not None
 
 
+def _has_cue_text(item: TextItem, doc: DoclingDocument) -> bool:
+    """Whether a cue carries text: its own, or that of the inline runs of a formatted turn."""
+    if item.text:
+        return True
+    return any(
+        isinstance(child, InlineGroup) and bool(child.children) for child in (ref.resolve(doc) for ref in item.children)
+    )
+
+
+def _is_untimed_cue(item: TextItem, doc: DoclingDocument) -> bool:
+    """Whether a cue carries text but has no timing, so WebVTT cannot hold it."""
+    return _is_track_cue(item) and item.source[0].start_time is None and _has_cue_text(item, doc)
+
+
 def _cue_timings(start_time: float, end_time: float) -> WebVTTCueTimings:
     """Build the cue timings of a track segment, keeping the cue representable.
 
@@ -536,7 +550,7 @@ class WebVTTDocSerializer(DocSerializer):
         if untimed := sum(
             1
             for item, _ in self.doc.iterate_items(included_content_layers=self.params.layers)
-            if isinstance(item, TextItem) and item.text and _is_track_cue(item) and not _is_timed_cue(item)
+            if isinstance(item, TextItem) and _is_untimed_cue(item, self.doc)
         ):
             _logger.warning(f"{untimed} track cue(s) without timing are not exported to WebVTT")
 
