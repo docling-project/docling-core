@@ -32,6 +32,7 @@ from docling_core.transforms.serializer._doclang_utils import (
     _ELEMENT_HEAD_TAGS,
     _FORMATTING_TAGS,
     _RAW_TEXT_TAGS,
+    _TIMESTAMP_UNIT_MSECS,
     _XML_WHITESPACE,
     DOCLANG_DFLT_RESOLUTION,
     DocLangAttributeKey,
@@ -1846,13 +1847,6 @@ class DocLangDocDeserializer(BaseDocDeserializer, BaseModel):
             if isinstance(node, Element):
                 self._dispatch_element(doc=doc, el=node, parent=pic)
 
-    _TIMESTAMP_UNIT_MSECS: ClassVar[dict[str, int]] = {
-        DocLangToken.HOURS.value: 3_600_000,
-        DocLangToken.MINUTES.value: 60_000,
-        DocLangToken.SECONDS.value: 1000,
-        DocLangToken.MSECS.value: 1,
-    }
-
     def _parse_track(self, *, doc: DoclingDocument, el: Element, parent: NodeItem | None) -> None:
         """Parse ``<track>`` into a ``TrackItem`` with a cue item per frame and transcript turn."""
         captions = self._extract_captions(doc=doc, el=el)
@@ -1891,14 +1885,14 @@ class DocLangDocDeserializer(BaseDocDeserializer, BaseModel):
         def end_run() -> None:
             nonlocal run
             if run:
-                runs.append(sum(self._TIMESTAMP_UNIT_MSECS[k] * v for k, v in run.items()))
+                runs.append(sum(_TIMESTAMP_UNIT_MSECS[k] * v for k, v in run.items()))
                 run = {}
 
         for node in nodes[1:]:
             if not isinstance(node, Element | Text):
                 continue  # comments and processing instructions do not count
             name = node.tagName if isinstance(node, Element) else None
-            if not content and name in self._TIMESTAMP_UNIT_MSECS:
+            if not content and name in _TIMESTAMP_UNIT_MSECS:
                 # <seconds> anchors a run: a later unit than it, or a new <seconds>, starts the next one
                 if DocLangToken.SECONDS.value in run and name != DocLangToken.MSECS.value:
                     end_run()

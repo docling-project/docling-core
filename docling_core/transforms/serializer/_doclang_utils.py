@@ -1122,8 +1122,8 @@ _RAW_TEXT_TAGS: Final[frozenset[str]] = frozenset(
         DocLangToken.HANDWRITING.value,
         DocLangToken.RTL.value,
         DocLangToken.CONTENT.value,
-        "chapter",  # <track> elements, not in the vocabulary yet
-        "voice",
+        DocLangToken.CHAPTER.value,
+        DocLangToken.VOICE.value,
     }
     | _FORMATTING_TAGS
 )
@@ -1165,10 +1165,24 @@ _XML_WHITESPACE: Final = " \t\r\n"
 # Left as written: <custom> holds foreign markup.
 _WHITESPACE_OPAQUE_TAGS: Final[frozenset[str]] = frozenset({DocLangToken.CUSTOM.value})
 
-# The parts of a <track> body that delimit its turns (the time units included).
-_TRACK_TURN_DELIMITER_TAGS: Final[frozenset[str]] = frozenset(
-    {"cover", "bdiv", "hours", "minutes", "seconds", "msecs", "chapter", "frame", "audio", "voice"}
-)
+# The time units of a cue block timestamp, with their length in milliseconds.
+_TIMESTAMP_UNIT_MSECS: Final[dict[str, int]] = {
+    DocLangToken.HOURS.value: 3_600_000,
+    DocLangToken.MINUTES.value: 60_000,
+    DocLangToken.SECONDS.value: 1000,
+    DocLangToken.MSECS.value: 1,
+}
+
+# The elements of a <track> body that are not the content of a turn: the cover before the first
+# cue block, the structure of the cue blocks (their timestamps, frame and audio) and the voices.
+_TRACK_TURN_DELIMITER_TAGS: Final[frozenset[str]] = frozenset(_TIMESTAMP_UNIT_MSECS) | {
+    DocLangToken.COVER.value,
+    DocLangToken.BDIV.value,
+    DocLangToken.CHAPTER.value,
+    DocLangToken.FRAME.value,
+    DocLangToken.AUDIO.value,
+    DocLangToken.VOICE.value,
+}
 
 
 class _VisibleItem(NamedTuple):
