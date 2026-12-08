@@ -195,15 +195,20 @@ def test_webvtt_export_keeps_text_literal(text: str, voice: str | None) -> None:
 def test_webvtt_export_fails_on_cues_out_of_order() -> None:
     """WebVTT cues must be in time order: reordering would not keep the document, so the export fails.
 
-    An untimed cue in between does not count: it is not in the WebVTT output.
+    The error names the cue and the two start times, but not the text of the document, which may not
+    be read outside it. An untimed cue in between does not count: it is not in the WebVTT output.
     """
     doc = DoclingDocument(name="doc")
     doc.add_text(label=DocItemLabel.TEXT, text="Later", source=TrackSource(start_time=4, end_time=5))
     doc.add_text(label=DocItemLabel.TEXT, text="Untimed", source=_untimed())
     doc.add_text(label=DocItemLabel.TEXT, text="Earlier", source=TrackSource(start_time=3, end_time=4))
 
-    with pytest.raises(ValueError, match=r"out of order of start time: the cue at 00:00:03\.000 .*'Earlier'"):
+    with pytest.raises(ValueError) as exc_info:
         doc.export_to_vtt()
+
+    message = str(exc_info.value)
+    assert message == "Cannot export to WebVTT: cue 2 starts at 00:00:03.000, after cue 1 at 00:00:04.000"
+    assert "Earlier" not in message
 
 
 def test_webvtt_export_keeps_cues_with_the_same_start() -> None:

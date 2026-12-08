@@ -2,7 +2,6 @@
 
 import logging
 import re
-from itertools import pairwise
 from pathlib import Path, PurePath
 from typing import Annotated, Any, cast, get_args
 
@@ -559,13 +558,14 @@ class WebVTTDocSerializer(DocSerializer):
             cue_blocks.append(WebVTTCueBlock.parse(text))
         # A track need not be in time order, but WebVTT cues must be. Reordering them would not
         # keep the document, so a track out of order cannot be exported.
-        for previous, block in pairwise(cue_blocks):
-            if block.timings.start < previous.timings.start:
+        previous: WebVTTCueBlock | None = None
+        for position, block in enumerate(cue_blocks, start=1):
+            if previous is not None and block.timings.start < previous.timings.start:
                 raise ValueError(
-                    f"Cannot export to WebVTT cues out of order of start time: the cue at {block.timings.start} "
-                    f"({''.join(str(span) for span in block.payload)!r}) comes after the cue at "
-                    f"{previous.timings.start}"
+                    f"Cannot export to WebVTT: cue {position} starts at {block.timings.start}, "
+                    f"after cue {position - 1} at {previous.timings.start}"
                 )
+            previous = block
         # Cues without timing have no WebVTT counterpart: the pass counts the ones it leaves out.
         if self._untimed_cues:
             _logger.warning(f"{self._untimed_cues} track cue(s) without timing are not exported to WebVTT")

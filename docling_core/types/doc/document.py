@@ -4585,6 +4585,9 @@ class DoclingDocument(BaseModel):
 
         Returns:
             A string representation of the Docling document in WebVTT format.
+
+        Raises:
+            ValueError: If the cues are not in time order of start time, which WebVTT requires.
         """
         from docling_core.transforms.serializer.webvtt import WebVTTDocSerializer, WebVTTParams
 
