@@ -1,5 +1,8 @@
 """Unit tests for document tokens."""
 
+import pytest
+
+from docling_core.types.doc.labels import CodeLanguageLabel
 from docling_core.types.doc.tokens import DocumentToken
 
 
@@ -49,3 +52,11 @@ def test_get_location_fully_inverted_bbox():
         page_h=1000.0,
     )
     assert inverted == ordered
+
+
+@pytest.mark.parametrize("language", list(CodeLanguageLabel), ids=lambda language: language.value)
+def test_every_code_language_has_a_doctags_token(language: CodeLanguageLabel) -> None:
+    """Every CodeLanguageLabel must map to a registered DocTags special token."""
+    token = DocumentToken.get_code_language_token(language.value)
+
+    assert token in DocumentToken.get_special_tokens()
