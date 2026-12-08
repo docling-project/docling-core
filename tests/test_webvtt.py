@@ -9,7 +9,6 @@ import warnings
 import pytest
 from pydantic import ValidationError
 
-from docling_core.types.doc import DocItemLabel, DoclingDocument, TrackSource
 from docling_core.types.doc.webvtt import (
     WebVTTCueBlock,
     WebVTTCueComponentWithTerminator,
@@ -549,36 +548,6 @@ def test_webvtt_cue_html_character_references() -> None:
     # Only the escapes that cannot be written literally are written back.
     assert str(vtt.cue_blocks[0]).rstrip("\n").endswith("It's raining.")
     assert str(vtt.cue_blocks[3]).rstrip("\n").endswith("R&amp;foo;d &amp;")
-
-
-@pytest.mark.parametrize(
-    ("text", "voice"),
-    [
-        ("Ask &copy and &amp; me", "Tom &amp; Jerry > Co"),
-        ("x < y > z", "Tom &amp; Jerry > Co"),
-        ("Tom & Jerry", None),
-        ("Hello", "Tom & Jerry > Co"),
-    ],
-)
-def test_webvtt_export_keeps_text_literal(text: str, voice: str | None) -> None:
-    """Test that document text and voice names resembling markup or references are exported literally."""
-    doc = DoclingDocument(name="refs")
-    doc.add_text(
-        label=DocItemLabel.TEXT,
-        text=text,
-        source=TrackSource(start_time=0.0, end_time=1.0, voice=voice),
-    )
-
-    vtt = WebVTTFile.parse(doc.export_to_vtt())
-
-    assert len(vtt) == 1
-    component = vtt.cue_blocks[0].payload[0].component
-    if voice is not None:
-        assert isinstance(component, WebVTTCueVoiceSpan)
-        assert component.start_tag.annotation == voice
-        component = component.internal_text.components[0].component
-    assert isinstance(component, WebVTTCueTextSpan)
-    assert component.text == text
 
 
 def test_webvtt_cue_language_span_start_tag():

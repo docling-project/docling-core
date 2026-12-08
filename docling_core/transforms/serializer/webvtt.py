@@ -6,7 +6,7 @@ from itertools import pairwise
 from pathlib import Path, PurePath
 from typing import Annotated, Any, cast, get_args
 
-from pydantic import AnyUrl, BaseModel, Field
+from pydantic import AnyUrl, BaseModel, Field, PrivateAttr
 from typing_extensions import override
 
 from docling_core.transforms.serializer.base import (
@@ -202,6 +202,9 @@ class WebVTTTextSerializer(BaseModel, BaseTextSerializer):
 
         # Only process items with a timed TrackSource (WebVTT cues)
         if not _is_timed_cue(item):
+            if _is_untimed_cue(item, doc) and isinstance(doc_serializer, WebVTTDocSerializer):
+                # a cue without timing is left out of this pass, which reports how many were
+                doc_serializer._note_untimed_cue()
             return create_ser_result()
 
         # Apply post-processing here: formatting and voice.
@@ -405,6 +408,23 @@ class WebVTTDocSerializer(DocSerializer):
 
     params: WebVTTParams = WebVTTParams()
 
+    _untimed_cues: int = PrivateAttr(default=0)
+    """Cues that the current pass leaves out for lack of timing."""
+
+    @override
+    def _serialize_body(self, **kwargs: Any) -> SerializationResult:
+        """Serialize the document body, starting from an empty count of cues left out.
+
+        This is the single entry point of a whole-document pass, so discarding the count here keeps
+        each pass independent of earlier ones.
+        """
+        self._untimed_cues = 0
+        return super()._serialize_body(**kwargs)
+
+    def _note_untimed_cue(self) -> None:
+        """Count a cue that the current pass leaves out for lack of timing."""
+        self._untimed_cues += 1
+
     @override
     def requires_page_break(self) -> bool:
         """Whether to add page breaks.
@@ -546,13 +566,9 @@ class WebVTTDocSerializer(DocSerializer):
                     f"({''.join(str(span) for span in block.payload)!r}) comes after the cue at "
                     f"{previous.timings.start}"
                 )
-        # Cues without timing have no WebVTT counterpart: they are not exported.
-        if untimed := sum(
-            1
-            for item, _ in self.doc.iterate_items(included_content_layers=self.params.layers)
-            if isinstance(item, TextItem) and _is_untimed_cue(item, self.doc)
-        ):
-            _logger.warning(f"{untimed} track cue(s) without timing are not exported to WebVTT")
+        # Cues without timing have no WebVTT counterpart: the pass counts the ones it leaves out.
+        if self._untimed_cues:
+            _logger.warning(f"{self._untimed_cues} track cue(s) without timing are not exported to WebVTT")
 
         webvtt_file = WebVTTFile(title=title, cue_blocks=cue_blocks)
         content = webvtt_file.format(
