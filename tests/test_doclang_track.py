@@ -485,6 +485,62 @@ def test_semantic_elements_of_a_turn_carry_its_source():
     assert all(s.start_time == 1 and s.end_time == 9 for t in doc.texts for s in t.source)
 
 
+def test_text_of_a_mixed_turn_keeps_the_elements_after_it():
+    """A turn that mixes text and semantic elements reads them all, in the order of the turn.
+
+    DocLang lets a turn hold text and semantic elements, e.g. ``See this <picture/>``: the text and
+    each element are cues of their own, with the source of the turn.
+    """
+    doc = DocLangDocDeserializer().deserialize_str(
+        "<doclang><track><bdiv/><seconds value='1'/><seconds value='4'/><voice>Ann</voice>"
+        "See this <picture/><table><fcel/>a<nl/></table><list><ldiv/>one</list></track></doclang>"
+    )
+
+    track = doc.tracks[0]
+    assert _turns(doc, track) == [
+        ("track", "TextItem", "Ann"),
+        ("track", "PictureItem", "Ann"),
+        ("track", "TableItem", "Ann"),
+        ("track", "ListItem", "Ann"),
+    ]
+    assert [text.text for text in doc.texts if type(text) is TextItem] == ["See this"]
+    assert [[cell.text for cell in row] for row in doc.tables[0].data.grid] == [["a"]]
+    assert all(
+        source == TrackSource(start_time=1, end_time=4, voice="Ann") for item in doc.texts for source in item.source
+    )
+
+
+def test_text_after_a_semantic_element_is_a_cue_of_its_own():
+    """A turn may start with a semantic element too: the text before and after it are cues, in order."""
+    doc = DocLangDocDeserializer().deserialize_str(
+        "<doclang><track><bdiv/><picture/>then <list><ldiv/>a</list>and text</track></doclang>"
+    )
+
+    track = doc.tracks[0]
+    assert _turns(doc, track) == [
+        ("track", "PictureItem", None),
+        ("track", "TextItem", None),
+        ("track", "ListItem", None),
+        ("track", "TextItem", None),
+    ]
+    assert track.children[0].resolve(doc) is doc.pictures[0]
+    assert [text.text for text in doc.texts] == ["then", "a", "and text"]
+
+
+def test_mixed_turn_keeps_its_content_through_doclang():
+    """A mixed turn writes valid DocLang that reads back as the same cues."""
+    doc = DocLangDocDeserializer().deserialize_str(
+        "<doclang><track><bdiv/><voice>user</voice>see this <picture/></track></doclang>"
+    )
+
+    xml = _compact(doc)
+
+    validate_dclg_xml(xml)
+    assert "<picture/>" in xml
+    back = DocLangDocDeserializer().deserialize_str(xml)
+    assert _turns(back, back.tracks[0]) == _turns(doc, doc.tracks[0])
+
+
 def test_conversation_built_with_untimed_sources_is_valid_doclang():
     """A conversation without timing is written as cue blocks without times, a turn per block."""
     doc = DoclingDocument(name="chat")
