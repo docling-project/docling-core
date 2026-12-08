@@ -343,6 +343,24 @@ def test_implicit_track_round_trips_into_a_track_item():
     ]
 
 
+def test_implicit_tracks_are_written_once_per_serializer_pass():
+    """A pass leaves no state behind: an implicit track and a cue of a track come out the same twice.
+
+    The content of a cue is written by a walk of its own, in which no implicit track starts; a
+    writer that forgot to close that walk would stop writing implicit tracks for good.
+    """
+    doc = DoclingDocument(name="doc")
+    _timed(doc, "Loose", 1, 2)  # a cue outside a track starts an implicit one
+    items = doc.add_list_group(parent=doc.add_track())  # a cue whose members carry the source
+    doc.add_list_item(text="one", parent=items, source=TrackSource(start_time=3, end_time=4))
+    serializer = DocLangDocSerializer(doc=doc, params=DocLangParams(pretty_indentation=None))
+
+    first = serializer.serialize().text
+
+    assert first == serializer.serialize().text
+    assert first.count("<track>") == 2  # the implicit track and the track, none nested
+
+
 def test_inline_runs_of_a_cue_are_one_turn():
     """Inline runs with the same time and voice are one turn, and a run with timed runs does not end a track."""
     doc = DoclingDocument(name="doc")

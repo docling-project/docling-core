@@ -11,7 +11,8 @@ import re
 import warnings
 import xml.etree.ElementTree as ET
 from bisect import bisect_left, bisect_right
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from enum import Enum
 from functools import cached_property
@@ -2365,13 +2366,9 @@ def _serialize_track_cues(
                 if cue.item is None:
                     body.append(_wrap(text=_escape_text(cast(str, cue.text), params), wrap_tag=DocLangToken.TEXT.value))
                 else:
-                    # the walk of the document skips the cues: serialize each with a walk of its own,
-                    # in which nothing starts an implicit track
-                    body.append(
-                        doc_serializer.serialize(
-                            item=cue.item, visited=set(), **(item_kwargs | {_IN_TRACK_CUE: True})
-                        ).text
-                    )
+                    # the walk of the document skips the cues: serialize each with a walk of its own
+                    with _walking_track_cue(doc_serializer):
+                        body.append(doc_serializer.serialize(item=cue.item, visited=set(), **item_kwargs).text)
     return "".join(body)
 
 
@@ -2432,8 +2429,24 @@ def _release_track(doc_serializer: BaseDocSerializer, key: str) -> None:
         doc_serializer._track_order.remove(key)
 
 
+@contextmanager
+def _walking_track_cue(doc_serializer: BaseDocSerializer) -> Iterator[None]:
+    """Mark the walk of the content of a cue of a track, in which no implicit track starts.
+
+    The content of a cue is written by a walk of its own, but it is already a cue: the run of cue
+    items it may hold must not be written as a ``<track>`` within the ``<track>``.
+    """
+    if not isinstance(doc_serializer, DocLangDocSerializer):
+        yield
+        return
+    doc_serializer._track_cue_depth += 1
+    try:
+        yield
+    finally:
+        doc_serializer._track_cue_depth -= 1
+
+
 _IMPLICIT_TRACK = "(implicit)"
-_IN_TRACK_CUE = "_in_track_cue"  # serializer keyword: serializing the content of a cue of a track
 
 
 def _implicit_track(item: NodeItem, doc: DoclingDocument) -> list[NodeItem]:
@@ -2566,6 +2579,8 @@ class DocLangDocSerializer(DocSerializer):
     _next_thread_id: int = PrivateAttr(default=1)
     _thread_id_by_ref: dict[str, str] = PrivateAttr(default_factory=dict)
     _track_order: list[str] = PrivateAttr(default_factory=list)
+    _track_cue_depth: int = PrivateAttr(default=0)
+    """Depth of the walks of the content of track cues, in which no implicit track starts."""
 
     @property
     def track_numbers(self) -> dict[str, int]:
@@ -2605,7 +2620,7 @@ class DocLangDocSerializer(DocSerializer):
             if key in self._suppressed_page_breaks:
                 self._suppressed_page_breaks.discard(key)
                 return create_ser_result()
-        if item is not None and not kwargs.get(_IN_TRACK_CUE) and (run := _implicit_track(item, self.doc)):
+        if item is not None and not self._track_cue_depth and (run := _implicit_track(item, self.doc)):
             my_kwargs = {**self.params.model_dump(), **kwargs}
             my_visited = visited if visited is not None else set()
             my_visited.add(item.self_ref)
