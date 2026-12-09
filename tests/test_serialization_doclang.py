@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any, Optional
 
 import pytest
+from PIL import Image as PILImage
 from pydantic import AnyUrl
 
 from docling_core.transforms.deserializer.doclang import DocLangDocDeserializer
@@ -2320,6 +2321,32 @@ def test_picture_image_uri_becomes_src_only_when_valid(uri: str, accepted: bool,
     ser_txt = serialize_doclang(doc, params=DocLangParams(include_version=False, image_mode=image_mode))
 
     assert ("<src" in ser_txt) is accepted
+
+
+@doclang_validator
+def test_unusable_image_uri_is_embedded_when_readable(tmp_path: Path):
+    """In embedded mode an unusable image URI is replaced by the image of the item, when it is available."""
+    PILImage.new("RGB", (8, 8)).save(tmp_path / "fig[1].png")
+    doc = DoclingDocument(name="src_fallback")
+    doc.add_picture(image=ImageRef(uri=Path("fig[1].png"), mimetype="image/png", dpi=300, size=Size(width=8, height=8)))
+    doc.load_local_images(base_dir=tmp_path)
+
+    ser_txt = serialize_doclang(doc, params=DocLangParams(include_version=False, image_mode=ImageRefMode.EMBEDDED))
+
+    assert 'src uri="data:image/png;base64,' in ser_txt
+
+
+@doclang_validator
+def test_unusable_image_uri_is_omitted_when_unreadable():
+    """An image that cannot be read leaves the document valid instead of failing the serialization."""
+    doc = DoclingDocument(name="src_unreadable")
+    doc.add_picture(
+        image=ImageRef(uri=Path("missing/fig[1].png"), mimetype="image/png", dpi=300, size=Size(width=8, height=8))
+    )
+
+    ser_txt = serialize_doclang(doc, params=DocLangParams(include_version=False, image_mode=ImageRefMode.EMBEDDED))
+
+    assert "<src" not in ser_txt
 
 
 # ===============================

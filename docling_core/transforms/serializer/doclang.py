@@ -358,13 +358,22 @@ def _image_src_uri(*, item: FloatingItem, doc: DoclingDocument, params: DocLangP
     """Return the ``<src>`` URI of the image of a floating item for the image mode, if any."""
     if params.image_mode in [ImageRefMode.REFERENCED, ImageRefMode.EMBEDDED] and item.image and item.image.uri:
         uri = str(item.image.uri)
-        # An unusable destination would invalidate the document, so the image is left out.
-        return uri if is_valid_any_uri(uri) else None
-    if params.image_mode == ImageRefMode.EMBEDDED and (img := item.get_image(doc)):
-        buffer = BytesIO()
-        _normalize_image_for_png(img).save(buffer, format="PNG")
-        return f"data:image/png;base64,{base64.b64encode(buffer.getvalue()).decode('utf-8')}"
-    return None
+        if is_valid_any_uri(uri):
+            return uri
+        if params.image_mode == ImageRefMode.REFERENCED:
+            return None
+    if params.image_mode != ImageRefMode.EMBEDDED:
+        return None
+    try:
+        img = item.get_image(doc)
+    except (OSError, ValueError):
+        # An unusable destination can leave the image unreadable; the element is left out then.
+        return None
+    if img is None:
+        return None
+    buffer = BytesIO()
+    _normalize_image_for_png(img).save(buffer, format="PNG")
+    return f"data:image/png;base64,{base64.b64encode(buffer.getvalue()).decode('utf-8')}"
 
 
 def _create_href_token(*, uri: str) -> str:
