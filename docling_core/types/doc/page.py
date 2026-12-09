@@ -29,12 +29,14 @@ from pydantic import (
     Field,
     FieldSerializationInfo,
     InstanceOf,
+    PlainSerializer,
     SerializerFunctionWrapHandler,
     field_serializer,
     field_validator,
     model_validator,
 )
 from pydantic.json_schema import SkipJsonSchema
+from pydantic_core import PydanticSerializationUnexpectedValue
 
 from docling_core.types.doc.base import (
     BoundingBox,
@@ -372,9 +374,14 @@ class TextCellSequence(Sequence[TextCell]):
         return list(self) == list(other)
 
 
+def _serialize_by_list_branch(value):
+    raise PydanticSerializationUnexpectedValue("cells serialize by the list branch")
+
+
 # A cell field takes a TextCellSequence as is, else a list validated per item as before. left_to_right ensures that
-# the list branch, which would build and validate every cell, never runs on a sequence.
-_CellSeq = SkipJsonSchema[InstanceOf[TextCellSequence]]
+# the list branch, which would build and validate every cell, never runs on a sequence. The sequence branch refuses
+# to serialize, so the union serializes every value (a sequence as a list) by the declared list type, as before.
+_CellSeq = SkipJsonSchema[Annotated[InstanceOf[TextCellSequence], PlainSerializer(_serialize_by_list_branch)]]
 
 
 class PdfCellRenderingMode(int, Enum):

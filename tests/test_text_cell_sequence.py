@@ -3,7 +3,7 @@ import json
 from collections.abc import Iterable
 
 import pytest
-from pydantic import ValidationError
+from pydantic import TypeAdapter, ValidationError
 
 from docling_core.types.doc import BoundingBox, CoordOrigin
 from docling_core.types.doc.page import (
@@ -13,6 +13,7 @@ from docling_core.types.doc.page import (
     PdfTextCell,
     SegmentedPage,
     SegmentedPdfPage,
+    TextCell,
     TextCellSequence,
     TextCellUnit,
 )
@@ -70,6 +71,31 @@ class ColumnCells(CountingCells):
                 yield i
 
 
+class BoxCells(CountingCells):
+    """Answers box queries from the raw x and y ranges, in bottom-left origin like the raw data."""
+
+    def indices_in_bbox(self, bbox: BoundingBox, page_height: float) -> Iterable[int]:
+        if bbox.coord_origin == CoordOrigin.TOPLEFT:
+            bbox = bbox.to_bottom_left_origin(page_height)
+        for i, d in enumerate(self.dicts):
+            r = d["rect"]
+            if r["r_x0"] < bbox.r and bbox.l < r["r_x2"] and r["r_y0"] < bbox.t and bbox.b < r["r_y2"]:
+                yield i
+
+
+class ListCells(TextCellSequence):
+    """A sequence over given cell objects."""
+
+    def __init__(self, cells: list):
+        self.cells = cells
+
+    def __len__(self) -> int:
+        return len(self.cells)
+
+    def __getitem__(self, i):
+        return self.cells[i]
+
+
 def _geometry() -> PdfPageGeometry:
     box = BoundingBox(l=0, b=0, r=100, t=PAGE_H, coord_origin=CoordOrigin.BOTTOMLEFT)
     return PdfPageGeometry(
@@ -118,7 +144,7 @@ def test_dump_equals_list_page():
     assert SegmentedPdfPage.model_validate_json(seq_page.model_dump_json()) == list_page
 
 
-@pytest.mark.parametrize("seq_cls", [CountingCells, ColumnCells])
+@pytest.mark.parametrize("seq_cls", [CountingCells, ColumnCells, BoxCells])
 @pytest.mark.parametrize("origin", [CoordOrigin.BOTTOMLEFT, CoordOrigin.TOPLEFT])
 @pytest.mark.parametrize("ios", [0.8, 0.0, -1.0])
 def test_get_cells_in_bbox(seq_cls, origin, ios):
@@ -135,8 +161,10 @@ def test_get_cells_in_bbox(seq_cls, origin, ios):
     built = seq_page.word_cells.built
     if seq_cls is CountingCells or ios < 0:
         assert built == len(DICTS)  # default indices: all cells; ios < 0 ignores the sequence's query
-    else:
+    elif seq_cls is ColumnCells:
         assert built == 4 * 10  # the 4 overlapping columns, not the whole page
+    else:
+        assert built == 4 * 4  # the overlapping cells only
     assert seq_page.char_cells.built == seq_page.textline_cells.built == 0
 
 
@@ -189,3 +217,32 @@ def test_json_schema_unchanged(model, mode):
         if model is SegmentedPage:
             assert prop["default"] == []
             assert prop["description"].startswith("Text cells at ")
+
+
+class NotedCell(PdfTextCell):
+    note: str = "extra"
+
+
+@pytest.mark.parametrize(
+    "model, list_type, cell_cls",
+    [
+        (SegmentedPage, list[TextCell], PdfTextCell),  # a subclass of the declared item type
+        (SegmentedPdfPage, list[PdfTextCell | TextCell], NotedCell),  # a subclass with an extra field
+    ],
+)
+@pytest.mark.parametrize("as_seq", [False, True])
+def test_cells_dump_by_declared_type(model, list_type, cell_cls, as_seq):
+    cells = [cell_cls.model_validate(d) for d in DICTS[:3]]
+    page = model(
+        dimension=_geometry(), char_cells=[], word_cells=ListCells(cells) if as_seq else cells, textline_cells=[]
+    )
+    declared = TypeAdapter(list_type)  # serializes as the plain list field did before sequences were accepted
+    for kwargs in ({}, {"mode": "json"}, {"round_trip": True}, {"exclude": {0: {"text"}}}, {"include": {1: {"text"}}}):
+        expected = declared.dump_python(cells, **kwargs)
+        sub = {k: v for k, v in kwargs.items() if k not in ("include", "exclude")}
+        sub.update({k: {"word_cells": v} for k, v in kwargs.items() if k in ("include", "exclude")})
+        assert page.model_dump(**sub)["word_cells"] == expected
+    assert json.loads(page.model_dump_json())["word_cells"] == declared.dump_python(cells, mode="json")
+
+    word = page.model_dump()["word_cells"][0]
+    assert set(word) == set((TextCell if model is SegmentedPage else PdfTextCell).model_fields)
