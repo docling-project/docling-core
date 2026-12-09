@@ -1354,6 +1354,87 @@ def test_split_markdown_table_preserves_all_cell_values():
             assert cell in all_chunk_text, f"Cell value {cell!r} from row {body_line.strip()!r} not found in any chunk"
 
 
+def _build_table_with_footnote(
+    num_rows: int, num_cols: int, cell_words: int, footnote: str | None
+) -> tuple[DoclingDocument, TableItem]:
+    """Build a table whose cells hold ``cell_words`` unique words, optionally with a footnote."""
+    doc = DoclingDocument(name="table_with_footnote")
+    cells = [
+        TableCell(
+            text=" ".join(f"r{row}c{col}w{word}" for word in range(cell_words)),
+            start_row_offset_idx=row,
+            end_row_offset_idx=row + 1,
+            start_col_offset_idx=col,
+            end_col_offset_idx=col + 1,
+            column_header=row == 0,
+        )
+        for row in range(num_rows)
+        for col in range(num_cols)
+    ]
+    table = doc.add_table(data=TableData(num_rows=num_rows, num_cols=num_cols, table_cells=cells))
+    if footnote is not None:
+        note = doc.add_text(label=DocItemLabel.FOOTNOTE, text=footnote, parent=table)
+        table.footnotes.append(note.get_ref())
+    return doc, table
+
+
+def _chunk_table_doc(doc: DoclingDocument, max_tokens: int) -> list[str]:
+    chunker = HybridChunker(
+        tokenizer=HuggingFaceTokenizer(tokenizer=INNER_TOKENIZER, max_tokens=max_tokens),
+        merge_peers=False,
+        repeat_table_header=True,
+        serializer_provider=CompactMarkdownSerializerProvider(),
+    )
+    # The footnote item itself serializes to an empty chunk; only the table chunks matter here.
+    return [chunk.text for chunk in chunker.chunk(dl_doc=doc) if chunk.text]
+
+
+def test_split_table_by_columns_keeps_all_columns_with_footnote():
+    """A footnote after the table rows must not be parsed as a table row.
+
+    The footnote is serialized after the table rows. It must neither trigger the
+    column split nor be counted as a one-cell row, which used to drop every column
+    but the first. The table segments must equal those of the same table without
+    the footnote, and the footnote must be emitted once, as plain text.
+    """
+    footnote = "Synthetic footnote text"
+    doc, table = _build_table_with_footnote(num_rows=3, num_cols=4, cell_words=4, footnote=footnote)
+    texts = _chunk_table_doc(doc, max_tokens=64)
+    plain_texts = _chunk_table_doc(_build_table_with_footnote(3, 4, 4, None)[0], max_tokens=64)
+
+    assert len(plain_texts) > 1, "the table must need the column split"
+    all_text = "\n".join(texts)
+    for cell in table.data.table_cells:
+        assert cell.text in all_text, f"Cell {cell.text!r} missing from all chunks"
+    assert all_text.count(footnote) == 1
+    assert not any(footnote in line for text in texts for line in text.splitlines() if line.startswith("|"))
+    assert texts[:-1] == plain_texts[:-1]
+    assert texts[-1].startswith(plain_texts[-1])
+
+
+def test_header_only_table_with_footnote_keeps_all_columns():
+    """A table with only a header row that exceeds the budget keeps every cell when it has a footnote."""
+    footnote = "Synthetic footnote text"
+    doc, table = _build_table_with_footnote(num_rows=1, num_cols=3, cell_words=20, footnote=footnote)
+    texts = _chunk_table_doc(doc, max_tokens=64)
+
+    all_text = "".join(texts)
+    for cell in table.data.table_cells:
+        for word in cell.text.split():
+            assert word in all_text, f"Word {word!r} of cell {cell.text!r} missing from all chunks"
+    assert all_text.count(footnote) == 1
+
+
+def test_long_footnote_after_table_is_not_split_mid_word():
+    """A footnote that does not fit after the last table segment starts its own segment(s)."""
+    words = [f"longnote{i}" for i in range(120)]
+    doc, _ = _build_table_with_footnote(num_rows=1, num_cols=1, cell_words=3, footnote=" ".join(words))
+    for max_tokens in range(24, 49):
+        chunk_words = {word for text in _chunk_table_doc(doc, max_tokens=max_tokens) for word in text.split()}
+        missing = [word for word in words if word not in chunk_words]
+        assert not missing, f"max_tokens={max_tokens}: footnote words split across chunks: {missing[:3]}"
+
+
 def test_wide_table_is_split_by_columns_when_rows_do_not_fit_with_header():
     """Regression: a table whose rows are too wide to fit with the header must be
     split by columns (not mid-cell) when ``omit_header_on_overflow=False``.

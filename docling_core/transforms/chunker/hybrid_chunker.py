@@ -352,6 +352,9 @@ class HybridChunker(BaseChunker):
           resulting sub-table is a complete, valid Markdown table with matching headers.
           When ``omit_header_on_overflow`` is ``True``, wide rows are emitted without
           the header instead.
+          Text after the first blank line that follows the table rows (e.g. footnotes)
+          is not treated as table rows; it is emitted once after the last table
+          segment, without the repeated header.
 
         - Semantic splitting: for all other chunks, ``semchunk`` splits the
           text at natural semantic boundaries up to ``available_length`` tokens.
@@ -384,11 +387,17 @@ class HybridChunker(BaseChunker):
             table_prefix = "".join(header_lines)
             full_prefix = preamble + table_prefix
 
+            # The table rows end at the first blank line, which is how the serializer
+            # separates the table from what follows (e.g. footnotes). That trailing
+            # text must not be treated as table rows.
+            num_rows = next((i for i, line in enumerate(body_lines) if line == "\n"), len(body_lines))
+            row_lines, trailing_lines = body_lines[:num_rows], body_lines[num_rows:]
+
             # Check whether any body row is too wide to fit alongside the full header.
             # Uses the concatenated token count (not the sum) to match the same
             # non-additive tokenization behaviour used by LineBasedTokenChunker.
-            any_row_overflows = body_lines and any(
-                self.tokenizer.count_tokens(table_prefix + line) > available_length for line in body_lines
+            any_row_overflows = row_lines and any(
+                self.tokenizer.count_tokens(table_prefix + line) > available_length for line in row_lines
             )
 
             if any_row_overflows and not self.omit_header_on_overflow:
@@ -398,7 +407,7 @@ class HybridChunker(BaseChunker):
                 # that each sub-table is a complete, valid Markdown table.
                 segments = self._split_table_by_columns(
                     header_lines=header_lines,
-                    body_lines=body_lines,
+                    body_lines=row_lines,
                     preamble=preamble,
                     available_length=available_length,
                 )
@@ -411,11 +420,29 @@ class HybridChunker(BaseChunker):
                     omit_prefix_on_overflow=self.omit_header_on_overflow,
                     serializer_provider=self.serializer_provider,
                 )
-                segments = line_chunker.chunk_text(lines=body_lines)
+                segments = line_chunker.chunk_text(lines=row_lines)
                 if preamble:
                     segments = segments[:1] + [
                         s[len(preamble) :] if s.startswith(full_prefix) else s for s in segments[1:]
                     ]
+            if trailing_lines:
+                # Emit the trailing text once, without the repeated header: appended to
+                # the last table segment if it fits there, in its own segment(s) otherwise.
+                if not segments and full_prefix:
+                    # a header-only table that fits the budget yields no segment
+                    segments = [full_prefix]
+                trailing_text = "".join(trailing_lines)
+                if segments and self.tokenizer.count_tokens(segments[-1] + trailing_text) <= available_length:
+                    segments[-1] += trailing_text
+                else:
+                    trailing_chunker = LineBasedTokenChunker(
+                        tokenizer=self.tokenizer,
+                        max_tokens_override=available_length,
+                        prefix="",
+                        omit_prefix_on_overflow=False,
+                        serializer_provider=self.serializer_provider,
+                    )
+                    segments += trailing_chunker.chunk_text(lines=trailing_lines[1:])
         else:
             if not _SEMCHUNK_AVAILABLE:
                 raise ImportError(_SEMCHUNK_INSTALL_HINT) from _SEMCHUNK_IMPORT_ERROR
