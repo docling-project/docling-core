@@ -7,7 +7,7 @@ import math
 import re
 import typing
 import warnings
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator, Sequence
 from enum import Enum
 from pathlib import Path
 from typing import (
@@ -28,10 +28,15 @@ from pydantic import (
     BaseModel,
     Field,
     FieldSerializationInfo,
+    InstanceOf,
+    PlainSerializer,
+    SerializerFunctionWrapHandler,
     field_serializer,
     field_validator,
     model_validator,
 )
+from pydantic.json_schema import SkipJsonSchema
+from pydantic_core import PydanticSerializationUnexpectedValue
 
 from docling_core.types.doc.base import (
     BoundingBox,
@@ -347,6 +352,38 @@ class TextCell(ColorMixin, OrderedElement):
         self.rect = self.rect.to_top_left_origin(page_height=page_height)
 
 
+class TextCellSequence(Sequence[TextCell]):
+    """Read-only sequence of text cells that a backend may build on demand.
+
+    The cell fields of a `SegmentedPage` accept it as is, without validating each cell, and serialize it as a
+    list. `len()` must not build cells: the page validator calls it to set `has_chars`, `has_words` and `has_lines`.
+    """
+
+    def indices_in_bbox(self, bbox: BoundingBox, page_height: float) -> Iterable[int]:
+        """Return the ascending indices of the cells that may overlap `bbox` with a positive area.
+
+        `bbox` may use either coordinate origin. A superset is fine: `SegmentedPdfPage.get_cells_in_bbox` applies
+        its exact test to these cells only. The default returns all indices.
+        """
+        return range(len(self))
+
+    def __eq__(self, other: object) -> bool:
+        """Compare item by item with any sequence, so a page holding it equals the same page built from a list."""
+        if not isinstance(other, Sequence):
+            return NotImplemented
+        return list(self) == list(other)
+
+
+def _serialize_by_list_branch(value):
+    raise PydanticSerializationUnexpectedValue("cells serialize by the list branch")
+
+
+# A cell field takes a TextCellSequence as is, else a list validated per item as before. left_to_right ensures that
+# the list branch, which would build and validate every cell, never runs on a sequence. The sequence branch refuses
+# to serialize, so the union serializes every value (a sequence as a list) by the declared list type, as before.
+_CellSeq = SkipJsonSchema[Annotated[InstanceOf[TextCellSequence], PlainSerializer(_serialize_by_list_branch)]]
+
+
 class PdfCellRenderingMode(int, Enum):
     """Text Rendering Mode, according to PDF32000."""
 
@@ -651,16 +688,16 @@ class SegmentedPage(BaseModel):
     ] = []
 
     char_cells: Annotated[
-        list[TextCell],
-        Field(description="Text cells at character granularity."),
+        _CellSeq | list[TextCell],
+        Field(description="Text cells at character granularity.", union_mode="left_to_right"),
     ] = []
     word_cells: Annotated[
-        list[TextCell],
-        Field(description="Text cells at word granularity."),
+        _CellSeq | list[TextCell],
+        Field(description="Text cells at word granularity.", union_mode="left_to_right"),
     ] = []
     textline_cells: Annotated[
-        list[TextCell],
-        Field(description="Text cells at text-line granularity."),
+        _CellSeq | list[TextCell],
+        Field(description="Text cells at text-line granularity.", union_mode="left_to_right"),
     ] = []
 
     # These flags are set to differentiate if above lists of this SegmentedPage
@@ -726,6 +763,11 @@ class SegmentedPage(BaseModel):
 
         return self
 
+    @field_serializer("char_cells", "word_cells", "textline_cells", mode="wrap")
+    def _serialize_cells(self, value: Sequence[TextCell], handler: SerializerFunctionWrapHandler):
+        # no return annotation: it would replace the fields' serialization JSON schema
+        return handler(value if isinstance(value, list) else list(value))
+
     def iterate_cells(self, unit_type: TextCellUnit) -> Iterator[TextCell]:
         """Iterate through text cells of the specified unit type.
 
@@ -764,9 +806,9 @@ class SegmentedPdfPage(SegmentedPage):
     shapes: list[PdfShape] = []
 
     # Redefine typing of elements to include PdfTextCell
-    char_cells: list[PdfTextCell | TextCell]
-    word_cells: list[PdfTextCell | TextCell]
-    textline_cells: list[PdfTextCell | TextCell]
+    char_cells: Annotated[_CellSeq | list[PdfTextCell | TextCell], Field(union_mode="left_to_right")]
+    word_cells: Annotated[_CellSeq | list[PdfTextCell | TextCell], Field(union_mode="left_to_right")]
+    textline_cells: Annotated[_CellSeq | list[PdfTextCell | TextCell], Field(union_mode="left_to_right")]
 
     def get_cells_in_bbox(
         self, cell_unit: TextCellUnit, bbox: BoundingBox, ios: float = 0.8
@@ -782,7 +824,17 @@ class SegmentedPdfPage(SegmentedPage):
             List of text cells within the bounding box
         """
         cells = []
-        for page_cell in self.iterate_cells(cell_unit):
+        seq = {
+            TextCellUnit.CHAR: self.char_cells,
+            TextCellUnit.WORD: self.word_cells,
+            TextCellUnit.LINE: self.textline_cells,
+        }.get(cell_unit)
+        source: Iterable[TextCell]
+        if isinstance(seq, TextCellSequence) and ios >= 0:  # ios < 0 also accepts cells that do not overlap
+            source = (seq[i] for i in seq.indices_in_bbox(bbox, self.dimension.height))
+        else:
+            source = self.iterate_cells(cell_unit)
+        for page_cell in source:
             pc = copy.deepcopy(page_cell)
             # Bring cell_bbox coord origin to the same as input bbox.coord_origin:
             if page_cell.rect.coord_origin != bbox.coord_origin:
