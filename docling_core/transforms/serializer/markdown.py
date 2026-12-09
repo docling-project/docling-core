@@ -1462,9 +1462,10 @@ class MarkdownDocSerializer(DocSerializer):
         **kwargs: Any,
     ) -> SerializationResult:
         """Serialize a document out of its parts."""
+        params = self.params.merge_with_patch(patch=kwargs)
         text_res = "\n\n".join([p.text for p in parts if p.text])
-        if self.requires_page_break():
-            page_sep = self.params.page_break_placeholder or ""
+        if params.page_break_placeholder is not None:
+            page_sep = params.page_break_placeholder
             for full_match, _, _ in self._get_page_breaks(text=text_res):
                 text_res = text_res.replace(full_match, page_sep)
 
@@ -1474,6 +1475,11 @@ class MarkdownDocSerializer(DocSerializer):
     def requires_page_break(self) -> bool:
         """Whether to add page breaks."""
         return self.params.page_break_placeholder is not None
+
+    @override
+    def _requires_page_break_for(self, params: CommonParams) -> bool:
+        """Whether to add page breaks for a call with the given merged params."""
+        return isinstance(params, MarkdownParams) and params.page_break_placeholder is not None
 
     @override
     def serialize(
