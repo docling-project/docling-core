@@ -7,13 +7,17 @@ from pathlib import Path
 from typing import Any, Optional
 
 import pytest
+from PIL import Image as PILImage
 from pydantic import AnyUrl
 
 from docling_core.transforms.deserializer.doclang import DocLangDocDeserializer
 from docling_core.transforms.serializer._doclang_utils import (
+    DOCLANG_NAMESPACE,
     _create_location_tokens_for_bbox,
+    _escape_xml_attr,
     _quantize_to_resolution,
 )
+from docling_core.transforms.serializer.common import hyperlink_uri, is_valid_any_uri
 from docling_core.transforms.serializer.doclang import (
     ContentType,
     DocLangDocSerializer,
@@ -55,6 +59,7 @@ from docling_core.types.doc.document import (
 )
 from docling_core.types.doc.labels import GraphCellLabel, GraphLinkLabel
 from tests.doclang_validation import (
+    ValidationError,
     doclang_validator,
     validate_dclg_xml,
 )
@@ -2236,6 +2241,112 @@ def test_element_head_href_before_layer():
         actual=ser_txt,
     )
     assert ser_txt.index("<href") < ser_txt.index("<layer")
+
+
+@doclang_validator
+@pytest.mark.parametrize(
+    "hyperlink",
+    [
+        "Par%20Own%20work%20â•ﬂ%20File:Bee%20dance.png",  # colon in the first segment
+        "Photo%20by%20X,%20https:/commons.example.org/w/index.php?curid=1",
+        "100%/report.pdf",  # `%` without two hexadecimal digits
+        "page#one#two",  # more than one `#`
+        "report[1].pdf",  # `[` outside an IP-literal host
+    ],
+)
+def test_text_with_invalid_hyperlink_has_no_href(hyperlink: str):
+    """A hyperlink that is not a valid `xs:anyURI` is left out, keeping the document valid."""
+    doc = DoclingDocument(name="invalid_hyperlink")
+    doc.add_text(label=DocItemLabel.TEXT, text="linked", hyperlink=Path(hyperlink))
+    inline = doc.add_inline_group()
+    doc.add_text(label=DocItemLabel.TEXT, text="a", parent=inline, hyperlink=Path(hyperlink))
+    doc.add_text(label=DocItemLabel.TEXT, text="b", parent=inline, hyperlink=Path(hyperlink))
+
+    ser_txt = serialize_doclang(doc)  # also validates the output against the XSD
+
+    assert "<href" not in ser_txt
+    assert "<text>linked</text>" in ser_txt
+    assert "<text>ab</text>" in ser_txt
+
+
+def _xsd_accepts_href(uri: str) -> bool:
+    """Whether the DocLang XSD accepts `uri` as the value of an `href` attribute."""
+    xml = f'<doclang xmlns="{DOCLANG_NAMESPACE}"><text><href uri="{_escape_xml_attr(uri)}"/>linked</text></doclang>'
+    try:
+        validate_dclg_xml(xml)
+    except ValidationError:
+        return False
+    return True
+
+
+@doclang_validator
+@pytest.mark.parametrize(
+    "hyperlink",
+    [
+        AnyUrl("https://example.org/a?b=1#frag"),
+        AnyUrl("http://[::1]:8080/x"),
+        AnyUrl("mailto:someone@example.org"),
+        Path("docs/page.html"),
+        Path("C:/tmp/report.pdf"),
+        Path("a?b#c"),
+        Path("100%41ok"),
+        Path("page#one"),
+        Path("report[1].pdf"),
+        Path("100%/report.pdf"),
+        Path("page#one#two"),
+        Path("Par%20Own%20work%20â•ﬂ%20File:Bee%20dance.png"),
+    ],
+)
+def test_hyperlink_guard_matches_reference_validator(hyperlink: AnyUrl | Path):
+    """A destination becomes an `href` exactly when the DocLang XSD accepts it."""
+    doc = DoclingDocument(name="any_uri")
+    item = doc.add_text(label=DocItemLabel.TEXT, text="linked", hyperlink=hyperlink)
+    destination = hyperlink_uri(item.hyperlink)
+    accepted = _xsd_accepts_href(destination)
+
+    ser_txt = serialize_doclang(doc)  # also validates the output against the XSD
+
+    assert is_valid_any_uri(destination) is accepted
+    assert ("<href" in ser_txt) is accepted
+
+
+@doclang_validator
+@pytest.mark.parametrize("image_mode", [ImageRefMode.REFERENCED, ImageRefMode.EMBEDDED])
+@pytest.mark.parametrize(("uri", "accepted"), [("fig_1.png", True), ("fig[1].png", False)])
+def test_picture_image_uri_becomes_src_only_when_valid(uri: str, accepted: bool, image_mode: ImageRefMode):
+    """An image URI becomes a `src` exactly when the DocLang XSD accepts it."""
+    doc = DoclingDocument(name="src_uri")
+    doc.add_picture(image=ImageRef(uri=Path(uri), mimetype="image/png", dpi=300, size=Size(width=8, height=8)))
+
+    ser_txt = serialize_doclang(doc, params=DocLangParams(include_version=False, image_mode=image_mode))
+
+    assert ("<src" in ser_txt) is accepted
+
+
+@doclang_validator
+def test_unusable_image_uri_is_embedded_when_readable(tmp_path: Path):
+    """In embedded mode an unusable image URI is replaced by the image of the item, when it is available."""
+    PILImage.new("RGB", (8, 8)).save(tmp_path / "fig[1].png")
+    doc = DoclingDocument(name="src_fallback")
+    doc.add_picture(image=ImageRef(uri=Path("fig[1].png"), mimetype="image/png", dpi=300, size=Size(width=8, height=8)))
+    doc.load_local_images(base_dir=tmp_path)
+
+    ser_txt = serialize_doclang(doc, params=DocLangParams(include_version=False, image_mode=ImageRefMode.EMBEDDED))
+
+    assert 'src uri="data:image/png;base64,' in ser_txt
+
+
+@doclang_validator
+def test_unusable_image_uri_is_omitted_when_unreadable():
+    """An image that cannot be read leaves the document valid instead of failing the serialization."""
+    doc = DoclingDocument(name="src_unreadable")
+    doc.add_picture(
+        image=ImageRef(uri=Path("missing/fig[1].png"), mimetype="image/png", dpi=300, size=Size(width=8, height=8))
+    )
+
+    ser_txt = serialize_doclang(doc, params=DocLangParams(include_version=False, image_mode=ImageRefMode.EMBEDDED))
+
+    assert "<src" not in ser_txt
 
 
 # ===============================
