@@ -25,6 +25,8 @@ FIXTURES = Path("./tests/data/doc/doclang_track")
 _TIME_UNITS = {"hours": 3_600_000, "minutes": 60_000, "seconds": 1000, "msecs": 1}
 _LITERAL_SPACE = "\ue000"  # a space inside <content>, which edge trimming must not touch
 _ELEMENT_HEAD = {"label", "location", "caption", "description", "summary", "href", "layer", "custom", "thread", "xref"}
+# A <text> that holds plain text only: it reads as the virtual <text> it wraps, wherever it stands.
+_PLAIN_TEXT_ELEMENT = re.compile(r"<text>([^<]*)</text>")
 
 
 def _tag(el: ET.Element) -> str:
@@ -113,6 +115,8 @@ def _track_lines(track: ET.Element) -> list[str]:
     def end_turn() -> None:
         nonlocal turn, voice_used
         if text := _text_block(turn):
+            # a <text> of plain text reads as the virtual <text> it wraps
+            text = _PLAIN_TEXT_ELEMENT.sub(r"\1", text)
             # a turn of one <text> reads the same as its virtual <text>
             if (lone := re.fullmatch(r"<text>(.*)</text>", text)) and "<text>" not in lone[1]:
                 text = lone[1]
@@ -126,7 +130,7 @@ def _track_lines(track: ET.Element) -> list[str]:
             lines.append(f"voice {voice}")  # a voice without a turn
         voice, voice_used = None, True
 
-    def add_tail(el: ET.Element) -> None:
+    def add_tail(el: ET.Element, next_el: ET.Element | None) -> None:
         if in_block and _spaces(el.tail).strip():
             end_times()
         if has_times:
@@ -134,9 +138,9 @@ def _track_lines(track: ET.Element) -> list[str]:
             # whitespace alone after a formula or code at the level of the turn is between blocks
             if _tag(el) in {"formula", "code"} and not tail.strip():
                 tail = ""
-            turn.append(_between(tail, el, None))
+            turn.append(_between(tail, el, next_el))
 
-    for el in track:
+    for el, next_el in itertools.zip_longest(track, itertools.islice(track, 1, None)):
         name = _tag(el)
         if name == "bdiv":
             if in_block:
@@ -161,7 +165,7 @@ def _track_lines(track: ET.Element) -> list[str]:
                 turn.append(_markup(el))
         else:
             lines.append(f"{'head' if name in _ELEMENT_HEAD else name} {name} {sorted(el.attrib.items())} {_inner(el)}")
-        add_tail(el)
+        add_tail(el, next_el)
     if in_block:
         end_times()
         end_turn()
@@ -413,6 +417,16 @@ CASES: dict[str, tuple[str, str | None]] = {
     "virtual_text_with_location": (_track(f"<bdiv/>{_sec(1)}<voice>Ann</voice>{_LOC}Hello"), None),
     "untimed_virtual_text_with_location": (_track(f"<bdiv/>{_LOC}Hello"), None),
     "virtual_text_with_label": (_track('<bdiv/><voice>Ann</voice><label value="note"/>Hello'), _TURN_LABEL),
+    # 12. Turns that mix text and semantic elements (DocLang 0.11)
+    "text_then_picture": (_track("<bdiv/>see this <picture/>"), None),
+    "text_then_table": (_track("<bdiv/>see <table><fcel/>a<nl/></table>"), None),
+    "text_then_list": (_track("<bdiv/>text <list><ldiv/>one<ldiv/>two</list>"), None),
+    "picture_then_text": (_track("<bdiv/><picture/>then text"), None),
+    "text_picture_text": (_track("<bdiv/>before <picture/>after"), None),
+    "timed_voice_text_then_picture": (
+        _track(f"<bdiv/>{_sec(1)}{_sec(2)}<voice>Ann</voice>intro <picture/>outro"),
+        None,
+    ),
 }
 
 

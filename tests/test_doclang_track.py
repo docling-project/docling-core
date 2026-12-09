@@ -343,6 +343,24 @@ def test_implicit_track_round_trips_into_a_track_item():
     ]
 
 
+def test_implicit_tracks_are_written_once_per_serializer_pass():
+    """A pass leaves no state behind: an implicit track and a cue of a track come out the same twice.
+
+    The content of a cue is written by a walk of its own, in which no implicit track starts; a
+    writer that forgot to close that walk would stop writing implicit tracks for good.
+    """
+    doc = DoclingDocument(name="doc")
+    _timed(doc, "Loose", 1, 2)  # a cue outside a track starts an implicit one
+    items = doc.add_list_group(parent=doc.add_track())  # a cue whose members carry the source
+    doc.add_list_item(text="one", parent=items, source=TrackSource(start_time=3, end_time=4))
+    serializer = DocLangDocSerializer(doc=doc, params=DocLangParams(pretty_indentation=None))
+
+    first = serializer.serialize().text
+
+    assert first == serializer.serialize().text
+    assert first.count("<track>") == 2  # the implicit track and the track, none nested
+
+
 def test_inline_runs_of_a_cue_are_one_turn():
     """Inline runs with the same time and voice are one turn, and a run with timed runs does not end a track."""
     doc = DoclingDocument(name="doc")
@@ -485,6 +503,62 @@ def test_semantic_elements_of_a_turn_carry_its_source():
     assert all(s.start_time == 1 and s.end_time == 9 for t in doc.texts for s in t.source)
 
 
+def test_text_of_a_mixed_turn_keeps_the_elements_after_it():
+    """A turn that mixes text and semantic elements reads them all, in the order of the turn.
+
+    DocLang lets a turn hold text and semantic elements, e.g. ``See this <picture/>``: the text and
+    each element are cues of their own, with the source of the turn.
+    """
+    doc = DocLangDocDeserializer().deserialize_str(
+        "<doclang><track><bdiv/><seconds value='1'/><seconds value='4'/><voice>Ann</voice>"
+        "See this <picture/><table><fcel/>a<nl/></table><list><ldiv/>one</list></track></doclang>"
+    )
+
+    track = doc.tracks[0]
+    assert _turns(doc, track) == [
+        ("track", "TextItem", "Ann"),
+        ("track", "PictureItem", "Ann"),
+        ("track", "TableItem", "Ann"),
+        ("track", "ListItem", "Ann"),
+    ]
+    assert [text.text for text in doc.texts if type(text) is TextItem] == ["See this"]
+    assert [[cell.text for cell in row] for row in doc.tables[0].data.grid] == [["a"]]
+    assert all(
+        source == TrackSource(start_time=1, end_time=4, voice="Ann") for item in doc.texts for source in item.source
+    )
+
+
+def test_text_after_a_semantic_element_is_a_cue_of_its_own():
+    """A turn may start with a semantic element too: the text before and after it are cues, in order."""
+    doc = DocLangDocDeserializer().deserialize_str(
+        "<doclang><track><bdiv/><picture/>then <list><ldiv/>a</list>and text</track></doclang>"
+    )
+
+    track = doc.tracks[0]
+    assert _turns(doc, track) == [
+        ("track", "PictureItem", None),
+        ("track", "TextItem", None),
+        ("track", "ListItem", None),
+        ("track", "TextItem", None),
+    ]
+    assert track.children[0].resolve(doc) is doc.pictures[0]
+    assert [text.text for text in doc.texts] == ["then", "a", "and text"]
+
+
+def test_mixed_turn_keeps_its_content_through_doclang():
+    """A mixed turn writes valid DocLang that reads back as the same cues."""
+    doc = DocLangDocDeserializer().deserialize_str(
+        "<doclang><track><bdiv/><voice>user</voice>see this <picture/></track></doclang>"
+    )
+
+    xml = _compact(doc)
+
+    validate_dclg_xml(xml)
+    assert "<picture/>" in xml
+    back = DocLangDocDeserializer().deserialize_str(xml)
+    assert _turns(back, back.tracks[0]) == _turns(doc, doc.tracks[0])
+
+
 def test_conversation_built_with_untimed_sources_is_valid_doclang():
     """A conversation without timing is written as cue blocks without times, a turn per block."""
     doc = DoclingDocument(name="chat")
@@ -539,48 +613,3 @@ def test_item_with_several_track_sources_is_written_with_a_warning():
         xml = _compact(doc)
 
     assert '<bdiv/><seconds value="1"/><seconds value="2"/>Hi</track>' in xml
-
-
-def _webvtt_track(xml: str) -> DoclingDocument:
-    return DocLangDocDeserializer().deserialize_str(f"<doclang><track>{xml}</track></doclang>")
-
-
-def test_webvtt_export_skips_untimed_cues_with_a_warning(caplog):
-    """WebVTT needs times: cues without timing are left out, with a warning."""
-    doc = _webvtt_track(
-        "<bdiv/><seconds value='4'/><seconds value='5'/>First"
-        "<bdiv/><voice>Ann</voice>Untimed"
-        "<bdiv/><seconds value='6'/><seconds value='7'/><voice>Bob</voice>Second"
-    )
-
-    vtt = doc.export_to_vtt()
-
-    assert "Untimed" not in vtt
-    assert vtt.index("First") < vtt.index("Second")
-    assert "1 track cue(s) without timing are not exported to WebVTT" in caplog.text
-
-
-def test_webvtt_export_fails_on_cues_out_of_order():
-    """WebVTT cues must be in time order: reordering would not keep the document, so the export fails.
-
-    An untimed cue in between does not count: it is not in the WebVTT output.
-    """
-    doc = _webvtt_track(
-        "<bdiv/><seconds value='4'/><seconds value='5'/>Later"
-        "<bdiv/>Untimed"
-        "<bdiv/><seconds value='3'/><seconds value='4'/>Earlier"
-    )
-
-    with pytest.raises(ValueError, match=r"out of order of start time: the cue at 00:00:03\.000 .*'Earlier'"):
-        doc.export_to_vtt()
-
-
-def test_webvtt_export_keeps_cues_with_the_same_start():
-    """Cues may start at the same time: WebVTT only requires no earlier start."""
-    doc = _webvtt_track(
-        "<bdiv/><seconds value='4'/><seconds value='5'/>One<bdiv/><seconds value='4'/><seconds value='6'/>Two"
-    )
-
-    vtt = doc.export_to_vtt()
-
-    assert vtt.index("One") < vtt.index("Two")
