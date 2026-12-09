@@ -115,6 +115,38 @@ doc = DoclingDocument.load_from_json("doc.json", allow_local_images=True)
 doc.load_local_images(base_dir=...)
 ```
 
+### Remote sources and private addresses (SSRF protection)
+
+`resolve_source_to_stream` and `resolve_source_to_path` refuse URLs whose host resolves to
+a private, loopback, link-local or otherwise non-public address, on the initial URL and on
+every redirect hop. The connection is pinned to the address validated by the check, so a
+later DNS answer cannot redirect it (DNS rebinding).
+
+To reach trusted internal services, allow them explicitly. Both settings accept a JSON array
+or a comma-separated list in the environment:
+
+```bash
+# by address or CIDR range
+export DOCLINGCORE_ALLOWED_PRIVATE_IPS="10.0.0.5,192.168.1.0/24"
+# by hostname, optionally limited to one port
+export DOCLINGCORE_ALLOWED_PRIVATE_HOSTS="minio:9000,files.my-namespace.svc.cluster.local"
+```
+
+A `DOCLINGCORE_ALLOWED_PRIVATE_HOSTS` entry is `host` or `host:port`. The URL hostname must
+match it exactly (case-insensitive, trailing dot ignored, no wildcards); with a port, it
+matches only that port, and a URL without a port uses the default port of its scheme. A
+match lets that host's private addresses through for that request; each redirect hop is
+matched on its own hostname. IP literals belong in `DOCLINGCORE_ALLOWED_PRIVATE_IPS`.
+
+> [!WARNING]
+> A hostname entry trusts the DNS answers for that name: whoever controls them can point it
+> to any private address. Use names served by a resolver you trust, such as the Docker or
+> Kubernetes DNS, and prefer `host:port` entries.
+
+The checks are also available as `docling_core.utils.file.is_safe_url(url)`, and
+`docling_core.utils.file.create_safe_session()` returns a `requests.Session` that pins
+connections and checks redirects.
+
 ## Contributing
 
 Please read [Contributing to Docling Core](./CONTRIBUTING.md) for details.

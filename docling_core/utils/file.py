@@ -6,10 +6,11 @@ import re
 import socket
 import tempfile
 from email.message import Message
+from functools import lru_cache
 from io import BytesIO
 from pathlib import Path
 from typing import Optional, Union
-from urllib.parse import urlparse
+from urllib.parse import urljoin, urlparse
 
 import requests
 from pydantic import AnyHttpUrl, TypeAdapter, ValidationError
@@ -41,28 +42,125 @@ class FileSizeLimitExceededError(ValueError):
         super().__init__(f"Remote file exceeds the maximum allowed size ({size} > {limit} bytes).")
 
 
-def _ip_in_allowlist(ip: ipaddress.IPv4Address | ipaddress.IPv6Address, allowlist: list[str]) -> bool:
-    """Return whether a ip matches any IP addresss or CIDR entry in allowlist."""
-    for entry in allowlist:
-        entry = entry.strip()
+_IPAddress = ipaddress.IPv4Address | ipaddress.IPv6Address
+_IPNetwork = ipaddress.IPv4Network | ipaddress.IPv6Network
+
+_DEFAULT_PORTS = {"http": 80, "https": 443}
+
+_HOSTNAME_RE = re.compile(r"^(?!-)[a-z0-9_-]{1,63}(?<!-)(\.(?!-)[a-z0-9_-]{1,63}(?<!-))*$")
+
+
+@lru_cache(maxsize=16)
+def _parse_ip_allowlist(entries: tuple[str, ...]) -> tuple[_IPNetwork, ...]:
+    """Parse the IP allowlist entries into networks, warning once per malformed entry.
+
+    The result is cached on the entries, so the warnings are logged once for a
+    given allowlist and not on every fetch.
+    """
+    networks: list[_IPNetwork] = []
+    for raw in entries:
+        entry = raw.strip()
         if not entry:
             continue
         try:
-            network = ipaddress.ip_network(entry, strict=False)
-            normalized = str(network)
-            if normalized != entry:
-                _logger.warning(
-                    f"DOCLINGCORE_ALLOWED_PRIVATE_IPS entry {entry!r} was normalized to "
-                    f"{normalized!r}. Consider using the explicit network address."
-                )
-            if ip in network:
-                return True
+            network = ipaddress.ip_network(entry, strict=True)
         except ValueError:
-            _logger.warning(f"Skipping malformed entry in DOCLINGCORE_ALLOWED_PRIVATE_IPS: {entry!r} ")
+            try:
+                network = ipaddress.ip_network(entry, strict=False)
+            except ValueError:
+                _logger.warning(f"Skipping malformed entry in DOCLINGCORE_ALLOWED_PRIVATE_IPS: {entry!r}")
+                continue
+            _logger.warning(
+                f"DOCLINGCORE_ALLOWED_PRIVATE_IPS entry {entry!r} was normalized to "
+                f"{str(network)!r}. Consider using the explicit network address."
+            )
+        networks.append(network)
+    return tuple(networks)
+
+
+def _ip_in_allowlist(ip: _IPAddress, allowlist: list[str]) -> bool:
+    """Return whether ip matches any IP address or CIDR entry in allowlist."""
+    return any(ip in network for network in _parse_ip_allowlist(tuple(allowlist)))
+
+
+def _normalize_hostname(hostname: str) -> str:
+    """Lowercase a hostname and strip one trailing dot."""
+    hostname = hostname.strip().lower()
+    if hostname.endswith("."):
+        hostname = hostname[:-1]
+    return hostname
+
+
+@lru_cache(maxsize=16)
+def _parse_host_allowlist(entries: tuple[str, ...]) -> tuple[tuple[str, int | None], ...]:
+    """Parse the host allowlist entries into (hostname, port) pairs.
+
+    Entries are ``host`` or ``host:port``. IP literals, wildcards and other
+    malformed entries are skipped with a warning. The result is cached on the
+    entries, so the warnings are logged once for a given allowlist.
+    """
+    parsed_entries: list[tuple[str, int | None]] = []
+    for raw in entries:
+        entry = raw.strip()
+        if not entry:
+            continue
+
+        host_part, port = entry, None
+        if entry.startswith("[") or entry.count(":") > 1:
+            _logger.warning(
+                f"Skipping IP literal {entry!r} in DOCLINGCORE_ALLOWED_PRIVATE_HOSTS; "
+                "list IP addresses in DOCLINGCORE_ALLOWED_PRIVATE_IPS instead."
+            )
+            continue
+        if ":" in entry:
+            host_part, _, port_str = entry.partition(":")
+            if not port_str.isdigit() or not 0 < int(port_str) < 65536:
+                _logger.warning(f"Skipping malformed entry in DOCLINGCORE_ALLOWED_PRIVATE_HOSTS: {entry!r}")
+                continue
+            port = int(port_str)
+
+        hostname = _normalize_hostname(host_part)
+        try:
+            ipaddress.ip_address(hostname)
+        except ValueError:
+            pass
+        else:
+            _logger.warning(
+                f"Skipping IP literal {entry!r} in DOCLINGCORE_ALLOWED_PRIVATE_HOSTS; "
+                "list IP addresses in DOCLINGCORE_ALLOWED_PRIVATE_IPS instead."
+            )
+            continue
+        if not _HOSTNAME_RE.match(hostname):
+            _logger.warning(f"Skipping malformed entry in DOCLINGCORE_ALLOWED_PRIVATE_HOSTS: {entry!r}")
+            continue
+
+        parsed_entries.append((hostname, port))
+    return tuple(parsed_entries)
+
+
+def _host_in_allowlist(hostname: str | None, port: int | None, scheme: str) -> bool:
+    """Return whether a URL's host and port match an entry of ``allowed_private_hosts``.
+
+    Args:
+        hostname: The URL hostname.
+        port: The URL port, or None to use the default port of the scheme.
+        scheme: The URL scheme.
+
+    Returns:
+        True if the private addresses of this host may be reached.
+    """
+    if not hostname or not settings.allowed_private_hosts:
+        return False
+    hostname = _normalize_hostname(hostname)
+    if port is None:
+        port = _DEFAULT_PORTS.get(scheme.lower())
+    for entry_host, entry_port in _parse_host_allowlist(tuple(settings.allowed_private_hosts)):
+        if entry_host == hostname and (entry_port is None or entry_port == port):
+            return True
     return False
 
 
-def _is_address_safe(ip: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
+def _is_address_safe(ip: _IPAddress, allow_private: bool = False) -> bool:
     """Check whether a single resolved IP address is globally routable.
 
     IPv4-mapped IPv6 addresses (e.g. ::ffff:127.0.0.1) are unwrapped and
@@ -70,6 +168,10 @@ def _is_address_safe(ip: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
 
     Args:
         ip: The IP address to evaluate.
+        allow_private: Accept non-global addresses (private, loopback,
+            link-local, reserved), because the hostname they were resolved
+            from is in ``allowed_private_hosts``. Multicast and unspecified
+            addresses are still refused.
 
     Returns:
         True if the address is safe to connect to, False otherwise.
@@ -80,13 +182,21 @@ def _is_address_safe(ip: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
     if settings.allowed_private_ips and _ip_in_allowlist(ip, settings.allowed_private_ips):
         return True
 
-    return ip.is_global and not (
-        ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_multicast or ip.is_unspecified
-    )
+    if ip.is_multicast or ip.is_unspecified:
+        return False
+
+    if allow_private:
+        return True
+
+    return ip.is_global and not (ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved)
 
 
 def _is_safe_url(url: str) -> bool:
-    """Check whether every address a URL's hostname resolves to is globally routable.
+    """Check whether every address a URL's hostname resolves to may be fetched.
+
+    An address is accepted if it is globally routable, if it is in
+    ``allowed_private_ips``, or if the URL's hostname (and port) is in
+    ``allowed_private_hosts``.
 
     Args:
         url: The URL to validate.
@@ -107,6 +217,8 @@ def _is_safe_url(url: str) -> bool:
         except ValueError:
             pass
 
+        allow_private = _host_in_allowlist(hostname, parsed.port, parsed.scheme)
+
         try:
             results = socket.getaddrinfo(hostname, None, socket.AF_UNSPEC, socket.SOCK_STREAM)
         except (socket.gaierror, socket.herror):
@@ -120,12 +232,30 @@ def _is_safe_url(url: str) -> bool:
                 ip = ipaddress.ip_address(sockaddr[0])
             except ValueError:
                 return False
-            if not _is_address_safe(ip):
+            if not _is_address_safe(ip, allow_private=allow_private):
                 return False
 
         return True
     except Exception:
         return False
+
+
+def is_safe_url(url: str) -> bool:
+    """Check whether a URL may be fetched under the SSRF protection settings.
+
+    Every address the hostname resolves to must be globally routable, be in
+    ``settings.allowed_private_ips``, or belong to a host in
+    ``settings.allowed_private_hosts``. This is a pre-flight check only; use
+    :func:`create_safe_session` to also pin the connection to a validated
+    address and to check redirects.
+
+    Args:
+        url: The URL to validate.
+
+    Returns:
+        True if the URL is safe to fetch, False otherwise.
+    """
+    return _is_safe_url(url)
 
 
 def _sanitize_filename(filename: str) -> str | None:
@@ -172,12 +302,14 @@ def resolve_remote_filename(
     raise ValueError("Could not derive a safe filename")
 
 
-def _resolve_safe_addresses(host: str, port: int | None) -> list[str]:
+def _resolve_safe_addresses(host: str, port: int | None, allow_private: bool = False) -> list[str]:
     """Resolve a host once and return its addresses, rejecting it if any is not allowed.
 
     Args:
         host: The hostname or IP address to resolve.
         port: The port to resolve for.
+        allow_private: Accept non-global addresses, because the host is in
+            ``allowed_private_hosts``.
 
     Returns:
         The resolved addresses, in resolver order.
@@ -194,7 +326,7 @@ def _resolve_safe_addresses(host: str, port: int | None) -> list[str]:
             ip = ipaddress.ip_address(addr_str)
         except ValueError:
             raise ValueError(f"Unexpected address at connect time: {addr_str}") from None
-        if not _is_address_safe(ip):
+        if not _is_address_safe(ip, allow_private=allow_private):
             raise ValueError(f"Connect-time address is not allowed: {addr_str}")
         addresses.append(addr_str)
 
@@ -215,6 +347,10 @@ class _SafeConnectionAdapter(HTTPAdapter):
     A dual-stack host whose first address is unreachable (e.g. IPv6 without
     a working route) fails instead of falling back to another address family.
 
+    A host in ``allowed_private_hosts`` (matched on its hostname and port, as
+    in the pre-flight check) may resolve to private addresses; the connection
+    is still pinned to the address validated here.
+
     Proxied requests connect to the proxy, which resolves the target itself,
     so they rely on the pre-flight check alone.
     """
@@ -225,7 +361,8 @@ class _SafeConnectionAdapter(HTTPAdapter):
 
         host_params, pool_kwargs = self.build_connection_pool_key_attributes(request, verify, cert)
         host = host_params["host"]
-        address = _resolve_safe_addresses(host, host_params["port"])[0]
+        allow_private = _is_hostname(host) and _host_in_allowlist(host, host_params["port"], host_params["scheme"])
+        address = _resolve_safe_addresses(host, host_params["port"], allow_private=allow_private)[0]
         if host_params["scheme"] == "https":
             pool_kwargs = {**pool_kwargs, "server_hostname": host, "assert_hostname": host}
         request.headers["Host"] = urlparse(request.url).netloc.rpartition("@")[2]
@@ -236,6 +373,46 @@ class _SafeConnectionAdapter(HTTPAdapter):
             scheme=host_params["scheme"],
             pool_kwargs=pool_kwargs,
         )
+
+
+def _is_hostname(host: str) -> bool:
+    """Return whether host is a name rather than an IP literal."""
+    try:
+        ipaddress.ip_address(host.strip("[]"))
+    except ValueError:
+        return True
+    return False
+
+
+def _check_redirect_safety(response, *args, **kwargs):
+    """Validate each redirect target before following it."""
+    if response.is_redirect or response.is_permanent_redirect:
+        redirect_url = response.headers.get("location")
+        if redirect_url:
+            if not redirect_url.startswith(("http://", "https://")):
+                redirect_url = urljoin(response.url, redirect_url)
+
+            if not _is_safe_url(redirect_url):
+                raise ValueError(f"Redirect target is not allowed: {redirect_url}")
+
+
+def create_safe_session() -> requests.Session:
+    """Create a ``requests.Session`` guarded by the SSRF protection settings.
+
+    The session connects only to addresses validated at connect time (no DNS
+    rebinding), checks every redirect target with :func:`is_safe_url`, and
+    follows at most a few redirects. The initial URL is not checked here: call
+    :func:`is_safe_url` on it before the request.
+
+    Returns:
+        A new session; close it after use.
+    """
+    session = requests.Session()
+    session.max_redirects = _MAX_REDIRECTS
+    session.hooks["response"].append(_check_redirect_safety)
+    session.mount("https://", _SafeConnectionAdapter())
+    session.mount("http://", _SafeConnectionAdapter())
+    return session
 
 
 def resolve_source_to_stream(
@@ -299,25 +476,7 @@ def resolve_source_to_stream(
 
             http_url = TypeAdapter(AnyHttpUrl).validate_python(url_str)
 
-        def _check_redirect_safety(response, *args, **kwargs):
-            """Validate each redirect target before following it."""
-            if response.is_redirect or response.is_permanent_redirect:
-                redirect_url = response.headers.get("location")
-                if redirect_url:
-                    if not redirect_url.startswith(("http://", "https://")):
-                        from urllib.parse import urljoin
-
-                        redirect_url = urljoin(response.url, redirect_url)
-
-                    if not _is_safe_url(redirect_url):
-                        raise ValueError(f"Redirect target is not allowed: {redirect_url}")
-
-        with requests.Session() as session:
-            session.max_redirects = _MAX_REDIRECTS
-            session.hooks["response"].append(_check_redirect_safety)
-            session.mount("https://", _SafeConnectionAdapter())
-            session.mount("http://", _SafeConnectionAdapter())
-
+        with create_safe_session() as session:
             with session.get(
                 url_str,
                 stream=True,
