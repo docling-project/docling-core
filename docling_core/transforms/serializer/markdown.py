@@ -1263,19 +1263,19 @@ class MarkdownListSerializer(BaseModel, BaseListSerializer):
         return "-"
 
 
-_MD_WHITESPACE_CODES: Final = frozenset({0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x20})
+_MD_WHITESPACE_CODES: Final = frozenset({0x09, 0x0A, 0x0B, 0x0C, 0x0D})
 
 
 def _md_is_whitespace(char: str) -> bool:
     """Whether ``char`` is whitespace for CommonMark delimiter flanking.
 
-    The empty string stands for the start or end of the inline text, which
-    CommonMark treats as whitespace.
+    CommonMark counts every Unicode ``Zs`` character (including U+00A0 and the
+    ideographic space U+3000) plus tab, LF, VT, FF and CR. The empty string stands
+    for the start or end of the inline text, which CommonMark treats as whitespace.
     """
     if char == "":
         return True
-    code = ord(char)
-    return 0x2000 <= code <= 0x200A or code in _MD_WHITESPACE_CODES
+    return ord(char) in _MD_WHITESPACE_CODES or unicodedata.category(char) == "Zs"
 
 
 def _md_is_punctuation(char: str) -> bool:

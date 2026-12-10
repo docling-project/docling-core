@@ -3389,6 +3389,23 @@ def _inline_group_doc(runs: list[tuple[str, Formatting | None, str | None]]) -> 
             "「**契約**」は",
             "<p>「<strong>契約</strong>」は</p>",
         ),
+        # Unicode spaces other than U+0020 (here U+3000, U+00A0) are whitespace for flanking too.
+        (
+            [("この\u3000", None, None), ("「契約」", Formatting(bold=True), None), ("\u3000は", None, None)],
+            "この\u3000**「契約」**\u3000は",
+            "<p>この\u3000<strong>「契約」</strong>\u3000は</p>",
+        ),
+        (
+            [("この\u00a0", None, None), ("「契約」", Formatting(bold=True), None), ("\u00a0は", None, None)],
+            "この\u00a0**「契約」**\u00a0は",
+            "<p>この\u00a0<strong>「契約」</strong>\u00a0は</p>",
+        ),
+        # Only the closing side is next to an ideographic space; the opening side fails.
+        (
+            [("この", None, None), ("「契約」", Formatting(bold=True), None), ("\u3000は", None, None)],
+            "この<strong>「契約」</strong>\u3000は",
+            "<p>この<strong>「契約」</strong>\u3000は</p>",
+        ),
     ],
 )
 def test_markdown_emphasis_falls_back_to_html_when_delimiters_cannot_flank(runs, expected_markdown, expected_html):
