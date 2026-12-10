@@ -4,6 +4,7 @@ import html
 import logging
 import re
 import textwrap
+import unicodedata
 from enum import Enum
 from pathlib import Path, PurePath
 from typing import Annotated, Any, ClassVar, Final, Optional, Union
@@ -416,8 +417,10 @@ class MarkdownTextSerializer(BaseModel, BaseTextSerializer):
                 pieces: list[str] = []
                 # Any Unicode letter or digit (as in a), ① or 第一条) makes the
                 # original marker informative; bullet glyphs (•, ◦) do not.
+                # Enclosed letters such as ⓐ, ㉠ or ㈀ are symbols (So), so look
+                # at their NFKC form (a, ᄀ, (ᄀ)) to see the letter inside.
                 case_auto = params.orig_list_item_marker_mode == OrigListItemMarkerMode.AUTO and any(
-                    char.isalnum() for char in item.marker
+                    char.isalnum() for char in unicodedata.normalize("NFKC", item.marker)
                 )
                 case_already_valid = (
                     params.ensure_valid_list_item_marker

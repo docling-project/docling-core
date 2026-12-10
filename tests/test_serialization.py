@@ -713,6 +713,30 @@ def test_md_list_item_marker_auto_non_ascii(marker, expected):
     assert actual == expected
 
 
+@pytest.mark.parametrize(
+    ("marker", "expected"),
+    [
+        pytest.param("\u24d0", "- \u24d0 item", id="circled-latin-small"),
+        pytest.param("\u24b6", "- \u24b6 item", id="circled-latin-capital"),
+        pytest.param("\u3260", "- \u3260 item", id="circled-hangul-jamo"),
+        pytest.param("\u326e", "- \u326e item", id="circled-hangul-syllable"),
+        pytest.param("\u3200", "- \u3200 item", id="parenthesized-hangul-jamo"),
+        pytest.param("\u320e", "- \u320e item", id="parenthesized-hangul-syllable"),
+        pytest.param("\u25aa", "- item", id="square-bullet"),
+        pytest.param("\u25cb", "- item", id="white-circle-bullet"),
+    ],
+)
+def test_md_list_item_marker_auto_enclosed_letters(marker, expected):
+    """Enclosed letters (Unicode category So) are informative markers, like ①."""
+    doc = DoclingDocument(name="markers")
+    group = doc.add_list_group()
+    doc.add_list_item(text="item", enumerated=True, marker=marker, parent=group)
+
+    actual = MarkdownDocSerializer(doc=doc).serialize().text
+
+    assert actual == expected
+
+
 def test_md_list_item_inline_groups():
     doc = DoclingDocument(name="inline_groups_in_list_items")
     group = doc.add_list_group()
