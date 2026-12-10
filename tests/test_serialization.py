@@ -3326,3 +3326,74 @@ def test_code_footnotes_serialized_to_markdown_and_html():
         '<figure><pre><code>print(1)</code></pre><div class="footnote">Code note.</div></figure>'
         in doc.export_to_html()
     )
+
+
+def _inline_group_doc(runs: list[tuple[str, Formatting | None, str | None]]) -> DoclingDocument:
+    doc = DoclingDocument(name="inline")
+    group = doc.add_inline_group()
+    for text, formatting, hyperlink in runs:
+        doc.add_text(
+            label=DocItemLabel.TEXT,
+            text=text,
+            parent=group,
+            formatting=formatting,
+            hyperlink=AnyUrl(hyperlink) if hyperlink else None,
+        )
+    return doc
+
+
+@pytest.mark.parametrize(
+    ("runs", "expected_markdown", "expected_html"),
+    [
+        # Bold run wrapped in CJK brackets, followed by a letter: ``**`` is not right-flanking.
+        (
+            [("この", None, None), ("「契約」", Formatting(bold=True), None), ("は有効です。", None, None)],
+            "この<strong>「契約」</strong>は有効です。",
+            "<p>この<strong>「契約」</strong>は有効です。</p>",
+        ),
+        (
+            [("이 ", None, None), ("「계약」", Formatting(bold=True), None), ("은 유효하다.", None, None)],
+            "이 <strong>「계약」</strong>은 유효하다.",
+            "<p>이 <strong>「계약」</strong>은 유효하다.</p>",
+        ),
+        (
+            [("这是", None, None), ("《合同》", Formatting(italic=True), None), ("的条款。", None, None)],
+            "这是<em>《合同》</em>的条款。",
+            "<p>这是<em>《合同》</em>的条款。</p>",
+        ),
+        (
+            [("この", None, None), ("「契約」", Formatting(bold=True, italic=True), None), ("は", None, None)],
+            "この<em><strong>「契約」</strong></em>は",
+            "<p>この<em><strong>「契約」</strong></em>は</p>",
+        ),
+        # Emphasis inside a hyperlink: the ``[`` before ``**`` is punctuation, so it renders.
+        (
+            [("この", None, None), ("「契約」", Formatting(bold=True), "https://e.com"), ("は", None, None)],
+            "この[**「契約」**](https://e.com/)は",
+            '<p>この<a href="https://e.com/"><strong>「契約」</strong></a>は</p>',
+        ),
+        # Spaces on both sides make both delimiter runs flanking.
+        (
+            [("この ", None, None), ("「契約」", Formatting(bold=True), None), (" は", None, None)],
+            "この **「契約」** は",
+            "<p>この <strong>「契約」</strong> は</p>",
+        ),
+        # Plain Latin text keeps Markdown delimiters.
+        (
+            [("word ", None, None), ("bold", Formatting(bold=True), None), (" next", None, None)],
+            "word **bold** next",
+            "<p>word <strong>bold</strong> next</p>",
+        ),
+        (
+            [("「", None, None), ("契約", Formatting(bold=True), None), ("」は", None, None)],
+            "「**契約**」は",
+            "<p>「<strong>契約</strong>」は</p>",
+        ),
+    ],
+)
+def test_markdown_emphasis_falls_back_to_html_when_delimiters_cannot_flank(runs, expected_markdown, expected_html):
+    """Bold/italic runs next to CJK text render instead of showing literal asterisks."""
+    doc = _inline_group_doc(runs)
+    markdown = MarkdownDocSerializer(doc=doc).serialize().text
+    assert markdown == expected_markdown
+    assert _md_as_html(markdown) == expected_html

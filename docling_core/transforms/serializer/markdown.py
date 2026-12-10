@@ -4,9 +4,10 @@ import html
 import logging
 import re
 import textwrap
+import unicodedata
 from enum import Enum
 from pathlib import Path, PurePath
-from typing import Annotated, Any, ClassVar, Final, Optional, Union
+from typing import Annotated, Any, ClassVar, Final, NamedTuple, Optional, Union
 from urllib.parse import quote, urlsplit, urlunsplit
 
 from pydantic import AnyUrl, BaseModel, Field, PositiveInt
@@ -36,6 +37,8 @@ from docling_core.transforms.serializer.common import (
     _should_use_legacy_annotations,
     create_ser_result,
     get_inline_content_group,
+    hyperlink_uri,
+    is_safe_hyperlink,
     markdown_link_destination,
 )
 from docling_core.types.doc import (
@@ -74,6 +77,7 @@ from docling_core.types.doc import (
     PictureTabularChartData,
     ProvenanceItem,
     RichTableCell,
+    Script,
     SectionHeaderItem,
     SummaryMetaField,
     TableItem,
@@ -1259,6 +1263,187 @@ class MarkdownListSerializer(BaseModel, BaseListSerializer):
         return "-"
 
 
+_MD_WHITESPACE_CODES: Final = frozenset({0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x20})
+
+
+def _md_is_whitespace(char: str) -> bool:
+    """Whether ``char`` is whitespace for CommonMark delimiter flanking.
+
+    The empty string stands for the start or end of the inline text, which
+    CommonMark treats as whitespace.
+    """
+    if char == "":
+        return True
+    code = ord(char)
+    return 0x2000 <= code <= 0x200A or code in _MD_WHITESPACE_CODES
+
+
+def _md_is_punctuation(char: str) -> bool:
+    """Whether ``char`` is punctuation or a symbol, as CommonMark defines it."""
+    return char != "" and unicodedata.category(char).startswith(("P", "S"))
+
+
+def _emphasis_can_open(before: str, after: str) -> bool:
+    """Whether a ``*``/``**``/``~~`` run between ``before`` and ``after`` can open emphasis."""
+    left_flanking = not (
+        _md_is_whitespace(after)
+        or (_md_is_punctuation(after) and not (_md_is_whitespace(before) or _md_is_punctuation(before)))
+    )
+    return left_flanking
+
+
+def _emphasis_can_close(before: str, after: str) -> bool:
+    """Whether a ``*``/``**``/``~~`` run between ``before`` and ``after`` can close emphasis."""
+    right_flanking = not (
+        _md_is_whitespace(before)
+        or (_md_is_punctuation(before) and not (_md_is_whitespace(after) or _md_is_punctuation(after)))
+    )
+    return right_flanking
+
+
+class _DecorationLayer(NamedTuple):
+    """One decoration wrapped around an inline run."""
+
+    md_open: str
+    md_close: str
+    html_open: str
+    html_close: str
+    is_emphasis: bool = False
+
+
+def _decoration_layers(
+    item: TextItem, doc_serializer: Any, kwargs: dict[str, Any]
+) -> list[_DecorationLayer]:
+    """List the decorations ``post_process`` wraps around ``item``, innermost first."""
+    params = doc_serializer.params.merge_with_patch(patch=kwargs)
+    layers: list[_DecorationLayer] = []
+    formatting = item.formatting
+    if params.include_formatting and formatting:
+        if formatting.bold:
+            layers.append(_DecorationLayer("**", "**", "<strong>", "</strong>", is_emphasis=True))
+        if formatting.italic:
+            layers.append(_DecorationLayer("*", "*", "<em>", "</em>", is_emphasis=True))
+        html_fallback = params.formatting_fallback_mode == FormattingFallbackMode.HTML
+        if formatting.underline and html_fallback:
+            layers.append(_DecorationLayer("<u>", "</u>", "<u>", "</u>"))
+        if formatting.strikethrough:
+            layers.append(_DecorationLayer("~~", "~~", "<del>", "</del>", is_emphasis=True))
+        if html_fallback and formatting.script == Script.SUB:
+            layers.append(_DecorationLayer("<sub>", "</sub>", "<sub>", "</sub>"))
+        elif html_fallback and formatting.script == Script.SUPER:
+            layers.append(_DecorationLayer("<sup>", "</sup>", "<sup>", "</sup>"))
+    hyperlink = item.hyperlink
+    if params.include_hyperlinks and hyperlink and is_safe_hyperlink(hyperlink_uri(hyperlink)):
+        close = f"]({markdown_link_destination(hyperlink)})"
+        layers.append(_DecorationLayer("[", close, "[", close))
+    return layers
+
+
+def _single_text_item(part: SerializationResult) -> TextItem | None:
+    """Return the text item a part was rendered from, if it is exactly one plain text item."""
+    items = {span.item.self_ref: span.item for span in part.spans}
+    if len(items) != 1:
+        return None
+    item = next(iter(items.values()))
+    if isinstance(item, TextItem) and not isinstance(item, CodeItem | FormulaItem):
+        return item
+    return None
+
+
+def _fix_unrenderable_emphasis(
+    parts: list[SerializationResult],
+    doc_serializer: Any,
+    kwargs: dict[str, Any],
+) -> list[str]:
+    """Rewrite emphasis that CommonMark cannot parse into equivalent HTML tags.
+
+    A ``*`` delimiter run can open emphasis only when it is left-flanking and close
+    it only when it is right-flanking. When a bold or italic run starts or ends with
+    punctuation and the neighbouring run is a letter (typical of CJK text, e.g.
+    ``この**「契約」**は``), one of the delimiter runs fails that test and the asterisks
+    show up as literal text. Such runs are emitted with HTML tags instead
+    (``この<strong>「契約」</strong>は``), which render regardless of the neighbours.
+    """
+    texts = [part.text for part in parts]
+    out = list(texts)
+    for i, part in enumerate(parts):
+        item = _single_text_item(part)
+        if item is None or not texts[i].strip():
+            continue
+        layers = _decoration_layers(item, doc_serializer, kwargs)
+        emphasis_idx = [k for k, layer in enumerate(layers) if layer.is_emphasis]
+        if not emphasis_idx:
+            continue
+        text = texts[i]
+        lead = text[: len(text) - len(text.lstrip())]
+        trail = text[len(text.rstrip()) :]
+        body = text.strip()
+        opens = "".join(layer.md_open for layer in reversed(layers))
+        closes = "".join(layer.md_close for layer in layers)
+        if not (body.startswith(opens) and body.endswith(closes)) or len(body) <= len(opens) + len(closes):
+            # Unexpected shape (e.g. extra content such as footnotes): leave it alone.
+            continue
+        core_text = body[len(opens) : len(body) - len(closes)]
+        # Literal ``*``/``~`` at the edge of the content merge with the delimiter run
+        # (``**`` + ``*star`` -> ``***star``), so the run boundaries are ambiguous: skip.
+        markers = {layer.md_open[0] for k, layer in enumerate(layers) if layer.is_emphasis}
+        if core_text[0] in markers or core_text[-1] in markers:
+            continue
+
+        def _neighbour_before(idx: int) -> str:
+            if lead:
+                return lead[-1]
+            for k in range(idx - 1, -1, -1):
+                if out[k]:
+                    return out[k][-1]
+            return ""
+
+        def _neighbour_after(idx: int) -> str:
+            if trail:
+                return trail[0]
+            for k in range(idx + 1, len(texts)):
+                if texts[k]:
+                    return texts[k][0]
+            return ""
+
+        # Opening side: the outermost emphasis layer and the same-marker emphasis
+        # layers directly inside it form one delimiter run.
+        outer = emphasis_idx[-1]
+        marker = layers[outer].md_open[0]
+        run_start = outer
+        while run_start - 1 >= 0 and layers[run_start - 1].is_emphasis and layers[run_start - 1].md_open[0] == marker:
+            run_start -= 1
+        open_run_pos = len("".join(layer.md_open for layer in reversed(layers[outer + 1 :])))
+        open_run_len = len("".join(layer.md_open for layer in layers[run_start : outer + 1]))
+        after_open = body[open_run_pos + open_run_len : open_run_pos + open_run_len + 1]
+        before_open = body[open_run_pos - 1] if open_run_pos > 0 else _neighbour_before(i)
+        open_ok = _emphasis_can_open(before_open, after_open)
+
+        # Closing side: the innermost emphasis layer and same-marker emphasis layers
+        # directly outside it form one delimiter run.
+        inner = emphasis_idx[0]
+        marker = layers[inner].md_close[0]
+        run_end = inner
+        while (
+            run_end + 1 < len(layers) and layers[run_end + 1].is_emphasis and layers[run_end + 1].md_close[0] == marker
+        ):
+            run_end += 1
+        close_run_pos = len(body) - len(closes) + len("".join(layer.md_close for layer in layers[:inner]))
+        close_run_len = len("".join(layer.md_close for layer in layers[inner : run_end + 1]))
+        before_close = body[close_run_pos - 1] if close_run_pos > 0 else ""
+        end_pos = close_run_pos + close_run_len
+        after_close = body[end_pos] if end_pos < len(body) else _neighbour_after(i)
+        close_ok = _emphasis_can_close(before_close, after_close)
+
+        if open_ok and close_ok:
+            continue
+        core = body[len(opens) : len(body) - len(closes)]
+        new_open = "".join(layer.html_open for layer in reversed(layers))
+        new_close = "".join(layer.html_close for layer in layers)
+        out[i] = f"{lead}{new_open}{core}{new_close}{trail}"
+    return out
+
+
 class MarkdownInlineSerializer(BaseInlineSerializer):
     """Markdown-specific inline group serializer."""
 
@@ -1283,7 +1468,8 @@ class MarkdownInlineSerializer(BaseInlineSerializer):
             **kwargs,
         )
         # Inline runs carry their own significant whitespace; concatenate faithfully.
-        text_res = "".join([p.text for p in parts if p.text])
+        texts = _fix_unrenderable_emphasis(parts, doc_serializer, kwargs)
+        text_res = "".join([t for t in texts if t])
         return create_ser_result(text=text_res, span_source=parts)
 
 
