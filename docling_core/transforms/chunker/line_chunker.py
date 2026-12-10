@@ -176,7 +176,7 @@ class LineBasedTokenChunker(BaseChunker):
             # If yes, add prefix as a standalone chunk first to ensure it's visible
             if self.omit_prefix_on_overflow and self.prefix_len > 0 and lines:
                 # If first line would overflow with prefix, add prefix as standalone chunk
-                if self.tokenizer.count_tokens(self.prefix + lines[0]) > self.max_tokens:
+                if not self._fits_within_budget(lines[0], 0, self.max_tokens, prefix=self.prefix):
                     chunks.append(self.prefix)
                     current = ""
                     current_len = 0
@@ -190,33 +190,36 @@ class LineBasedTokenChunker(BaseChunker):
                 current_len = self.prefix_len
 
         for line in lines:
-            remaining = line
+            pos = 0
 
             while True:
-                line_tokens = self.tokenizer.count_tokens(remaining)
                 available = self.max_tokens - current_len
 
                 # If the remaining part fits entirely into current chunk → append and stop
-                if self.tokenizer.count_tokens(current + remaining) <= self.max_tokens:
-                    current += remaining
+                if self._fits_within_budget(line, pos, self.max_tokens, prefix=current):
+                    current += line[pos:]
                     current_len = self.tokenizer.count_tokens(current)
                     break
 
                 # Remaining does NOT fit into current chunk.
                 # If it CAN fit into a fresh chunk → flush current and start new one.
                 fresh_prefix = self.prefix if self.prefix_len > 0 else ""
-                if self.tokenizer.count_tokens(fresh_prefix + remaining) <= self.max_tokens:
+                if self._fits_within_budget(line, pos, self.max_tokens, prefix=fresh_prefix):
                     if current:
                         chunks.append(current)
                     # Only add prefix to new chunks if it fits (prefix_len > 0)
                     current = fresh_prefix
                     current_len = self.prefix_len
-                    # loop continues to retry fitting `remaining`
+                    # loop continues to retry fitting `line[pos:]`
                     continue
 
                 # Check if omitting prefix would allow the line to fit
                 # (only if line itself is not larger than max_tokens)
-                if self.omit_prefix_on_overflow and line_tokens <= self.max_tokens and self.prefix_len > 0:
+                if (
+                    self.omit_prefix_on_overflow
+                    and self.prefix_len > 0
+                    and self._fits_within_budget(line, pos, self.max_tokens)
+                ):
                     # Warn once when prefix is actually omitted
                     if not self._prefix_omitted_warned:
                         warnings.warn(
@@ -234,25 +237,40 @@ class LineBasedTokenChunker(BaseChunker):
                         chunks.append(current)
                     current = ""
                     current_len = 0
-                    # loop continues to retry fitting `remaining` without prefix
+                    # loop continues to retry fitting `line[pos:]` without prefix
                     continue
 
                 # Remaining is too large even for an empty chunk → split it.
                 # Split off the first segment that fits into current.
-                take, remaining = self.split_by_token_limit(remaining, available)
+                end = self._find_split_end(
+                    line,
+                    start=pos,
+                    token_limit=available,
+                    prefer_word_boundary=True,
+                    prefix="",
+                )
+                take = line[pos:end]
 
                 while take and self.tokenizer.count_tokens(current + take) > self.max_tokens:
                     take_limit = self.tokenizer.count_tokens(take) - 1
-                    take, returned = self.split_by_token_limit(take, take_limit)
-                    remaining = returned + remaining
+                    end = self._find_split_end(
+                        line,
+                        start=pos,
+                        token_limit=take_limit,
+                        prefer_word_boundary=True,
+                        prefix="",
+                    )
+                    take = line[pos:end]
 
                 if not take:
-                    take, remaining = self._split_by_token_limit(
-                        remaining,
+                    end = self._find_split_end(
+                        line,
+                        start=pos,
                         token_limit=self.max_tokens,
                         prefer_word_boundary=True,
                         prefix=current,
                     )
+                    take = line[pos:end]
 
                 if not take:
                     if current:
@@ -264,13 +282,11 @@ class LineBasedTokenChunker(BaseChunker):
                             current = ""
                             current_len = 0
                         continue
-                    raise ValueError(
-                        f"Character {remaining[0]!r} cannot fit within the token budget of {self.max_tokens}"
-                    )
+                    raise ValueError(f"Character {line[pos]!r} cannot fit within the token budget of {self.max_tokens}")
 
-                # Add the taken part
+                # Add the taken part and advance cursor
                 current += take
-                current_len = self.tokenizer.count_tokens(current)
+                pos = end
 
                 # flush the current chunk (full)
                 chunks.append(current)
@@ -330,6 +346,83 @@ class LineBasedTokenChunker(BaseChunker):
             prefix="",
         )
 
+    def _fits_within_budget(self, text: str, start: int, budget: int, prefix: str = "") -> bool:
+        """Check whether `prefix + text[start:]` fits in `budget` without tokenizing multi-MB tails."""
+        if len(text) - start <= max(2048, budget * 16):
+            return self.tokenizer.count_tokens(prefix + text[start:]) <= budget
+
+        step = max(1024, budget * 4)
+        while start + step < len(text):
+            # +2 margin guards against non-monotonic BPE merges across a single splice
+            if self.tokenizer.count_tokens(prefix + text[start : start + step]) > budget + 2:
+                return False
+            step *= 2
+
+        return self.tokenizer.count_tokens(prefix + text[start:]) <= budget
+
+    def _find_split_end(
+        self,
+        text: str,
+        start: int,
+        token_limit: int,
+        prefer_word_boundary: bool,
+        prefix: str,
+    ) -> int:
+        """Return end index in `[start, len(text)]` whose slice fits `token_limit` in O(C log C)."""
+        if token_limit <= 0 or start >= len(text):
+            return start
+
+        lo = start
+        step = max(64, token_limit * 4)
+        while start + step < len(text):
+            end = start + step
+            tok_count = self.tokenizer.count_tokens(prefix + text[start:end])
+            if tok_count <= token_limit:
+                lo = end
+                step *= 2
+            elif tok_count <= token_limit + 2:
+                step *= 2
+            else:
+                hi = end
+                break
+        else:
+            if self.tokenizer.count_tokens(prefix + text[start:]) <= token_limit:
+                return len(text)
+            hi = len(text)
+
+        search_hi = hi
+        best_idx: int | None = lo if lo > start else None
+        while lo <= hi:
+            mid = (lo + hi) // 2
+            tok_count = self.tokenizer.count_tokens(prefix + text[start:mid])
+            if tok_count <= token_limit:
+                best_idx = mid
+                lo = mid + 1
+            else:
+                hi = mid - 1
+
+        if best_idx is None or best_idx <= start:
+            best_idx = next(
+                (
+                    index
+                    for index in range(min(search_hi, len(text) - 1), start, -1)
+                    if self.tokenizer.count_tokens(prefix + text[start:index]) <= token_limit
+                ),
+                None,
+            )
+            if best_idx is None:
+                return start
+
+        if prefer_word_boundary:
+            last_space_index = text.rfind(" ", start, best_idx)
+            if (
+                last_space_index > start
+                and self.tokenizer.count_tokens(prefix + text[start:last_space_index]) <= token_limit
+            ):
+                best_idx = last_space_index
+
+        return best_idx
+
     def _split_by_token_limit(
         self,
         text: str,
@@ -337,47 +430,11 @@ class LineBasedTokenChunker(BaseChunker):
         prefer_word_boundary: bool,
         prefix: str,
     ) -> tuple[str, str]:
-        if token_limit <= 0 or not text:
-            return "", text
-
-        # if the whole text already fits, return as is.
-        if self.tokenizer.count_tokens(prefix + text) <= token_limit:
-            return text, ""
-
-        # Binary search over character indices [0, len(text)]
-        lo, hi = 0, len(text)
-        best_idx: int | None = None
-
-        while lo <= hi:
-            mid = (lo + hi) // 2
-            head = text[:mid]
-            tok_count = self.tokenizer.count_tokens(prefix + head)
-
-            if tok_count <= token_limit:
-                best_idx = mid  # feasible; try to extend
-                lo = mid + 1
-            else:
-                hi = mid - 1
-
-        if best_idx is None or best_idx <= 0:
-            best_idx = next(
-                (
-                    index
-                    for index in range(len(text) - 1, 0, -1)
-                    if self.tokenizer.count_tokens(prefix + text[:index]) <= token_limit
-                ),
-                None,
-            )
-            if best_idx is None:
-                return "", text
-
-        # Optionally adjust to a previous whitespace boundary without violating the limit
-        if prefer_word_boundary:
-            # Search backwards from best_idx to find whitespace; keep within token limit.
-            # Only snap back if it produces a non-empty head (last_space_index > 0)
-            last_space_index = text[:best_idx].rfind(" ")
-            if last_space_index > 0 and self.tokenizer.count_tokens(prefix + text[:last_space_index]) <= token_limit:
-                best_idx = last_space_index
-
-        head, tail = text[:best_idx], text[best_idx:]
-        return head, tail
+        end = self._find_split_end(
+            text,
+            start=0,
+            token_limit=token_limit,
+            prefer_word_boundary=prefer_word_boundary,
+            prefix=prefix,
+        )
+        return text[:end], text[end:]
