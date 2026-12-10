@@ -43,7 +43,7 @@
             }
         },
         {
-            "text": "440-A, Asset Category = Hardware. 440-A, Unit Count = 142. 440-A, Status = Operational. 440-B, Asset Category = Software License. 440-B, Unit Count = 12. 440-B, Status = Pending*. 441-C, Asset Category = Cloud Instance. 441-C, Unit Count = 3. 441-C, Status = Operational. 442-D, Asset Category = Legacy Support. 442-D, Unit Count = 1. 442-D, Status = Archived**\n\n*Note: The 'Pending' status indicates that the asset is awaiting final security validation.\n\n**Note: 'Archived' items are scheduled for decommissioning at the end of the current fiscal year.",
+            "text": "440-A, Asset Category = Hardware. 440-A, Unit Count = 142. 440-A, Status = Operational\n440-B, Asset Category = Software License. 440-B, Unit Count = 12. 440-B, Status = Pending*\n441-C, Asset Category = Cloud Instance. 441-C, Unit Count = 3. 441-C, Status = Operational\n442-D, Asset Category = Legacy Support. 442-D, Unit Count = 1. 442-D, Status = Archived**\n\n*Note: The 'Pending' status indicates that the asset is awaiting final security validation.\n\n**Note: 'Archived' items are scheduled for decommissioning at the end of the current fiscal year.",
             "meta": {
                 "schema_name": "docling_core.transforms.chunker.DocMeta",
                 "version": "1.0.0",

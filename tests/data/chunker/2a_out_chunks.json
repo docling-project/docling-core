@@ -1175,7 +1175,7 @@
             }
         },
         {
-            "text": "These are the trends\n2014, Revenue  (US$ bn) = 92.7. 2014, Net income  (US$ bn) = 12.0. 2014, Employees = 379,592. 2015, Revenue  (US$ bn) = 81.7. 2015, Net income",
+            "text": "These are the trends\n2014, Revenue  (US$ bn) = 92.7. 2014, Net income  (US$ bn) = 12.0. 2014, Employees = 379,592",
             "meta": {
                 "schema_name": "docling_core.transforms.chunker.DocMeta",
                 "version": "1.0.0",
@@ -1239,7 +1239,7 @@
             }
         },
         {
-            "text": "(US$ bn) = 13.1. 2015, Employees = 377,757\nA last paragraph is down here, after the results table.",
+            "text": "2015, Revenue  (US$ bn) = 81.7. 2015, Net income  (US$ bn) = 13.1. 2015, Employees = 377,757\nA last paragraph is down here, after the results table.",
             "meta": {
                 "schema_name": "docling_core.transforms.chunker.DocMeta",
                 "version": "1.0.0",
