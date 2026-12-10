@@ -1311,9 +1311,7 @@ class _DecorationLayer(NamedTuple):
     is_emphasis: bool = False
 
 
-def _decoration_layers(
-    item: TextItem, doc_serializer: Any, kwargs: dict[str, Any]
-) -> list[_DecorationLayer]:
+def _decoration_layers(item: TextItem, doc_serializer: Any, kwargs: dict[str, Any]) -> list[_DecorationLayer]:
     """List the decorations ``post_process`` wraps around ``item``, innermost first."""
     params = doc_serializer.params.merge_with_patch(patch=kwargs)
     layers: list[_DecorationLayer] = []
