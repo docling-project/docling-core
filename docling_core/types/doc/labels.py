@@ -102,6 +102,7 @@ class GroupLabel(str, Enum):
     COMMENT_SECTION = "comment_section"
     INLINE = "inline"
     PICTURE_AREA = "picture_area"
+    ASIDE = "aside"  # content outside the main flow: a sidebar, a side note, a pull quote (e.g. HTML <aside/>)
 
     def __str__(self):
         """Get string value."""

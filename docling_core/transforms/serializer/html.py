@@ -5,6 +5,7 @@ import html
 import logging
 import re
 from enum import Enum
+from functools import cached_property
 from html.parser import HTMLParser
 from io import BytesIO
 from pathlib import Path, PurePath
@@ -13,7 +14,7 @@ from xml.etree.ElementTree import tostring
 
 import latex2mathml.converter
 from PIL.Image import Image
-from pydantic import AnyUrl, BaseModel, Field
+from pydantic import AnyUrl, BaseModel, Field, PrivateAttr, computed_field
 from typing_extensions import override
 
 from docling_core.transforms.serializer.base import (
@@ -86,7 +87,7 @@ from docling_core.types.doc.document import (
     TopicsMetaField,
     TrackItem,
 )
-from docling_core.types.doc.labels import DocItemLabel
+from docling_core.types.doc.labels import DocItemLabel, GroupLabel
 from docling_core.types.doc.utils import (
     _normalize_image_for_png,
     get_html_tag_with_text_direction,
@@ -96,6 +97,33 @@ from docling_core.types.doc.utils import (
 _logger = logging.getLogger(__name__)
 
 _DOUBLE_ESCAPED_CHAR_REF = re.compile(r"&amp;(#x[0-9A-Fa-f]+;)")
+
+# The first start tag of a fragment, up to the end of its name.
+_FIRST_START_TAG = re.compile(r"\s*<[A-Za-z][A-Za-z0-9]*(?=[\s/>])")
+
+# A link to the id of an item, as `_anchor_id` derives it. Its content is escaped text, so it holds no other link.
+_TARGET_LINK = re.compile(r'<a href="#([a-z_]+-\d+)">(.*?)</a>', re.DOTALL)
+
+
+def _anchor_id(cref: str) -> str:
+    """Derive the HTML id of an item from its reference, e.g. `#/texts/17` gives `texts-17`."""
+    return cref.removeprefix("#/").replace("/", "-")
+
+
+def _add_anchor_id(text: str, anchor: str) -> str:
+    """Put `id="<anchor>"` on the first element of an HTML fragment.
+
+    A fragment that starts with text, e.g. a plain inline run, is wrapped in a `<span>`.
+    """
+    if match := _FIRST_START_TAG.match(text):
+        return f'{text[: match.end()]} id="{anchor}"{text[match.end() :]}'
+    return f'<span id="{anchor}">{text}</span>'
+
+
+def _escape_text(text: str, *, keep_newlines: bool) -> str:
+    """Escape the text of an item; a line break becomes `<br>` unless newlines are kept."""
+    res = html.escape(text, quote=False)
+    return res if keep_newlines else res.replace("\n", "<br>")
 
 
 def _escape_css_string(value: str) -> str:
@@ -173,9 +201,22 @@ class HTMLTextSerializer(BaseModel, BaseTextSerializer):
         else:
             text = item.text
             if not isinstance(item, FormulaItem):
-                text = html.escape(text, quote=False)
-                if not isinstance(item, CodeItem):
-                    text = text.replace("\n", "<br>")
+                is_code = isinstance(item, CodeItem)
+                # the link text of each intra-document target becomes a link to the target's id
+                link_spans = (
+                    doc_serializer.get_target_link_spans(item=item, **kwargs)
+                    if isinstance(doc_serializer, HTMLDocSerializer) and not is_code
+                    else []
+                )
+                pieces: list[str] = []
+                pos = 0
+                for start, end, anchor in link_spans:
+                    pieces.append(_escape_text(text[pos:start], keep_newlines=is_code))
+                    link_text = _escape_text(text[start:end], keep_newlines=is_code)
+                    pieces.append(f'<a href="#{anchor}">{link_text}</a>')
+                    pos = end
+                pieces.append(_escape_text(text[pos:], keep_newlines=is_code))
+                text = "".join(pieces)
             if not isinstance(item, CodeItem | FormulaItem | ListItem):
                 text = doc_serializer.post_process(
                     text=text, formatting=item.formatting, hyperlink=item.hyperlink, **kwargs
@@ -993,6 +1034,9 @@ class HTMLFallbackSerializer(BaseFallbackSerializer):
         if isinstance(item, GroupItem | TrackItem):
             parts = doc_serializer.get_parts(item=item, **kwargs)
             text_res = "\n".join([p.text for p in parts if p.text])
+            if isinstance(item, GroupItem) and item.label == GroupLabel.ASIDE and text_res:
+                # content outside the main flow: a sidebar, a side note, a pull quote
+                text_res = f"<aside>\n{text_res}\n</aside>"
             if isinstance(item, TrackItem):
                 head: list[SerializationResult] = []
                 if (cap_res := doc_serializer.serialize_captions(item=item, **kwargs)).text:
@@ -1170,6 +1214,80 @@ class HTMLDocSerializer(DocSerializer):
 
     hoist_decoration_whitespace: ClassVar[bool] = True
 
+    # ids written for target items in the current serialization of the body
+    _emitted_anchors: set[str] = PrivateAttr(default_factory=set)
+
+    @computed_field  # type: ignore[misc]
+    @cached_property
+    def _targets_of_some_item(self) -> set[str]:
+        """References of the items that some text item points at with its `targets`."""
+        refs: set[str] = set()
+        for text_item in self.doc.texts:
+            for target in text_item.targets:
+                try:
+                    target.resolve(doc=self.doc)
+                except (IndexError, AttributeError):
+                    continue  # a target that does not exist gets no link
+                refs.add(target.cref)
+        return refs
+
+    def get_target_link_spans(self, *, item: TextItem, **kwargs: Any) -> list[tuple[int, int, str]]:
+        """Get the spans of the item's text that link to a target in this document.
+
+        An entry of `targets` without a range takes the whole text, without the whitespace at its edges.
+        An item with a `hyperlink` gets no span, as a link cannot be inside another link.
+
+        Args:
+            item: The text item whose targets are looked up.
+            **kwargs: The serialization parameters of the current call.
+
+        Returns:
+            Non-overlapping `(start, end, anchor)` tuples in text order; `anchor` is the id of the target.
+        """
+        if not item.targets or item.hyperlink is not None:
+            return []
+        if not self.params.merge_with_patch(patch=kwargs).include_hyperlinks:
+            return []
+        text = item.text
+        spans: list[tuple[int, int, str]] = []
+        for target in item.targets:
+            if target.cref not in self._targets_of_some_item:
+                continue
+            start, end = target.range or (len(text) - len(text.lstrip()), len(text.rstrip()))
+            if 0 <= start < end <= len(text):
+                spans.append((start, end, _anchor_id(target.cref)))
+        spans.sort()
+        res: list[tuple[int, int, str]] = []
+        for span in spans:
+            if not res or span[0] >= res[-1][1]:  # of two spans that overlap, the first one stays
+                res.append(span)
+        return res
+
+    @override
+    def serialize(self, *, item: NodeItem | None = None, **kwargs: Any) -> SerializationResult:
+        """Serialize a given node; an item that is a target of some text item gets an id."""
+        res = super().serialize(item=item, **kwargs)
+        if item is not None and res.text and item.self_ref in self._targets_of_some_item:
+            anchor = _anchor_id(item.self_ref)
+            self._emitted_anchors.add(anchor)
+            res = res.model_copy(update={"text": _add_anchor_id(res.text, anchor)})
+        return res
+
+    @override
+    def _serialize_body(self, **kwargs: Any) -> SerializationResult:
+        """Serialize the document body; a link to a target that got no id becomes plain text again."""
+        self._emitted_anchors = set()
+        res = super()._serialize_body(**kwargs)
+        # a target can be left out (another page, another layer, no output): its links would dangle
+        missing_anchors = {_anchor_id(cref) for cref in self._targets_of_some_item} - self._emitted_anchors
+        if missing_anchors:
+            text = _TARGET_LINK.sub(
+                lambda match: match.group(2) if match.group(1) in missing_anchors else match.group(0),
+                res.text,
+            )
+            res = res.model_copy(update={"text": text})
+        return res
+
     @override
     def _item_wraps_meta(self, item: NodeItem) -> bool:
         """PictureItem meta is wrapped inside the figure element."""
@@ -1204,6 +1322,11 @@ class HTMLDocSerializer(DocSerializer):
     def serialize_superscript(self, text: str, **kwargs: Any) -> str:
         """Apply HTML-specific superscript serialization."""
         return f"<sup>{text}</sup>"
+
+    @override
+    def serialize_quote(self, text: str, **kwargs: Any) -> str:
+        """Apply HTML-specific inline quote serialization."""
+        return f"<q>{text}</q>"
 
     @override
     def serialize_hyperlink(
@@ -1325,6 +1448,14 @@ class HTMLDocSerializer(DocSerializer):
 
         return create_ser_result(text=html_content, span_source=parts)
 
+    def _anchor_attr(self, item: NodeItem) -> str:
+        """Get the id attribute of an item that is a target of some text item, else an empty string."""
+        if item.self_ref not in self._targets_of_some_item:
+            return ""
+        anchor = _anchor_id(item.self_ref)
+        self._emitted_anchors.add(anchor)
+        return f' id="{anchor}"'
+
     @override
     def serialize_captions(
         self,
@@ -1350,6 +1481,7 @@ class HTMLDocSerializer(DocSerializer):
                     text_cap = " ".join(p for p in parts if p)
                     text_dir = get_text_direction(it._get_plain_text(self.doc))
                     dir_str = f' dir="{text_dir}"' if text_dir == "rtl" else ""
+                    dir_str += self._anchor_attr(it)
                     cap_ser_res = create_ser_result(
                         text=(f'<div class="caption"{dir_str}>{text_cap}</div>'),
                         span_source=it,
@@ -1390,6 +1522,7 @@ class HTMLDocSerializer(DocSerializer):
                     text_ftn = it.text
                     text_dir = get_text_direction(text_ftn)
                     dir_str = f' dir="{text_dir}"' if text_dir == "rtl" else ""
+                    dir_str += self._anchor_attr(it)
                     results.append(
                         create_ser_result(
                             text=(f'<div class="footnote"{dir_str}>{html.escape(text_ftn)}</div>'),

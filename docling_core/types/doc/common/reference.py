@@ -342,3 +342,12 @@ class PageItem(BaseModel):
     size: Size
     image: ImageRef | None = None
     page_no: int
+    label: Annotated[
+        str | None,
+        Field(
+            description=(
+                "The page number as a reader sees it on the page, e.g. `iv`, `A-3` or `12`. "
+                "It can differ from `page_no`, which is the position of the page in the document."
+            )
+        ),
+    ] = None
