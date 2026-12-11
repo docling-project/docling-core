@@ -133,8 +133,8 @@ class DocItem(NodeItem):
     def _custom_pydantic_serialize(self, handler: SerializerFunctionWrapHandler) -> dict:
         dumped = handler(self)
 
-        # suppress serializing comment and source lists when empty:
-        for field in {"comments", "source"}:
+        # suppress serializing comment, source and target lists when empty (targets: text items only):
+        for field in {"comments", "source", "targets"}:
             if dumped.get(field) == []:
                 del dumped[field]
 

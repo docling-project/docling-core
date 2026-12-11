@@ -284,6 +284,46 @@ class TestSchemaSnapshotRendering:
         assert set(schema["$defs"]["FieldItem"]["properties"]) == set(FieldItem.model_fields)
 
 
+class TestProjector_1_14_to_1_13:
+    """Tests for the 1.14 → 1.13 downgrade projector."""
+
+    def _apply(self, data: dict) -> dict:
+        from docling_core.compat import _project_1_14_to_1_13
+
+        return _project_1_14_to_1_13(data)
+
+    def test_version_set_to_1_13(self):
+        result = self._apply(_minimal_doc_dict("1.14.0"))
+        assert result["version"] == "1.13.0"
+
+    def test_new_slots_are_stripped_and_aside_is_relabelled(self):
+        """A 1.13 client rejects `targets` on a text item and the `aside` group label."""
+        from docling_core.types.doc import FineRef, Formatting, GroupLabel, Size
+
+        doc = DoclingDocument(name="doc")
+        doc.add_page(page_no=1, size=Size(width=100, height=100)).label = "iv"
+        heading = doc.add_heading("Scope")
+        aside = doc.add_group(label=GroupLabel.ASIDE, name="sidebar")
+        citing = doc.add_text(
+            label=DocItemLabel.TEXT, text="See Scope.", parent=aside, formatting=Formatting(italic=True, quote=True)
+        )
+        citing.targets = [FineRef(cref=heading.self_ref, range=(4, 9))]
+
+        result = self._apply(doc.model_dump(mode="python"))
+
+        assert "label" not in result["pages"][1]
+        assert "targets" not in result["texts"][1]
+        assert result["texts"][1]["text"] == "See Scope."
+        assert "quote" not in result["texts"][1]["formatting"]
+        assert result["texts"][1]["formatting"]["italic"] is True
+        # the group stays in place with its children
+        assert result["groups"][0]["label"] == "unspecified"
+        assert result["groups"][0]["name"] == "sidebar"
+        assert result["groups"][0]["children"] == [citing.get_ref().model_dump()]
+        # the input is not modified
+        assert doc.texts[1].targets and doc.groups[0].label == GroupLabel.ASIDE
+
+
 class TestProjector_1_13_to_1_12:
     """Tests for the 1.13 → 1.12 downgrade projector."""
 

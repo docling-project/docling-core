@@ -194,11 +194,62 @@ def list_projectors() -> list[tuple[int, int]]:
 # ---------------------------------------------------------------------------
 # Projectors — one per schema minor bump within docling-core v2.x
 # ---------------------------------------------------------------------------
-# These cover every schema version step from the current schema (1.13) down
+# These cover every schema version step from the current schema (1.14) down
 # to the oldest v2.x schema (1.5).  Each projector represents the *minimal*
 # structural downgrade that allows an old client's Pydantic model to parse
 # the serialised dict without error.  Full semantic fidelity is not always
 # possible; the goal is a document that validates rather than crashes.
+
+# --- 1.14 → 1.13 ----------------------------------------------------------
+# Schema 1.14 (docling-core v2.111.0):
+#   • Added PageItem.label: the page number as a reader sees it.
+#   • Added TextItem.targets: the items of the document a text points at.
+#   • Added the GroupLabel value ASIDE: content outside the main flow.
+#   • Added Formatting.quote: a run quoted inline from another source.
+#
+# Downgrade strategy:
+#   • Strip "label" from every page, "targets" from every text item and
+#     "quote" from every formatting. The link text and the quoted words
+#     are part of the text, so they stay.
+#   • Relabel each "aside" group to "unspecified": a 1.13 client reads its
+#     children in place.
+# ---------------------------------------------------------------------------
+
+
+@register_projector(from_minor=14, to_minor=13)
+def _project_1_14_to_1_13(data: dict) -> dict:
+    """Downgrade a schema 1.14 document dict to schema 1.13.
+
+    Handles:
+    - Strips ``label`` from pages, ``targets`` from text items and ``quote`` from formattings.
+    - Relabels ``aside`` groups to ``unspecified``. The children stay in place.
+    """
+    data = dict(data)
+
+    pages = data.get("pages")
+    if isinstance(pages, dict):
+        data["pages"] = {
+            page_no: {k: v for k, v in page.items() if k != "label"} if isinstance(page, dict) else page
+            for page_no, page in pages.items()
+        }
+
+    texts: list[Any] = []
+    for text in data.get("texts") or []:
+        if isinstance(text, dict):
+            text = {k: v for k, v in text.items() if k != "targets"}
+            if isinstance(formatting := text.get("formatting"), dict):
+                text["formatting"] = {k: v for k, v in formatting.items() if k != "quote"}
+        texts.append(text)
+    data["texts"] = texts
+
+    data["groups"] = [
+        {**group, "label": "unspecified"} if isinstance(group, dict) and group.get("label") == "aside" else group
+        for group in data.get("groups") or []
+    ]
+
+    data["version"] = "1.13.0"
+    return data
+
 
 # --- 1.13 → 1.12 ----------------------------------------------------------
 # Schema 1.13 (docling-core v2.110.0):

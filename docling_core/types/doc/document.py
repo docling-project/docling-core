@@ -1293,6 +1293,12 @@ class DoclingDocument(BaseModel):
             for ref_item in node.comments:
                 ref_item._update_with_lookup(lookup=lookup)
 
+        # Update the intra-document targets of a text item; a deleted target drops out of the list
+        if isinstance(node, TextItem):
+            node.targets = [ref_item for ref_item in node.targets if ref_item.cref not in refs_to_be_deleted]
+            for ref_item in node.targets:
+                ref_item._update_with_lookup(lookup=lookup)
+
         # Update the captions, references and footnote references
         if isinstance(node, FloatingItem):
             node.captions = self._update_refitems_with_lookup(
@@ -3532,21 +3538,25 @@ class DoclingDocument(BaseModel):
         node_items: list[NodeItem],
         parent_ref: RefItem,
         doc: "DoclingDocument",
+        _ref_map: dict[str, str] | None = None,
     ) -> list[RefItem]:
         """Append node item copies (with their children) from a different document to the content of this document.
 
         :param node_items: list[NodeItem]: The NodeItems to be appended
         :param parent_ref: RefItem: The reference of the parent of the new items in this document
         :param doc: DoclingDocument: The document from which the NodeItems are taken
+        :param _ref_map: Internal. Maps the reference of each copied item in `doc` to the one of its copy.
 
         :returns: list[RefItem]: A list of references to the newly added items in this document
         """
         new_refs: list[RefItem] = []
+        ref_map: dict[str, str] = {} if _ref_map is None else _ref_map
 
         for item in node_items:
             item_copy = item.model_copy(deep=True)
 
             self._append_item(item=item_copy, parent_ref=parent_ref)
+            ref_map[item.self_ref] = item_copy.self_ref
 
             if item_copy.children:
                 children_node_items = [ref.resolve(doc) for ref in item_copy.children]
@@ -3555,10 +3565,23 @@ class DoclingDocument(BaseModel):
                     node_items=children_node_items,
                     parent_ref=item_copy.get_ref(),
                     doc=doc,
+                    _ref_map=ref_map,
                 )
 
             new_ref = item_copy.get_ref()
             new_refs.append(new_ref)
+
+        if _ref_map is None:
+            # The targets of the copies still name items of `doc`: follow the items that were copied too.
+            # Another target stays only if `doc` is this document; else it has left the selection.
+            for new_cref in ref_map.values():
+                item_copy = RefItem(cref=new_cref).resolve(self)
+                if isinstance(item_copy, TextItem) and item_copy.targets:
+                    item_copy.targets = [
+                        FineRef(cref=ref_map.get(target.cref, target.cref), range=target.range)
+                        for target in item_copy.targets
+                        if target.cref in ref_map or doc is self
+                    ]
 
         return new_refs
 
@@ -6431,6 +6454,13 @@ class DoclingDocument(BaseModel):
                             RefItem(cref=orig_ref_to_new_ref[fn.cref])
                             for fn in idx_item.footnotes
                             if fn.cref in orig_ref_to_new_ref
+                        ]
+                    if isinstance(idx_item, TextItem):
+                        # a target outside of the indexed items is dropped, like a caption above
+                        idx_item.targets = [
+                            FineRef(cref=orig_ref_to_new_ref[target.cref], range=target.range)
+                            for target in idx_item.targets
+                            if target.cref in orig_ref_to_new_ref
                         ]
                     if isinstance(idx_item, KeyValueItem | FormItem):
                         for graph_cell in idx_item.graph.cells:
