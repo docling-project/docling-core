@@ -831,6 +831,9 @@ class DocSerializer(BaseModel, BaseDocSerializer):
                 res = self.serialize_subscript(text=res, **kwargs)
             elif formatting.script == Script.SUPER:
                 res = self.serialize_superscript(text=res, **kwargs)
+            # a quote encloses the typographic markers and sits inside the hyperlink
+            if formatting.quote:
+                res = self.serialize_quote(text=res, **kwargs)
         if params.include_hyperlinks and hyperlink:
             if is_safe_hyperlink(hyperlink_uri(hyperlink)):
                 res = self.serialize_hyperlink(text=res, hyperlink=hyperlink, **kwargs)
