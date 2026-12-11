@@ -1,4 +1,6 @@
+import gc
 import json
+import weakref
 import zipfile
 from pathlib import Path
 
@@ -399,6 +401,45 @@ def test_archive_input_and_grep_exit_codes(tmp_path: Path, capsys, monkeypatch) 
     )
     assert main(["grep", "prefixed", str(prefixed), "--format", "json"]) == 0
     assert json.loads(capsys.readouterr().out)[0]["xpaths"] == ["/d:doclang/d:text[1]"]
+
+
+@pytest.mark.parametrize("options", [["--limit", "1"], ["--count"]])
+def test_search_releases_completed_inputs(tmp_path: Path, monkeypatch, options: list[str]) -> None:
+    path = _document(tmp_path)
+    load = LoadedDocument.load
+    previous: list[weakref.ReferenceType[LoadedDocument]] = []
+    live_counts: list[int] = []
+
+    def track_load(source: str, **kwargs) -> LoadedDocument:
+        document = load(source, **kwargs)
+        previous.append(weakref.ref(document))
+        gc.collect()
+        live_counts.append(sum(ref() is not None for ref in previous))
+        return document
+
+    monkeypatch.setattr(LoadedDocument, "load", staticmethod(track_load))
+    assert main(["grep", "-F", "Revenue", *([str(path)] * 4), *options]) == 0
+    # The previous input may still be in scope while the next one is loaded.
+    assert len(live_counts) == 4
+    assert max(live_counts) <= 2
+
+
+def test_search_page_crosses_files_and_reports_later_errors(tmp_path: Path, capsys) -> None:
+    paths = [tmp_path / name for name in ("first.dclg", "second.dclg")]
+    for path in paths:
+        path.write_text(SCOPE_DOCUMENT, encoding="utf-8")
+    inputs = [str(path) for path in paths]
+    args = ["grep", "Alpha|Beta", *inputs, "--offset", "1", "--limit", "2", "-C", "1", "--format", "json"]
+    assert main(args) == 0
+    records = json.loads(capsys.readouterr().out)
+    assert [(r["document"], r["text"]) for r in records] == [(inputs[0], "Beta"), (inputs[1], "Alpha")]
+    assert [r["context"]["before"][0]["text"] for r in records] == ["Alpha", "First"]
+
+    missing = str(tmp_path / "missing.dclg")
+    assert main([*args, missing]) == 2
+    output = capsys.readouterr()
+    assert json.loads(output.out) == records
+    assert missing in output.err
 
 
 def test_typer_help_version_and_validation(tmp_path: Path, capsys) -> None:
