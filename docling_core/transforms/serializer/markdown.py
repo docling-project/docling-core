@@ -422,7 +422,7 @@ class MarkdownTextSerializer(BaseModel, BaseTextSerializer):
                 case_already_valid = (
                     params.ensure_valid_list_item_marker
                     and params.orig_list_item_marker_mode != OrigListItemMarkerMode.NEVER
-                    and (item.marker in ["-", "*", "+"] or re.fullmatch(r"\d+\.", item.marker))
+                    and (item.marker in ["-", "*", "+"] or re.fullmatch(r"[0-9]+\.", item.marker))
                 )
 
                 # wrap with outer marker (if applicable)
