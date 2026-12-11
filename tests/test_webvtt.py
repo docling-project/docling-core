@@ -11,6 +11,7 @@ from pydantic import ValidationError
 
 from docling_core.types.doc.webvtt import (
     WebVTTCueBlock,
+    WebVTTCueClassSpan,
     WebVTTCueComponentWithTerminator,
     WebVTTCueInternalText,
     WebVTTCueItalicSpan,
@@ -636,6 +637,54 @@ def test_webvtt_file_unknown_tags() -> None:
     assert str(vtt[1]).rstrip("\n").endswith("\nWhere are you going?")
     assert str(vtt[2]).rstrip("\n").endswith("\n<v Anna>Home, I think.</v>")
     assert str(vtt[3]).rstrip("\n").endswith("\nLast cue")
+
+
+@pytest.mark.parametrize(
+    ("cue_text", "expected_serialization"),
+    [
+        pytest.param("<v>test</v>", "<c>test</c>", id="voice_without_name"),
+        pytest.param("<v >test", "<c>test</c>", id="voice_with_blank_name"),
+        pytest.param("<v.loud>test</v>", "<c.loud>test</c>", id="voice_with_class_without_name"),
+        pytest.param("<lang>test</lang>", "<c>test</c>", id="lang_without_tag"),
+        pytest.param("<lang en_US>test</lang>", "<c>test</c>", id="lang_with_invalid_tag"),
+        pytest.param("a<lang.d e>b</lang>c", "a<c.d>b</c>c", id="lang_with_class_and_invalid_tag"),
+    ],
+)
+def test_webvtt_voice_and_language_spans_without_valid_annotation(cue_text: str, expected_serialization: str) -> None:
+    """Test that a voice span without a name or a language span without a valid tag keeps its text.
+
+    The WebVTT cue text parsing rules (WebVTT 1, 6.4) attach a voice or language object with an empty
+    value in that case, e.g. the Web Platform Tests expect `<v>test` to keep "test". Such a span is kept
+    as a class span, with its classes.
+    """
+    block = WebVTTCueBlock.parse(f"00:01.000 --> 00:02.000\n{cue_text}\n")
+    assert "".join(str(item) for item in block.payload) == expected_serialization
+    assert any(isinstance(item.component, WebVTTCueClassSpan) for item in block.payload)
+
+
+def test_webvtt_voice_and_language_spans_with_annotation_are_kept() -> None:
+    """Test that a voice span with a name and a language span with a valid tag are unchanged."""
+    block = WebVTTCueBlock.parse("00:01.000 --> 00:02.000\n<v Bob>Hi</v> <lang en-US>there</lang>\n")
+    assert isinstance(block.payload[0].component, WebVTTCueVoiceSpan)
+    assert block.payload[0].component.start_tag.annotation == "Bob"
+    assert isinstance(block.payload[2].component, WebVTTCueLanguageSpan)
+    assert block.payload[2].component.start_tag.annotation == "en-US"
+
+
+def test_webvtt_file_voice_span_without_name() -> None:
+    """Test that a file whose middle cue has a voice span without a name keeps all of its cues."""
+    content = (
+        "WEBVTT\n\n"
+        "00:00:01.000 --> 00:00:03.000\nFirst cue\n\n"
+        "00:00:03.000 --> 00:00:05.000\n<v>Where are you going?</v>\n\n"
+        "00:00:05.000 --> 00:00:07.000\nLast cue\n"
+    )
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        vtt = WebVTTFile.parse(content)
+
+    assert len(vtt) == 3
+    assert str(vtt[1]).rstrip("\n").endswith("\n<c>Where are you going?</c>")
 
 
 @pytest.mark.parametrize(

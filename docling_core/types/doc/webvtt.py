@@ -314,12 +314,17 @@ class WebVTTCueLanguageSpanStartTag(WebVTTCueSpanStartTagAnnotated):
 
     name: Literal["lang"] = Field("lang", description="The tag name")
 
+    @classmethod
+    def is_language_tag(cls, value: str) -> bool:
+        """Return whether the value is in BCP 47 language tag format."""
+        return cls._pattern.match(value) is not None
+
     @field_validator("annotation", mode="after")
     @classmethod
     @override
     def is_valid_annotation(cls, value: str) -> str:
         """Ensure that the language annotation is in BCP 47 language tag format."""
-        if cls._pattern.match(value):
+        if cls.is_language_tag(value):
             return value
         else:
             raise ValueError("Annotation should be in BCP 47 language tag format")
@@ -541,6 +546,14 @@ class WebVTTCueBlock(BaseModel):
         tag = start.tag
         annotation = start.annotation
         classes = start.classes
+        # A voice span needs a voice name and a language span a language tag. The cue text
+        # parsing rules still keep the text of a `<v>` without a name or a `<lang>` without a
+        # valid tag (e.g. `<lang en_US>`), so such a span is kept as a class span with its classes.
+        if (tag == "v" and not (annotation and annotation.strip())) or (
+            tag == "lang" and not (annotation and WebVTTCueLanguageSpanStartTag.is_language_tag(annotation.strip()))
+        ):
+            tag = "c"
+            annotation = None
         st: WebVTTCueSpanStartTag
         if annotation and tag == "lang":
             st = WebVTTCueLanguageSpanStartTag(name=tag, classes=classes, annotation=annotation.strip())
