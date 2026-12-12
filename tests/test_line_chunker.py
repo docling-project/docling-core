@@ -849,3 +849,146 @@ def test_omit_prefix_on_overflow_all_lines_overflow(default_tokenizer):
     for line in lines:
         line_found = any(line.strip() in chunk for chunk in chunks)
         assert line_found, f"Line content should be preserved: {line.strip()}"
+
+
+_TOKEN_COST_CANDIDATES = (
+    "a",
+    "b",
+    "ਸ",
+    "\u0a3c",
+    "🙂",
+    "😀",
+    "🫨",
+    "🩻",
+    "🚀",
+    "📄",
+    "𐀀",
+    "𐍈",
+)
+
+
+def _pick_chars_by_token_cost(
+    tokenizer: OpenAITokenizer,
+    target_cost: int,
+    count: int = 1,
+    prefix: str = "",
+) -> list[str]:
+    """Select distinct single-character strings by their measured token cost under `tokenizer`."""
+    prefix_tokens = tokenizer.count_tokens(prefix) if prefix else 0
+    picked: list[str] = []
+    for ch in _TOKEN_COST_CANDIDATES:
+        if (
+            tokenizer.count_tokens(ch) == target_cost
+            and tokenizer.count_tokens(prefix + ch) == prefix_tokens + target_cost
+        ):
+            picked.append(ch)
+            if len(picked) == count:
+                return picked
+    raise AssertionError(f"No {count} candidate character(s) found with measured cost {target_cost}")
+
+
+@pytest.mark.parametrize("prefix", ["", "| - |\n"], ids=["no-prefix", "table-prefix"])
+@pytest.mark.parametrize(
+    ("case", "budget", "cost_spec", "expect_error"),
+    [
+        ("latin-control", 3, "latin", False),
+        ("cost-eq-budget-minus-1", 3, "budget-1", False),
+        ("cost-eq-budget-equality", 3, "budget", False),
+        ("cost-eq-budget-plus-1", 3, "budget+1", True),
+        ("two-char-strands-second-fits-fresh", 4, "two-char-strand-fit", False),
+        ("two-char-strands-second-exceeds-budget", 3, "two-char-strand-fail", True),
+        ("combining-mark-nukta-at-equality", 2, "nukta", False),
+        ("combining-mark-nukta-exceeds-budget", 1, "nukta", True),
+    ],
+)
+def test_chunk_text_tokens_per_char_budget_matrix(
+    prefix: str,
+    case: str,
+    budget: int,
+    cost_spec: str,
+    expect_error: bool,
+):
+    """Regression matrix on tokens-per-character against remaining budget in LineBasedTokenChunker."""
+    tokenizer = OpenAITokenizer(
+        tokenizer=tiktoken.get_encoding("cl100k_base"),
+        max_tokens=256,
+    )
+    prefix_tokens = tokenizer.count_tokens(prefix) if prefix else 0
+    max_tokens = prefix_tokens + budget
+
+    if cost_spec == "latin":
+        ch = _pick_chars_by_token_cost(tokenizer, 1, prefix=prefix)[0]
+        assert ch.isascii() and ch.isalpha()
+        text = ch * 6
+    elif cost_spec == "budget-1":
+        ch = _pick_chars_by_token_cost(tokenizer, budget - 1, prefix=prefix)[0]
+        text = ch * 3
+    elif cost_spec == "budget":
+        ch = _pick_chars_by_token_cost(tokenizer, budget, prefix=prefix)[0]
+        text = ch * 3
+    elif cost_spec == "budget+1":
+        ch = _pick_chars_by_token_cost(tokenizer, budget + 1, prefix=prefix)[0]
+        text = ch * 2
+    elif cost_spec == "two-char-strand-fit":
+        c1, c2 = _pick_chars_by_token_cost(tokenizer, budget - 1, count=2, prefix=prefix)
+        # First character consumes budget - 1 tokens, leaving 1 token and stranding the second.
+        assert tokenizer.count_tokens(c1) + tokenizer.count_tokens(c2) > budget
+        text = c1 + c2
+    elif cost_spec == "two-char-strand-fail":
+        c1 = _pick_chars_by_token_cost(tokenizer, budget - 1, prefix=prefix)[0]
+        c2 = _pick_chars_by_token_cost(tokenizer, budget + 1, prefix=prefix)[0]
+        text = c1 + c2
+    elif cost_spec == "nukta":
+        # Gurmukhi ਸ਼ = ਸ + combining nukta (U+0A3C), where nukta alone is multi-token.
+        nukta = "\u0a3c"
+        nukta_cost = tokenizer.count_tokens(nukta)
+        assert nukta_cost == 2
+        text = f"ਸ{nukta}ਬਦ"
+    else:
+        raise AssertionError(f"Unknown cost_spec: {cost_spec}")
+
+    chunker = LineBasedTokenChunker(
+        tokenizer=tokenizer,
+        max_tokens_override=max_tokens,
+        prefix=prefix,
+        omit_prefix_on_overflow=False,
+    )
+
+    if expect_error:
+        with pytest.raises(ValueError, match=rf"cannot fit within the token budget.*available_length={budget}") as exc:
+            chunker.chunk_text([text])
+        assert "remaining_len=" in str(exc.value)
+    else:
+        chunks = chunker.chunk_text([text])
+        assert len(chunks) >= 1
+        for chunk in chunks:
+            if prefix:
+                assert chunk.startswith(prefix)
+            assert tokenizer.count_tokens(chunk) <= max_tokens
+        reconstructed = "".join(chunk.removeprefix(prefix) for chunk in chunks)
+        assert reconstructed == text
+
+
+def test_chunk_text_flushes_before_raising_when_partial_chunk_strands_next_line():
+    """A partially filled prefixed chunk flushes before evaluating the fresh budget on an oversized char."""
+    tokenizer = OpenAITokenizer(
+        tokenizer=tiktoken.get_encoding("cl100k_base"),
+        max_tokens=256,
+    )
+    prefix = "| - |\n"
+    prefix_tokens = tokenizer.count_tokens(prefix)
+    budget = 3
+    max_tokens = prefix_tokens + budget
+
+    fit_char = _pick_chars_by_token_cost(tokenizer, budget - 1, prefix=prefix)[0]
+    too_wide_char = _pick_chars_by_token_cost(tokenizer, budget + 1, prefix=prefix)[0]
+
+    chunker = LineBasedTokenChunker(
+        tokenizer=tokenizer,
+        max_tokens_override=max_tokens,
+        prefix=prefix,
+        omit_prefix_on_overflow=False,
+    )
+
+    with pytest.raises(ValueError, match=rf"cannot fit within the token budget.*available_length={budget}"):
+        chunker.chunk_text([fit_char, too_wide_char * 2])
