@@ -722,6 +722,8 @@ def test_md_list_item_marker_auto_non_ascii(marker, expected):
         pytest.param("\u326e", "- \u326e item", id="circled-hangul-syllable"),
         pytest.param("\u3200", "- \u3200 item", id="parenthesized-hangul-jamo"),
         pytest.param("\u320e", "- \u320e item", id="parenthesized-hangul-syllable"),
+        pytest.param("\U0001f150", "- \U0001f150 item", id="negative-circled-latin-capital"),
+        pytest.param("\U0001f170", "- \U0001f170 item", id="negative-squared-latin-capital"),
         pytest.param("\u25aa", "- item", id="square-bullet"),
         pytest.param("\u25cb", "- item", id="white-circle-bullet"),
     ],

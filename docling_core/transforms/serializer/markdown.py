@@ -418,9 +418,11 @@ class MarkdownTextSerializer(BaseModel, BaseTextSerializer):
                 # Any Unicode letter or digit (as in a), ① or 第一条) makes the
                 # original marker informative; bullet glyphs (•, ◦) do not.
                 # Enclosed letters such as ⓐ, ㉠ or ㈀ are symbols (So), so look
-                # at their NFKC form (a, ᄀ, (ᄀ)) to see the letter inside.
+                # at their NFKC form (a, ᄀ, (ᄀ)) to see the letter inside. Negative
+                # circled/squared letters (🅐, 🅰) have no NFKC form, so use the name.
                 case_auto = params.orig_list_item_marker_mode == OrigListItemMarkerMode.AUTO and any(
-                    char.isalnum() for char in unicodedata.normalize("NFKC", item.marker)
+                    char.isalnum() or (unicodedata.category(char) == "So" and " LETTER " in unicodedata.name(char, ""))
+                    for char in unicodedata.normalize("NFKC", item.marker)
                 )
                 case_already_valid = (
                     params.ensure_valid_list_item_marker
