@@ -44,6 +44,14 @@ def test_document_origin_calendar_mimetype_without_system_table(monkeypatch, mim
     assert origin.mimetype == mimetype
 
 
+@pytest.mark.parametrize("mimetype", ["video/matroska", "video/x-matroska"])
+def test_document_origin_matroska_mimetype_without_system_table(monkeypatch, mimetype: str):
+    """Test that Matroska (.mkv) MIME types do not depend on the host MIME table."""
+    monkeypatch.setattr(mimetypes, "types_map", {})
+    origin = DocumentOrigin(mimetype=mimetype, binary_hash=42, filename="test.mkv")
+    assert origin.mimetype == mimetype
+
+
 def test_document_origin_zip_mimetype_without_application_zip(monkeypatch: pytest.MonkeyPatch):
     """Test that DocumentOrigin accepts application/zip when the platform maps .zip elsewhere.
 
