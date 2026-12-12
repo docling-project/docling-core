@@ -239,6 +239,7 @@ class LineBasedTokenChunker(BaseChunker):
 
                 # Remaining is too large even for an empty chunk → split it.
                 # Split off the first segment that fits into current.
+                prev_remaining_len = len(remaining)
                 take, remaining = self.split_by_token_limit(remaining, available)
 
                 while take and self.tokenizer.count_tokens(current + take) > self.max_tokens:
@@ -254,18 +255,16 @@ class LineBasedTokenChunker(BaseChunker):
                         prefix=current,
                     )
 
-                if not take:
-                    if current:
+                if not take or len(remaining) >= prev_remaining_len:
+                    next_current = self.prefix if (self.prefix_len > 0 and not self.omit_prefix_on_overflow) else ""
+                    if current and current != next_current:
                         chunks.append(current)
-                        if self.prefix_len > 0 and not self.omit_prefix_on_overflow:
-                            current = self.prefix
-                            current_len = self.prefix_len
-                        else:
-                            current = ""
-                            current_len = 0
+                        current = next_current
+                        current_len = self.prefix_len if next_current else 0
                         continue
                     raise ValueError(
-                        f"Character {remaining[0]!r} cannot fit within the token budget of {self.max_tokens}"
+                        f"Character {remaining[0]!r} cannot fit within the token budget of {self.max_tokens} "
+                        f"(available_length={available}, remaining_len={len(remaining)})"
                     )
 
                 # Add the taken part
