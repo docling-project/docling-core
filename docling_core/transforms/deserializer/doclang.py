@@ -11,7 +11,7 @@ from collections.abc import Callable, Sequence
 from itertools import groupby
 from pathlib import Path
 from typing import Any, ClassVar, Literal, Optional, cast
-from xml.dom.minidom import Element, Node, Text
+from xml.dom.minidom import CDATASection, Element, Node, Text
 from xml.sax.saxutils import escape
 
 from defusedxml.minidom import parseString
@@ -145,6 +145,25 @@ def _repair_unescaped_xml_text(text: str) -> str:
     return "".join(parts)
 
 
+def _merge_adjacent_cdata_sections(el: Element) -> None:
+    """Merge consecutive CDATA children of an element into one section.
+
+    The serializer splits a literal ``]]>`` over two CDATA sections; left apart, the
+    text would be read as two separate runs. Plain text next to a CDATA section stays a
+    separate run, as the whitespace contract requires.
+    """
+    prev: CDATASection | None = None
+    for child in list(el.childNodes):
+        if isinstance(child, CDATASection):
+            if prev is not None:
+                prev.appendData(child.data)
+                el.removeChild(child)
+                continue
+            prev = child
+        else:
+            prev = None
+
+
 def _enforce_doclang_dom_budgets(
     root: Element,
     *,
@@ -167,6 +186,7 @@ def _enforce_doclang_dom_budgets(
             raise ValueError(f"DocLang XML exceeds element count limit of {max_elements}")
         if depth > max_depth:
             raise ValueError(f"DocLang XML exceeds nesting depth limit of {max_depth}")
+        _merge_adjacent_cdata_sections(node)
         for child in node.childNodes:
             if isinstance(child, Element):
                 stack.append((child, depth + 1))

@@ -1875,6 +1875,19 @@ def test_roundtrip_otsl_xml_sensitive_cell_content(escape_mode: EscapeMode):
     assert [row[0].text for row in roundtripped.tables[0].data.grid] == cell_texts
 
 
+@pytest.mark.parametrize("text", ["]]>", "a[b[0]]>c", "x ]]> y ]]> z"])
+def test_roundtrip_cdata_terminator_in_text_and_code(text: str):
+    """A literal ``]]>`` (e.g. ``a[b[0]]>c`` in code) is serialized as two adjacent
+    CDATA sections and must come back as a single item."""
+    doc = DoclingDocument(name="cdata-terminator")
+    doc.add_text(label=DocItemLabel.TEXT, text=text)
+    doc.add_code(text=text)
+    serialized = DocLangDocSerializer(doc=doc, params=DocLangParams(include_version=False)).serialize().text
+    roundtripped = DocLangDocDeserializer().deserialize_str(serialized)
+
+    assert [item.text for item in roundtripped.texts] == [text, text]
+
+
 def test_otsl_xml_sensitive_virtual_and_explicit_text_cells():
     """Both virtual and explicit rich OTSL cell bodies preserve safe text."""
     doclang = """\
