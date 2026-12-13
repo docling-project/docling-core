@@ -223,9 +223,11 @@ def _escape_attr_value(value: str) -> str:
 
 def get_html_tag_with_text_direction(html_tag: str, text: str, attrs: dict | None = None) -> str:
     """Form the HTML element with tag, text, and optional dir attribute."""
-    my_attrs = attrs or {}
-    if (dir := my_attrs.get("dir")) is not None and dir != "ltr":
-        my_attrs["dir"] = get_text_direction(text)
+    # Copia: المستدعي لا يُعدَّل قاموسه. dir="rtl" يُكتب للنص RTL فقط (كما في
+    # التسميات والجداول والحواشي)، واتجاه صريح من المستدعي يبقى كما هو.
+    my_attrs = dict(attrs or {})
+    if "dir" not in my_attrs and get_text_direction(text) == "rtl":
+        my_attrs["dir"] = "rtl"
     pieces: list[str] = [html_tag]
     if my_attrs:
         attrs_str = " ".join([f'{html.escape(k, quote=False)}="{_escape_attr_value(my_attrs[k])}"' for k in my_attrs])
