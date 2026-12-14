@@ -284,6 +284,34 @@ class TestSchemaSnapshotRendering:
         assert set(schema["$defs"]["FieldItem"]["properties"]) == set(FieldItem.model_fields)
 
 
+class TestProjector_1_14_to_1_13:
+    """Tests for the 1.14 → 1.13 downgrade projector."""
+
+    def _apply(self, data: dict) -> dict:
+        from docling_core.compat import _project_1_14_to_1_13
+
+        return _project_1_14_to_1_13(data)
+
+    def test_version_set_to_1_13(self):
+        result = self._apply(_minimal_doc_dict("1.14.0"))
+        assert result["version"] == "1.13.0"
+
+    def test_abstract_group_becomes_section(self):
+        """A 1.13 client has no abstract label: the group and its content stay."""
+        from docling_core.types.doc import GroupLabel
+
+        doc = DoclingDocument(name="doc")
+        group = doc.add_group(label=GroupLabel.ABSTRACT, name="Summary")
+        doc.add_text(label=DocItemLabel.TEXT, text="We show a thing.", parent=group)
+
+        result = self._apply(doc.model_dump(mode="python"))
+
+        assert result["groups"][0]["label"] == "section"
+        assert result["groups"][0]["name"] == "Summary"
+        assert result["texts"][0]["text"] == "We show a thing."
+        DoclingDocument.model_validate(result)
+
+
 class TestProjector_1_13_to_1_12:
     """Tests for the 1.13 → 1.12 downgrade projector."""
 
