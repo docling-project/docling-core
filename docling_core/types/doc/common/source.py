@@ -34,7 +34,7 @@ class TrackSource(BaseSource):
             examples=[11.0, 6.5, 5370.0],
             description="Start time offset of the track cue in seconds, or None for a cue without timing",
         ),
-    ]
+    ] = None
     end_time: Annotated[
         float | None,
         Field(
@@ -44,7 +44,7 @@ class TrackSource(BaseSource):
                 "or None for a cue without timing"
             ),
         ),
-    ]
+    ] = None
     identifier: Annotated[
         str | None, Field(description="An identifier of the cue", examples=["test", "123", "b72d946"])
     ] = None
