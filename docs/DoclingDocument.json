@@ -1911,6 +1911,7 @@
         "ordered_list",
         "chapter",
         "section",
+        "abstract",
         "sheet",
         "slide",
         "form_area",
@@ -4639,6 +4640,7 @@
               "type": "null"
             }
           ],
+          "default": null,
           "description": "Start time offset of the track cue in seconds, or None for a cue without timing",
           "examples": [
             11.0,
@@ -4656,6 +4658,7 @@
               "type": "null"
             }
           ],
+          "default": null,
           "description": "End time offset of the track cue in seconds, equal to the start time for an instant, or None for a cue without timing",
           "examples": [
             12.0,
@@ -4702,10 +4705,6 @@
           "title": "Voice"
         }
       },
-      "required": [
-        "start_time",
-        "end_time"
-      ],
       "title": "TrackSource",
       "type": "object"
     }
@@ -4719,7 +4718,7 @@
       "type": "string"
     },
     "version": {
-      "default": "1.13.0",
+      "default": "1.14.0",
       "pattern": "^(?P<major>0|[1-9]\\d*)\\.(?P<minor>0|[1-9]\\d*)\\.(?P<patch>0|[1-9]\\d*)(?:-(?P<prerelease>(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\\+(?P<buildmetadata>[0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*))?$",
       "title": "Version",
       "type": "string"
