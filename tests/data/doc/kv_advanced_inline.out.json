@@ -62,8 +62,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "text",
+      "prov": [],
       "orig": "This certificate applies to ",
       "text": "This certificate applies to "
     },
@@ -74,8 +74,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "field_value",
+      "prov": [],
       "orig": "",
       "text": "",
       "kind": "fillable"
@@ -87,8 +87,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "text",
+      "prov": [],
       "orig": " percent of Buyer's purchases from ",
       "text": " percent of Buyer's purchases from "
     },
@@ -99,8 +99,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "field_value",
+      "prov": [],
       "orig": "",
       "text": "",
       "kind": "fillable"
@@ -112,8 +112,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "text",
+      "prov": [],
       "orig": " (name, address, and employer idenficiation number of seller) as follows (complete as applicable): ",
       "text": " (name, address, and employer idenficiation number of seller) as follows (complete as applicable): "
     },
@@ -124,8 +124,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "field_value",
+      "prov": [],
       "orig": "",
       "text": "",
       "kind": "fillable"
@@ -137,8 +137,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "text",
+      "prov": [],
       "orig": ".",
       "text": "."
     }
@@ -159,8 +159,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_region"
+      "label": "field_region",
+      "prov": []
     }
   ],
   "field_items": [
@@ -175,8 +175,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/1",
@@ -189,8 +189,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/2",
@@ -203,8 +203,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     }
   ],
   "pages": {

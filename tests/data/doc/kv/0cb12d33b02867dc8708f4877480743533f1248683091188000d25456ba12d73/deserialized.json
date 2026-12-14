@@ -101,6 +101,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -117,7 +118,6 @@
           ]
         }
       ],
-      "label": "text",
       "orig": "(19)",
       "text": "(19)"
     },
@@ -128,6 +128,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -144,7 +145,6 @@
           ]
         }
       ],
-      "label": "text",
       "orig": "Europ\u00e4isches Patentamt European Patent Office Office europ\u00e9enne des brevets",
       "text": "Europ\u00e4isches Patentamt European Patent Office Office europ\u00e9enne des brevets"
     },
@@ -155,6 +155,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "list_item",
       "prov": [
         {
           "page_no": 1,
@@ -171,7 +172,6 @@
           ]
         }
       ],
-      "label": "list_item",
       "orig": "(11) EP 3 800 018 A1",
       "text": "(11) EP 3 800 018 A1",
       "enumerated": false,
@@ -184,6 +184,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "list_item",
       "prov": [
         {
           "page_no": 1,
@@ -200,7 +201,6 @@
           ]
         }
       ],
-      "label": "list_item",
       "orig": "(12) EUROP\u00c4ISCHE PATENTANMELDUNG",
       "text": "(12) EUROP\u00c4ISCHE PATENTANMELDUNG",
       "enumerated": false,
@@ -217,8 +217,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
       "label": "list_item",
+      "prov": [],
       "orig": "",
       "text": "",
       "enumerated": false,
@@ -231,6 +231,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -247,7 +248,6 @@
           ]
         }
       ],
-      "label": "field_key",
       "orig": "Ver\u00f6ffentlichungstag:",
       "text": "Ver\u00f6ffentlichungstag:"
     },
@@ -258,6 +258,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -274,7 +275,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "07.04.2021 Patentblatt 2021/14",
       "text": "07.04.2021 Patentblatt 2021/14",
       "kind": "read_only"
@@ -290,8 +290,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
       "label": "list_item",
+      "prov": [],
       "orig": "",
       "text": "",
       "enumerated": false,
@@ -304,6 +304,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -320,7 +321,6 @@
           ]
         }
       ],
-      "label": "field_key",
       "orig": "Anmeldenummer:",
       "text": "Anmeldenummer:"
     },
@@ -331,6 +331,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -347,7 +348,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "19200966.0",
       "text": "19200966.0",
       "kind": "read_only"
@@ -363,8 +363,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
       "label": "list_item",
+      "prov": [],
       "orig": "",
       "text": "",
       "enumerated": false,
@@ -377,6 +377,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -393,7 +394,6 @@
           ]
         }
       ],
-      "label": "field_key",
       "orig": "Anmeldetag:",
       "text": "Anmeldetag:"
     },
@@ -404,6 +404,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -420,7 +421,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "02.10.2019",
       "text": "02.10.2019",
       "kind": "read_only"
@@ -436,8 +436,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
       "label": "list_item",
+      "prov": [],
       "orig": "",
       "text": "",
       "enumerated": false,
@@ -450,6 +450,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -466,7 +467,6 @@
           ]
         }
       ],
-      "label": "field_key",
       "orig": "Int Cl.:",
       "text": "Int Cl.:"
     },
@@ -477,6 +477,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -493,7 +494,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "B26D 1/16 (2006.01) B26D 1/18 (2006.01) B26D 5/00 (2006.01) B26D 7/26 (2006.01) B23Q 17/09 (2006.01)",
       "text": "B26D 1/16 (2006.01) B26D 1/18 (2006.01) B26D 5/00 (2006.01) B26D 7/26 (2006.01) B23Q 17/09 (2006.01)",
       "kind": "read_only"
@@ -509,8 +509,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
       "label": "list_item",
+      "prov": [],
       "orig": "",
       "text": "",
       "enumerated": false,
@@ -523,6 +523,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -539,7 +540,6 @@
           ]
         }
       ],
-      "label": "field_key",
       "orig": "Benannte Vertragsstaaten:",
       "text": "Benannte Vertragsstaaten:"
     },
@@ -550,6 +550,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -566,7 +567,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "AL AT BE BG CH CY CZ DE DK EE ES FI FR GB GR HR HU IE IS IT LI LT LU LV MC MK MT NL NO PL PT RO RS SE SI SK SM TR",
       "text": "AL AT BE BG CH CY CZ DE DK EE ES FI FR GB GR HR HU IE IS IT LI LT LU LV MC MK MT NL NO PL PT RO RS SE SI SK SM TR",
       "kind": "read_only"
@@ -578,6 +578,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -594,7 +595,6 @@
           ]
         }
       ],
-      "label": "field_key",
       "orig": "Benannte Erstreckungsstaaten:",
       "text": "Benannte Erstreckungsstaaten:"
     },
@@ -605,6 +605,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -621,7 +622,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "BA ME",
       "text": "BA ME",
       "kind": "read_only"
@@ -633,6 +633,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -649,7 +650,6 @@
           ]
         }
       ],
-      "label": "field_key",
       "orig": "Benannte Validierungsstaaten:",
       "text": "Benannte Validierungsstaaten:"
     },
@@ -660,6 +660,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -676,7 +677,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "KH MA MD TN",
       "text": "KH MA MD TN",
       "kind": "read_only"
@@ -692,8 +692,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
       "label": "list_item",
+      "prov": [],
       "orig": "",
       "text": "",
       "enumerated": false,
@@ -706,6 +706,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -722,7 +723,6 @@
           ]
         }
       ],
-      "label": "field_key",
       "orig": "Anmelder:",
       "text": "Anmelder:"
     },
@@ -733,6 +733,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -749,7 +750,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "Anmelder: Dienes Werke f\u00fcr Maschinenteile GmbH & Co. KG 51491 Overath (DE)",
       "text": "Anmelder: Dienes Werke f\u00fcr Maschinenteile GmbH & Co. KG 51491 Overath (DE)",
       "kind": "read_only"
@@ -765,8 +765,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
       "label": "list_item",
+      "prov": [],
       "orig": "",
       "text": "",
       "enumerated": false,
@@ -779,6 +779,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -795,7 +796,6 @@
           ]
         }
       ],
-      "label": "field_key",
       "orig": "Erfinder:",
       "text": "Erfinder:"
     },
@@ -806,6 +806,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -822,7 +823,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "Thielen, Rolf 50733 K\u00f6ln (DE)",
       "text": "Thielen, Rolf 50733 K\u00f6ln (DE)",
       "kind": "read_only"
@@ -834,6 +834,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -850,7 +851,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "Kl\u00f6cker, Gerd 51061 K\u00f6ln (DE)",
       "text": "Kl\u00f6cker, Gerd 51061 K\u00f6ln (DE)",
       "kind": "read_only"
@@ -862,6 +862,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "list_item",
       "prov": [
         {
           "page_no": 1,
@@ -878,7 +879,6 @@
           ]
         }
       ],
-      "label": "list_item",
       "orig": "(54) SENSORVORRICHTUNG F\u00dcR EINEN MESSERHALTER",
       "text": "(54) SENSORVORRICHTUNG F\u00dcR EINEN MESSERHALTER",
       "enumerated": false,
@@ -891,6 +891,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "list_item",
       "prov": [
         {
           "page_no": 1,
@@ -907,7 +908,6 @@
           ]
         }
       ],
-      "label": "list_item",
       "orig": "(57) Die vorliegende Erfindung betrifft eine Sensor- vorrichtung (4) f\u00fcr einen Messerhalter (1), umfassend - einen Grundk\u00f6rper (6) zur Befestigung der Sensorvor- richtung (4) an einem Messerhalter (1), - mindestens einen an dem Grundk\u00f6rper (6) befestigten Sensor (7) zur Erfassung einer Gr\u00f6\u00dfe und - einen an dem Grundk\u00f6rper (6) befestigten Sender (8) zur kabellosen \u00dcbertragung der von dem Sensor (7) er- fassten Gr\u00f6\u00dfe.",
       "text": "(57) Die vorliegende Erfindung betrifft eine Sensor- vorrichtung (4) f\u00fcr einen Messerhalter (1), umfassend - einen Grundk\u00f6rper (6) zur Befestigung der Sensorvor- richtung (4) an einem Messerhalter (1), - mindestens einen an dem Grundk\u00f6rper (6) befestigten Sensor (7) zur Erfassung einer Gr\u00f6\u00dfe und - einen an dem Grundk\u00f6rper (6) befestigten Sender (8) zur kabellosen \u00dcbertragung der von dem Sensor (7) er- fassten Gr\u00f6\u00dfe.",
       "enumerated": false,
@@ -920,6 +920,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "list_item",
       "prov": [
         {
           "page_no": 1,
@@ -936,7 +937,6 @@
           ]
         }
       ],
-      "label": "list_item",
       "orig": "- Kl\u00f6cker, Gerd 51061 K\u00f6ln (DE)",
       "text": "- Kl\u00f6cker, Gerd 51061 K\u00f6ln (DE)",
       "enumerated": false,
@@ -953,8 +953,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
       "label": "list_item",
+      "prov": [],
       "orig": "",
       "text": "",
       "enumerated": false,
@@ -967,6 +967,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -983,7 +984,6 @@
           ]
         }
       ],
-      "label": "field_key",
       "orig": "Vertreter:",
       "text": "Vertreter:"
     },
@@ -994,6 +994,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -1010,7 +1011,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "Vertreter: Feucker, Max Martin et al Becker & M\u00fcller Patentanw\u00e4lte Turmstra\u00dfe 22 40878 Ratingen (DE)",
       "text": "Vertreter: Feucker, Max Martin et al Becker & M\u00fcller Patentanw\u00e4lte Turmstra\u00dfe 22 40878 Ratingen (DE)",
       "kind": "read_only"
@@ -1022,6 +1022,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -1038,7 +1039,6 @@
           ]
         }
       ],
-      "label": "field_key",
       "orig": "Bemerkungen:",
       "text": "Bemerkungen:"
     },
@@ -1049,6 +1049,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -1065,7 +1066,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "Ge\u00e4nderte Patentanspr\u00fcche gem\u00e4ss Regel 137(2) EP\u00dc.",
       "text": "Ge\u00e4nderte Patentanspr\u00fcche gem\u00e4ss Regel 137(2) EP\u00dc.",
       "kind": "read_only"
@@ -1077,6 +1077,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "caption",
       "prov": [
         {
           "page_no": 1,
@@ -1093,7 +1094,6 @@
           ]
         }
       ],
-      "label": "caption",
       "orig": "Fig.1",
       "text": "Fig.1"
     },
@@ -1104,6 +1104,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -1120,7 +1121,6 @@
           ]
         }
       ],
-      "label": "field_key",
       "orig": "Printed by Jouve, 75001 PARIS (FR)",
       "text": "Printed by Jouve, 75001 PARIS (FR)"
     },
@@ -1131,6 +1131,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -1147,7 +1148,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "fillable"
@@ -1159,6 +1159,7 @@
       },
       "children": [],
       "content_layer": "furniture",
+      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -1175,7 +1176,6 @@
           ]
         }
       ],
-      "label": "text",
       "orig": "EP3800018A1",
       "text": "EP3800018A1"
     }
@@ -1202,6 +1202,7 @@
           ]
         }
       },
+      "label": "picture",
       "prov": [
         {
           "page_no": 1,
@@ -1218,7 +1219,6 @@
           ]
         }
       ],
-      "label": "picture",
       "captions": [],
       "references": [],
       "footnotes": [],
@@ -1241,6 +1241,7 @@
           ]
         }
       },
+      "label": "picture",
       "prov": [
         {
           "page_no": 1,
@@ -1257,7 +1258,6 @@
           ]
         }
       ],
-      "label": "picture",
       "captions": [],
       "references": [],
       "footnotes": [],
@@ -1280,6 +1280,7 @@
           ]
         }
       },
+      "label": "picture",
       "prov": [
         {
           "page_no": 1,
@@ -1296,7 +1297,6 @@
           ]
         }
       ],
-      "label": "picture",
       "captions": [
         {
           "$ref": "#/texts/38"
@@ -1322,8 +1322,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_region"
+      "label": "field_region",
+      "prov": []
     },
     {
       "self_ref": "#/field_regions/1",
@@ -1336,8 +1336,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_region"
+      "label": "field_region",
+      "prov": []
     },
     {
       "self_ref": "#/field_regions/2",
@@ -1350,8 +1350,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_region"
+      "label": "field_region",
+      "prov": []
     },
     {
       "self_ref": "#/field_regions/3",
@@ -1364,8 +1364,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_region"
+      "label": "field_region",
+      "prov": []
     },
     {
       "self_ref": "#/field_regions/4",
@@ -1384,8 +1384,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_region"
+      "label": "field_region",
+      "prov": []
     },
     {
       "self_ref": "#/field_regions/5",
@@ -1398,8 +1398,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_region"
+      "label": "field_region",
+      "prov": []
     },
     {
       "self_ref": "#/field_regions/6",
@@ -1412,8 +1412,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_region"
+      "label": "field_region",
+      "prov": []
     },
     {
       "self_ref": "#/field_regions/7",
@@ -1429,8 +1429,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_region"
+      "label": "field_region",
+      "prov": []
     },
     {
       "self_ref": "#/field_regions/8",
@@ -1443,8 +1443,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_region"
+      "label": "field_region",
+      "prov": []
     }
   ],
   "field_items": [
@@ -1462,8 +1462,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/1",
@@ -1479,8 +1479,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/2",
@@ -1496,8 +1496,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/3",
@@ -1513,8 +1513,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/4",
@@ -1530,8 +1530,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/5",
@@ -1547,8 +1547,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/6",
@@ -1564,8 +1564,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/7",
@@ -1581,8 +1581,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/8",
@@ -1601,8 +1601,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/9",
@@ -1618,8 +1618,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/10",
@@ -1635,8 +1635,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/11",
@@ -1652,8 +1652,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     }
   ],
   "pages": {

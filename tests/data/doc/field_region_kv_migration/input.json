@@ -41,8 +41,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "text",
+      "prov": [],
       "orig": "Hello, world!",
       "text": "Hello, world!"
     },
@@ -53,8 +53,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "field_key",
+      "prov": [],
       "orig": "Common name",
       "text": "Common name"
     },
@@ -65,8 +65,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "field_value",
+      "prov": [],
       "orig": "Duck",
       "text": "Duck",
       "kind": "read_only"
@@ -78,8 +78,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "field_key",
+      "prov": [],
       "orig": "Distribution package",
       "text": "Distribution package"
     },
@@ -90,8 +90,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "field_value",
+      "prov": [],
       "orig": "docling",
       "text": "docling",
       "kind": "read_only"
@@ -103,6 +103,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -119,7 +120,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "docling-core",
       "text": "docling-core",
       "kind": "read_only"
@@ -131,8 +131,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "text",
+      "prov": [],
       "orig": "Some more text...",
       "text": "Some more text..."
     },
@@ -143,8 +143,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "field_key",
+      "prov": [],
       "orig": "Color",
       "text": "Color"
     },
@@ -155,8 +155,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "field_value",
+      "prov": [],
       "orig": "Orange",
       "text": "Orange",
       "kind": "read_only"
@@ -168,8 +168,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "field_value",
+      "prov": [],
       "orig": "Black",
       "text": "Black",
       "kind": "read_only"
@@ -181,8 +181,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "field_value",
+      "prov": [],
       "orig": "White",
       "text": "White",
       "kind": "read_only"
@@ -194,8 +194,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "text",
+      "prov": [],
       "orig": "The end.",
       "text": "The end."
     }
@@ -219,8 +219,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_region"
+      "label": "field_region",
+      "prov": []
     },
     {
       "self_ref": "#/field_regions/1",
@@ -233,6 +233,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_region",
       "prov": [
         {
           "page_no": 1,
@@ -248,8 +249,7 @@
             2
           ]
         }
-      ],
-      "label": "field_region"
+      ]
     }
   ],
   "field_items": [
@@ -267,8 +267,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/1",
@@ -287,8 +287,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/2",
@@ -310,8 +310,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     }
   ],
   "pages": {

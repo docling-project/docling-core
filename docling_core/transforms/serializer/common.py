@@ -558,8 +558,9 @@ class DocSerializer(BaseModel, BaseDocSerializer):
             page = passed_down[-1] if passed_down else None
             if page is not None:
                 pages[node.self_ref] = page
-            if node.prov and (page is not None or (isinstance(node, GroupItem) and node is not self.doc.body)):
-                page = node.prov[0].page_no
+            node_prov = node.prov if isinstance(node, DocItem | GroupItem) else []
+            if node_prov and (page is not None or (isinstance(node, GroupItem) and node is not self.doc.body)):
+                page = node_prov[0].page_no
             passed_down.append(page)
         return pages
 

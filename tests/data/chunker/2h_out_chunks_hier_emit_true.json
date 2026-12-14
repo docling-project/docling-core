@@ -13,8 +13,8 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "prov": [],
-                        "label": "section_header"
+                        "label": "section_header",
+                        "prov": []
                     },
                     {
                         "self_ref": "#/texts/1",
@@ -23,8 +23,8 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "prov": [],
-                        "label": "section_header"
+                        "label": "section_header",
+                        "prov": []
                     }
                 ],
                 "headings": [
@@ -46,8 +46,8 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "prov": [],
-                        "label": "section_header"
+                        "label": "section_header",
+                        "prov": []
                     },
                     {
                         "self_ref": "#/texts/2",
@@ -56,8 +56,8 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "prov": [],
-                        "label": "section_header"
+                        "label": "section_header",
+                        "prov": []
                     }
                 ],
                 "headings": [
@@ -79,8 +79,8 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "prov": [],
-                        "label": "section_header"
+                        "label": "section_header",
+                        "prov": []
                     },
                     {
                         "self_ref": "#/texts/4",
@@ -89,8 +89,8 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "prov": [],
-                        "label": "section_header"
+                        "label": "section_header",
+                        "prov": []
                     },
                     {
                         "self_ref": "#/texts/5",
@@ -99,8 +99,8 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "prov": [],
-                        "label": "section_header"
+                        "label": "section_header",
+                        "prov": []
                     }
                 ],
                 "headings": [
@@ -123,8 +123,8 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "prov": [],
-                        "label": "text"
+                        "label": "text",
+                        "prov": []
                     }
                 ],
                 "headings": [
@@ -146,8 +146,8 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "prov": [],
-                        "label": "section_header"
+                        "label": "section_header",
+                        "prov": []
                     },
                     {
                         "self_ref": "#/texts/10",
@@ -156,8 +156,8 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "prov": [],
-                        "label": "section_header"
+                        "label": "section_header",
+                        "prov": []
                     }
                 ],
                 "headings": [

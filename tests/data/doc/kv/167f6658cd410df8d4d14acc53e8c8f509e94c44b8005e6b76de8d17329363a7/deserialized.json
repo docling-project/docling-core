@@ -160,6 +160,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "list_item",
       "prov": [
         {
           "page_no": 1,
@@ -176,7 +177,6 @@
           ]
         }
       ],
-      "label": "list_item",
       "orig": "(12) United States Patent Jung et al.",
       "text": "(12) United States Patent Jung et al.",
       "enumerated": false,
@@ -193,8 +193,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
       "label": "list_item",
+      "prov": [],
       "orig": "",
       "text": "",
       "enumerated": false,
@@ -207,6 +207,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -223,7 +224,6 @@
           ]
         }
       ],
-      "label": "field_key",
       "orig": "Patent No.:",
       "text": "Patent No.:"
     },
@@ -234,6 +234,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -250,7 +251,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "US\\;6,482,565\\;\\mathrm{B1}",
       "text": "US\\;6,482,565\\;\\mathrm{B1}",
       "kind": "read_only"
@@ -266,8 +266,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
       "label": "list_item",
+      "prov": [],
       "orig": "",
       "text": "",
       "enumerated": false,
@@ -280,6 +280,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -296,7 +297,6 @@
           ]
         }
       ],
-      "label": "field_key",
       "orig": "Date of Patent:",
       "text": "Date of Patent:"
     },
@@ -307,6 +307,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -323,7 +324,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "Nov.\\,19,\\,2002",
       "text": "Nov.\\,19,\\,2002",
       "kind": "read_only"
@@ -335,6 +335,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "list_item",
       "prov": [
         {
           "page_no": 1,
@@ -351,7 +352,6 @@
           ]
         }
       ],
-      "label": "list_item",
       "orig": "(54) PHOTORESIST CROSS-LINKER AND",
       "text": "(54) PHOTORESIST CROSS-LINKER AND",
       "enumerated": false,
@@ -368,8 +368,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
       "label": "list_item",
+      "prov": [],
       "orig": "",
       "text": "",
       "enumerated": false,
@@ -382,6 +382,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -398,7 +399,6 @@
           ]
         }
       ],
-      "label": "field_key",
       "orig": "Inventors:",
       "text": "Inventors:"
     },
@@ -409,6 +409,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -425,7 +426,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": ": Jae Chang Jung; Keun Kyu Kong; Myoung Soo Kim; Hyoung Gi Kim; Hyeong Soo Kim; Ki Ho Baik, all of Kyoungki-do (KR)",
       "text": ": Jae Chang Jung; Keun Kyu Kong; Myoung Soo Kim; Hyoung Gi Kim; Hyeong Soo Kim; Ki Ho Baik, all of Kyoungki-do (KR)",
       "kind": "read_only"
@@ -444,8 +444,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
       "label": "list_item",
+      "prov": [],
       "orig": "",
       "text": "",
       "enumerated": false,
@@ -458,6 +458,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -474,7 +475,6 @@
           ]
         }
       ],
-      "label": "field_key",
       "orig": "Notice:",
       "text": "Notice:"
     },
@@ -485,6 +485,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -501,7 +502,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "Subject to any disclaimer, the term of this patent is extended or adjusted under 35 U.S.C. 154(b) by 0 days.",
       "text": "Subject to any disclaimer, the term of this patent is extended or adjusted under 35 U.S.C. 154(b) by 0 days.",
       "kind": "read_only"
@@ -513,6 +513,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -529,7 +530,6 @@
           ]
         }
       ],
-      "label": "field_key",
       "orig": "Assignee:",
       "text": "Assignee:"
     },
@@ -540,6 +540,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -556,7 +557,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "Hyundai Electronics Industries Co., Ltd. (KR)",
       "text": "Hyundai Electronics Industries Co., Ltd. (KR)",
       "kind": "read_only"
@@ -572,8 +572,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
       "label": "list_item",
+      "prov": [],
       "orig": "",
       "text": "",
       "enumerated": false,
@@ -586,6 +586,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -602,7 +603,6 @@
           ]
         }
       ],
-      "label": "field_key",
       "orig": "Appl. No.:",
       "text": "Appl. No.:"
     },
@@ -613,6 +613,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -629,7 +630,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "09/448,964",
       "text": "09/448,964",
       "kind": "read_only"
@@ -645,8 +645,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
       "label": "list_item",
+      "prov": [],
       "orig": "",
       "text": "",
       "enumerated": false,
@@ -659,6 +659,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -675,7 +676,6 @@
           ]
         }
       ],
-      "label": "field_key",
       "orig": "Filed:",
       "text": "Filed:"
     },
@@ -686,6 +686,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -702,7 +703,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "Nov.\\textbf{~24},1999",
       "text": "Nov.\\textbf{~24},1999",
       "kind": "read_only"
@@ -714,6 +714,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "list_item",
       "prov": [
         {
           "page_no": 1,
@@ -730,7 +731,6 @@
           ]
         }
       ],
-      "label": "list_item",
       "orig": "(30) Foreign Application Priority Data",
       "text": "(30) Foreign Application Priority Data",
       "enumerated": false,
@@ -747,8 +747,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
       "label": "list_item",
+      "prov": [],
       "orig": "",
       "text": "",
       "enumerated": false,
@@ -761,6 +761,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -777,7 +778,6 @@
           ]
         }
       ],
-      "label": "field_key",
       "orig": "\\mathbf{Int.\\ Cl.}^{7}",
       "text": "\\mathbf{Int.\\ Cl.}^{7}"
     },
@@ -788,6 +788,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -804,7 +805,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "G03F 7/004",
       "text": "G03F 7/004",
       "kind": "read_only"
@@ -820,8 +820,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
       "label": "list_item",
+      "prov": [],
       "orig": "",
       "text": "",
       "enumerated": false,
@@ -834,6 +834,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -850,7 +851,6 @@
           ]
         }
       ],
-      "label": "field_key",
       "orig": "U.S.\\ Cl.",
       "text": "U.S.\\ Cl."
     },
@@ -861,6 +861,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -877,7 +878,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "Cl:430/270.1; 430/325; 526/266; 526/320; 526/271; 549/347; 549/369; 549/430",
       "text": "Cl:430/270.1; 430/325; 526/266; 526/320; 526/271; 549/347; 549/369; 549/430",
       "kind": "read_only"
@@ -893,8 +893,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
       "label": "list_item",
+      "prov": [],
       "orig": "",
       "text": "",
       "enumerated": false,
@@ -907,6 +907,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -923,7 +924,6 @@
           ]
         }
       ],
-      "label": "field_key",
       "orig": "Field of Search",
       "text": "Field of Search"
     },
@@ -934,6 +934,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -950,7 +951,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "arch . 430/270.1, 325;",
       "text": "arch . 430/270.1, 325;",
       "kind": "read_only"
@@ -962,6 +962,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "list_item",
       "prov": [
         {
           "page_no": 1,
@@ -978,7 +979,6 @@
           ]
         }
       ],
-      "label": "list_item",
       "orig": "(56) References Cited",
       "text": "(56) References Cited",
       "enumerated": false,
@@ -991,6 +991,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "list_item",
       "prov": [
         {
           "page_no": 1,
@@ -1007,7 +1008,6 @@
           ]
         }
       ],
-      "label": "list_item",
       "orig": "(74) Attorney , Agent , or Firm\u2014Townsend and Townsend",
       "text": "(74) Attorney , Agent , or Firm\u2014Townsend and Townsend",
       "enumerated": false,
@@ -1020,6 +1020,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "section_header",
       "prov": [
         {
           "page_no": 1,
@@ -1036,7 +1037,6 @@
           ]
         }
       ],
-      "label": "section_header",
       "orig": "U.S. PATENT DOCUMENTS",
       "text": "U.S. PATENT DOCUMENTS",
       "level": 2
@@ -1048,6 +1048,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "section_header",
       "prov": [
         {
           "page_no": 1,
@@ -1064,7 +1065,6 @@
           ]
         }
       ],
-      "label": "section_header",
       "orig": "FOREIGN PATENT DOCUMENTS",
       "text": "FOREIGN PATENT DOCUMENTS",
       "level": 2
@@ -1076,6 +1076,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -1092,7 +1093,6 @@
           ]
         }
       ],
-      "label": "field_key",
       "orig": "OTHER PUBLICATIONS",
       "text": "OTHER PUBLICATIONS"
     },
@@ -1103,6 +1103,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -1119,7 +1120,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "1970:100663 Caplus Abstract.* 1971:65746 Caplus Abstract.* 1967:10943 Caplus Abstract.* 1984:10943 Caplus Abstract.* 1972:552633 Caplus Abstract.* 1970:477088 Caplus Abstract.* 1998:604944 Caplus Abstract.* 1971:112779 Caplus Abstract of JP 45040054, Dec. 1970.* 1970:510169 Caplus Abstract to Ouchi, T. et al. Kogyo Kagaku Zasshi, 1970, 73(7), 1717\u201319.*",
       "text": "1970:100663 Caplus Abstract.* 1971:65746 Caplus Abstract.* 1967:10943 Caplus Abstract.* 1984:10943 Caplus Abstract.* 1972:552633 Caplus Abstract.* 1970:477088 Caplus Abstract.* 1998:604944 Caplus Abstract.* 1971:112779 Caplus Abstract of JP 45040054, Dec. 1970.* 1970:510169 Caplus Abstract to Ouchi, T. et al. Kogyo Kagaku Zasshi, 1970, 73(7), 1717\u201319.*",
       "kind": "read_only"
@@ -1131,6 +1131,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -1147,7 +1148,6 @@
           ]
         }
       ],
-      "label": "text",
       "orig": "Anionic polymerizabilities of 2-vinyl-1,3-dioxolane and 2-vinyl-1,3-dioxane, Yamashita, N. et al., J. Polym.Sci., Polym.Lett.Ed., 1979, 17, 521\u20136.*",
       "text": "Anionic polymerizabilities of 2-vinyl-1,3-dioxolane and 2-vinyl-1,3-dioxane, Yamashita, N. et al., J. Polym.Sci., Polym.Lett.Ed., 1979, 17, 521\u20136.*"
     },
@@ -1158,6 +1158,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -1174,7 +1175,6 @@
           ]
         }
       ],
-      "label": "text",
       "orig": "1994:496066 Caplus Abstract of JP 5216294, Aug. 1993.*",
       "text": "1994:496066 Caplus Abstract of JP 5216294, Aug. 1993.*"
     },
@@ -1185,6 +1185,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -1201,7 +1202,6 @@
           ]
         }
       ],
-      "label": "field_key",
       "orig": "Chemical Abstract No.",
       "text": "Chemical Abstract No."
     },
@@ -1212,6 +1212,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -1228,7 +1229,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "131:337017 & JP 11315075.",
       "text": "131:337017 & JP 11315075.",
       "kind": "read_only"
@@ -1240,6 +1240,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -1256,7 +1257,6 @@
           ]
         }
       ],
-      "label": "field_key",
       "orig": "Chemical Abstract No.",
       "text": "Chemical Abstract No."
     },
@@ -1267,6 +1267,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -1283,7 +1284,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "128:295769 & JP 10088419.",
       "text": "128:295769 & JP 10088419.",
       "kind": "read_only"
@@ -1295,6 +1295,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -1311,7 +1312,6 @@
           ]
         }
       ],
-      "label": "field_key",
       "orig": "Chemical Abstract No.",
       "text": "Chemical Abstract No."
     },
@@ -1322,6 +1322,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -1338,7 +1339,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "Chemical Abstract No. 118:102825 & J. Mas\u0142inska\u2013Solich et al., React. Polym. (1992), 18(2), 159\u2013166.",
       "text": "Chemical Abstract No. 118:102825 & J. Mas\u0142inska\u2013Solich et al., React. Polym. (1992), 18(2), 159\u2013166.",
       "kind": "read_only"
@@ -1350,6 +1350,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -1366,7 +1367,6 @@
           ]
         }
       ],
-      "label": "text",
       "orig": "J.Ma\u015bli\u0144ska-Solich et al., \u201cStudies on Co(II) and Mn(II) complesex of some maleic anhydride copolymers,\u201d *Reactive Polymers*, vol. 18, 1992, pp. 159\u2013166.",
       "text": "J.Ma\u015bli\u0144ska-Solich et al., \u201cStudies on Co(II) and Mn(II) complesex of some maleic anhydride copolymers,\u201d *Reactive Polymers*, vol. 18, 1992, pp. 159\u2013166."
     },
@@ -1377,6 +1377,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "footnote",
       "prov": [
         {
           "page_no": 1,
@@ -1393,7 +1394,6 @@
           ]
         }
       ],
-      "label": "footnote",
       "orig": "* cited by examiner",
       "text": "* cited by examiner"
     },
@@ -1404,6 +1404,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -1420,7 +1421,6 @@
           ]
         }
       ],
-      "label": "text",
       "orig": "Primary Examiner-Rosemary E. Ashton",
       "text": "Primary Examiner-Rosemary E. Ashton"
     },
@@ -1431,6 +1431,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "section_header",
       "prov": [
         {
           "page_no": 1,
@@ -1447,7 +1448,6 @@
           ]
         }
       ],
-      "label": "section_header",
       "orig": "ABSTRACT",
       "text": "ABSTRACT",
       "level": 2
@@ -1459,6 +1459,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -1475,7 +1476,6 @@
           ]
         }
       ],
-      "label": "text",
       "orig": "The present invention relates to a cross-linker for use in a photoresist which is suitable for a photolithography process using KrF (248 ru), ArF (193 nm), E-beam, ion beam or EUV light source. According to the present invention, preferred cross-linkers comprise a copolymer having repeating units derived from: (i) a compound represented by following Chemical Formula 1 and/or (ii) one or more compound(s) selected from the group consisting of acrylic acid, meth-acrylic acid and maleic anhydride.",
       "text": "The present invention relates to a cross-linker for use in a photoresist which is suitable for a photolithography process using KrF (248 ru), ArF (193 nm), E-beam, ion beam or EUV light source. According to the present invention, preferred cross-linkers comprise a copolymer having repeating units derived from: (i) a compound represented by following Chemical Formula 1 and/or (ii) one or more compound(s) selected from the group consisting of acrylic acid, meth-acrylic acid and maleic anhydride."
     },
@@ -1486,6 +1486,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -1502,7 +1503,6 @@
           ]
         }
       ],
-      "label": "text",
       "orig": "wherein, R\u2081, R\u2082 and R individually represent straight or branched C\u2081-10 alkyl, straight or branched C\u2081-10 ester, straight or branched C\u2081-10 ketone, straight or branched C\u2081-10 carboxylic acid, straight or branched C\u2081-10 acetal, straight or branched C\u2081-10 alkyl including at least one hydroxyl group, straight or branched C\u2081-10 ester including at least one hydroxyl group, straight or branched C\u2081-10 ketone including at least one hydroxyl group, straight or branched C\u2081-10 carboxylic acid including at least one hydroxyl group, and straight or branched C\u2081-10 acetal including at least one hydroxyl group; R\u2083 represents hydrogen or methyl; m represents 0 or 1; and n represents a number of 1 to 5.",
       "text": "wherein, R\u2081, R\u2082 and R individually represent straight or branched C\u2081-10 alkyl, straight or branched C\u2081-10 ester, straight or branched C\u2081-10 ketone, straight or branched C\u2081-10 carboxylic acid, straight or branched C\u2081-10 acetal, straight or branched C\u2081-10 alkyl including at least one hydroxyl group, straight or branched C\u2081-10 ester including at least one hydroxyl group, straight or branched C\u2081-10 ketone including at least one hydroxyl group, straight or branched C\u2081-10 carboxylic acid including at least one hydroxyl group, and straight or branched C\u2081-10 acetal including at least one hydroxyl group; R\u2083 represents hydrogen or methyl; m represents 0 or 1; and n represents a number of 1 to 5."
     },
@@ -1513,6 +1513,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -1529,7 +1530,6 @@
           ]
         }
       ],
-      "label": "text",
       "orig": "16 Claims, 5 Drawing Sheets",
       "text": "16 Claims, 5 Drawing Sheets"
     },
@@ -1540,6 +1540,7 @@
       },
       "children": [],
       "content_layer": "background",
+      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -1556,7 +1557,6 @@
           ]
         }
       ],
-      "label": "text",
       "orig": "(57)",
       "text": "(57)"
     }
@@ -1579,6 +1579,7 @@
           ]
         }
       },
+      "label": "picture",
       "prov": [
         {
           "page_no": 1,
@@ -1595,7 +1596,6 @@
           ]
         }
       ],
-      "label": "picture",
       "captions": [],
       "references": [],
       "footnotes": [],
@@ -1618,6 +1618,7 @@
           ]
         }
       },
+      "label": "picture",
       "prov": [
         {
           "page_no": 1,
@@ -1634,7 +1635,6 @@
           ]
         }
       ],
-      "label": "picture",
       "captions": [],
       "references": [],
       "footnotes": [],
@@ -1649,6 +1649,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "table",
       "prov": [
         {
           "page_no": 1,
@@ -1665,7 +1666,6 @@
           ]
         }
       ],
-      "label": "table",
       "captions": [],
       "references": [],
       "footnotes": [],
@@ -1847,6 +1847,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "table",
       "prov": [
         {
           "page_no": 1,
@@ -1863,7 +1864,6 @@
           ]
         }
       ],
-      "label": "table",
       "captions": [],
       "references": [],
       "footnotes": [],
@@ -2545,6 +2545,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "table",
       "prov": [
         {
           "page_no": 1,
@@ -2561,7 +2562,6 @@
           ]
         }
       ],
-      "label": "table",
       "captions": [],
       "references": [],
       "footnotes": [],
@@ -3439,8 +3439,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_region"
+      "label": "field_region",
+      "prov": []
     },
     {
       "self_ref": "#/field_regions/1",
@@ -3453,8 +3453,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_region"
+      "label": "field_region",
+      "prov": []
     },
     {
       "self_ref": "#/field_regions/2",
@@ -3467,8 +3467,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_region"
+      "label": "field_region",
+      "prov": []
     },
     {
       "self_ref": "#/field_regions/3",
@@ -3481,8 +3481,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_region"
+      "label": "field_region",
+      "prov": []
     },
     {
       "self_ref": "#/field_regions/4",
@@ -3495,8 +3495,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_region"
+      "label": "field_region",
+      "prov": []
     },
     {
       "self_ref": "#/field_regions/5",
@@ -3509,8 +3509,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_region"
+      "label": "field_region",
+      "prov": []
     },
     {
       "self_ref": "#/field_regions/6",
@@ -3523,8 +3523,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_region"
+      "label": "field_region",
+      "prov": []
     },
     {
       "self_ref": "#/field_regions/7",
@@ -3537,8 +3537,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_region"
+      "label": "field_region",
+      "prov": []
     },
     {
       "self_ref": "#/field_regions/8",
@@ -3551,8 +3551,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_region"
+      "label": "field_region",
+      "prov": []
     },
     {
       "self_ref": "#/field_regions/9",
@@ -3565,8 +3565,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_region"
+      "label": "field_region",
+      "prov": []
     },
     {
       "self_ref": "#/field_regions/10",
@@ -3579,8 +3579,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_region"
+      "label": "field_region",
+      "prov": []
     },
     {
       "self_ref": "#/field_regions/11",
@@ -3593,8 +3593,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_region"
+      "label": "field_region",
+      "prov": []
     },
     {
       "self_ref": "#/field_regions/12",
@@ -3607,8 +3607,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_region"
+      "label": "field_region",
+      "prov": []
     },
     {
       "self_ref": "#/field_regions/13",
@@ -3621,8 +3621,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_region"
+      "label": "field_region",
+      "prov": []
     }
   ],
   "field_items": [
@@ -3640,8 +3640,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/1",
@@ -3657,8 +3657,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/2",
@@ -3674,8 +3674,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/3",
@@ -3691,8 +3691,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/4",
@@ -3708,8 +3708,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/5",
@@ -3725,8 +3725,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/6",
@@ -3742,8 +3742,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/7",
@@ -3759,8 +3759,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/8",
@@ -3776,8 +3776,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/9",
@@ -3793,8 +3793,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/10",
@@ -3810,8 +3810,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/11",
@@ -3827,8 +3827,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/12",
@@ -3844,8 +3844,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/13",
@@ -3861,8 +3861,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     }
   ],
   "pages": {

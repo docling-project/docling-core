@@ -41,8 +41,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "text",
+      "prov": [],
       "orig": "Hello, world!",
       "text": "Hello, world!"
     },
@@ -53,8 +53,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "text",
+      "prov": [],
       "orig": "Some more text...",
       "text": "Some more text..."
     },
@@ -65,8 +65,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "text",
+      "prov": [],
       "orig": "The end.",
       "text": "The end."
     }
@@ -81,8 +81,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "key_value_region",
+      "prov": [],
       "captions": [],
       "references": [],
       "footnotes": [],
@@ -188,6 +188,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "form",
       "prov": [
         {
           "page_no": 1,
@@ -204,7 +205,6 @@
           ]
         }
       ],
-      "label": "form",
       "captions": [],
       "references": [],
       "footnotes": [],

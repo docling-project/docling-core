@@ -47,6 +47,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "list_item",
       "prov": [
         {
           "page_no": 1,
@@ -63,7 +64,6 @@
           ]
         }
       ],
-      "label": "list_item",
       "orig": "Left column item.",
       "text": "Left column item.",
       "enumerated": false,
@@ -76,6 +76,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "list_item",
       "prov": [
         {
           "page_no": 1,
@@ -92,7 +93,6 @@
           ]
         }
       ],
-      "label": "list_item",
       "orig": "Right column item.",
       "text": "Right column item.",
       "enumerated": false,

@@ -148,6 +148,7 @@
       },
       "children": [],
       "content_layer": "furniture",
+      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -164,7 +165,6 @@
           ]
         }
       ],
-      "label": "text",
       "orig": "13040.19",
       "text": "13040.19"
     },
@@ -175,6 +175,7 @@
       },
       "children": [],
       "content_layer": "furniture",
+      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -191,7 +192,6 @@
           ]
         }
       ],
-      "label": "text",
       "orig": "- 16 -",
       "text": "- 16 -"
     },
@@ -202,6 +202,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -218,7 +219,6 @@
           ]
         }
       ],
-      "label": "text",
       "orig": "W\u00e4nde zwischen",
       "text": "W\u00e4nde zwischen"
     },
@@ -229,6 +229,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "list_item",
       "prov": [
         {
           "page_no": 1,
@@ -245,7 +246,6 @@
           ]
         }
       ],
-      "label": "list_item",
       "orig": "- Arztzimmern bzw. U+B-R\u00e4ume",
       "text": "- Arztzimmern bzw. U+B-R\u00e4ume",
       "enumerated": false,
@@ -258,6 +258,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "list_item",
       "prov": [
         {
           "page_no": 1,
@@ -274,7 +275,6 @@
           ]
         }
       ],
-      "label": "list_item",
       "orig": "- Personal- und Patientenaufenthaltsr\u00e4umen",
       "text": "- Personal- und Patientenaufenthaltsr\u00e4umen",
       "enumerated": false,
@@ -287,6 +287,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "list_item",
       "prov": [
         {
           "page_no": 1,
@@ -303,7 +304,6 @@
           ]
         }
       ],
-      "label": "list_item",
       "orig": "- B\u00fcror\u00e4umen",
       "text": "- B\u00fcror\u00e4umen",
       "enumerated": false,
@@ -316,6 +316,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "list_item",
       "prov": [
         {
           "page_no": 1,
@@ -332,7 +333,6 @@
           ]
         }
       ],
-      "label": "list_item",
       "orig": "- Laborr\u00e4umen",
       "text": "- Laborr\u00e4umen",
       "enumerated": false,
@@ -345,6 +345,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "list_item",
       "prov": [
         {
           "page_no": 1,
@@ -361,7 +362,6 @@
           ]
         }
       ],
-      "label": "list_item",
       "orig": "- Fluren und Arztzimmern bzw. Aufenthaltsr\u00e4umen, B\u00fcror\u00e4umen, Laborr\u00e4umen",
       "text": "- Fluren und Arztzimmern bzw. Aufenthaltsr\u00e4umen, B\u00fcror\u00e4umen, Laborr\u00e4umen",
       "enumerated": false,
@@ -374,6 +374,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -390,7 +391,6 @@
           ]
         }
       ],
-      "label": "text",
       "orig": "W\u00e4nde zwischen",
       "text": "W\u00e4nde zwischen"
     },
@@ -401,6 +401,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "list_item",
       "prov": [
         {
           "page_no": 1,
@@ -417,7 +418,6 @@
           ]
         }
       ],
-      "label": "list_item",
       "orig": "- Besprechungsr\u00e4umen",
       "text": "- Besprechungsr\u00e4umen",
       "enumerated": false,
@@ -430,6 +430,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "list_item",
       "prov": [
         {
           "page_no": 1,
@@ -446,7 +447,6 @@
           ]
         }
       ],
-      "label": "list_item",
       "orig": "- Chefarztr\u00e4umen",
       "text": "- Chefarztr\u00e4umen",
       "enumerated": false,
@@ -459,6 +459,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "list_item",
       "prov": [
         {
           "page_no": 1,
@@ -475,7 +476,6 @@
           ]
         }
       ],
-      "label": "list_item",
       "orig": "- Fluren und Besprechungsr\u00e4umen bzw. Chefarztr\u00e4umen sowie R\u00e4umen zur Behandlung vertraulicher Angelegenheiten",
       "text": "- Fluren und Besprechungsr\u00e4umen bzw. Chefarztr\u00e4umen sowie R\u00e4umen zur Behandlung vertraulicher Angelegenheiten",
       "enumerated": false,
@@ -488,6 +488,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -504,7 +505,6 @@
           ]
         }
       ],
-      "label": "text",
       "orig": "T\u00fcren in W\u00e4nden nach Zeile 1",
       "text": "T\u00fcren in W\u00e4nden nach Zeile 1"
     },
@@ -515,6 +515,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -531,7 +532,6 @@
           ]
         }
       ],
-      "label": "text",
       "orig": "T\u00fcren in W\u00e4nden nach Zeile 2",
       "text": "T\u00fcren in W\u00e4nden nach Zeile 2"
     },
@@ -542,6 +542,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "footnote",
       "prov": [
         {
           "page_no": 1,
@@ -558,7 +559,6 @@
           ]
         }
       ],
-      "label": "footnote",
       "orig": "1) Bei T\u00fcren gilt nach Tabelle 1 der DIN 4109-1 erforderliches Schalld\u00e4mm-Ma\u00df Rw.",
       "text": "1) Bei T\u00fcren gilt nach Tabelle 1 der DIN 4109-1 erforderliches Schalld\u00e4mm-Ma\u00df Rw."
     },
@@ -569,6 +569,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "list_item",
       "prov": [
         {
           "page_no": 1,
@@ -585,7 +586,6 @@
           ]
         }
       ],
-      "label": "list_item",
       "orig": "Schalld\u00e4mmung zwischen besonders lauten R\u00e4umen und schutzbed\u00fcrftigen 4.2.4 R\u00e4umen",
       "text": "Schalld\u00e4mmung zwischen besonders lauten R\u00e4umen und schutzbed\u00fcrftigen 4.2.4 R\u00e4umen",
       "enumerated": false,
@@ -598,6 +598,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -614,7 +615,6 @@
           ]
         }
       ],
-      "label": "text",
       "orig": "F\u00fcr die Luft- und Trittschalld\u00e4mmung von Bauteilen zwischen besonders lauten Technikr\u00e4umen (z. B. 5. Obergeschoss) und schutzbed\u00fcrftigen R\u00e4umen (Betten- zimmern) sind gem\u00e4\u00df DIN 4109-1 folgende Anforderungen zu stellen:",
       "text": "F\u00fcr die Luft- und Trittschalld\u00e4mmung von Bauteilen zwischen besonders lauten Technikr\u00e4umen (z. B. 5. Obergeschoss) und schutzbed\u00fcrftigen R\u00e4umen (Betten- zimmern) sind gem\u00e4\u00df DIN 4109-1 folgende Anforderungen zu stellen:"
     },
@@ -625,6 +625,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "footnote",
       "prov": [
         {
           "page_no": 1,
@@ -641,7 +642,6 @@
           ]
         }
       ],
-      "label": "footnote",
       "orig": "1) Nicht erforderlich, wenn ger\u00e4uscherzeugende Anlagen ausreichend k\u00f6perschallged\u00e4mmt aufge- stellt werden.",
       "text": "1) Nicht erforderlich, wenn ger\u00e4uscherzeugende Anlagen ausreichend k\u00f6perschallged\u00e4mmt aufge- stellt werden."
     }
@@ -665,6 +665,7 @@
           ]
         }
       },
+      "label": "picture",
       "prov": [
         {
           "page_no": 1,
@@ -681,7 +682,6 @@
           ]
         }
       ],
-      "label": "picture",
       "captions": [],
       "references": [],
       "footnotes": [],
@@ -720,6 +720,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "table",
       "prov": [
         {
           "page_no": 1,
@@ -736,7 +737,6 @@
           ]
         }
       ],
-      "label": "table",
       "captions": [],
       "references": [],
       "footnotes": [
@@ -1328,6 +1328,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "table",
       "prov": [
         {
           "page_no": 1,
@@ -1344,7 +1345,6 @@
           ]
         }
       ],
-      "label": "table",
       "captions": [],
       "references": [],
       "footnotes": [

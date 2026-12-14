@@ -1037,6 +1037,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -1053,7 +1054,6 @@
           ]
         }
       ],
-      "label": "text",
       "orig": "Appendice 5 de l'Annexe VII",
       "text": "Appendice 5 de l'Annexe VII"
     },
@@ -1064,6 +1064,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -1080,7 +1081,6 @@
           ]
         }
       ],
-      "label": "text",
       "orig": "Conseil de l'Union europ\u00e9enne Secr\u00e9tariat g\u00e9n\u00e9ral",
       "text": "Conseil de l'Union europ\u00e9enne Secr\u00e9tariat g\u00e9n\u00e9ral"
     },
@@ -1095,6 +1095,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -1111,7 +1112,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -1123,8 +1123,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 AUTORISATION DE TRAVAIL",
       "text": "\u2610 AUTORISATION DE TRAVAIL"
     },
@@ -1139,6 +1139,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -1155,7 +1156,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -1167,8 +1167,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 PERMIS DE FEU",
       "text": "\u2610 PERMIS DE FEU"
     },
@@ -1179,6 +1179,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -1195,7 +1196,6 @@
           ]
         }
       ],
-      "label": "text",
       "orig": "N\u00b0",
       "text": "N\u00b0"
     },
@@ -1206,6 +1206,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "section_header",
       "prov": [
         {
           "page_no": 1,
@@ -1222,7 +1223,6 @@
           ]
         }
       ],
-      "label": "section_header",
       "orig": "Travaux command\u00e9s par",
       "text": "Travaux command\u00e9s par",
       "level": 2
@@ -1234,6 +1234,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -1250,7 +1251,6 @@
           ]
         }
       ],
-      "label": "field_key",
       "orig": "Responsable CUE:",
       "text": "Responsable CUE:"
     },
@@ -1261,6 +1261,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -1277,7 +1278,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": ":",
       "text": ":",
       "kind": "fillable"
@@ -1289,6 +1289,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -1305,7 +1306,6 @@
           ]
         }
       ],
-      "label": "field_key",
       "orig": "T\u00e9l. ou GSM:",
       "text": "T\u00e9l. ou GSM:"
     },
@@ -1316,6 +1316,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -1332,7 +1333,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": ":",
       "text": ":",
       "kind": "fillable"
@@ -1344,6 +1344,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -1360,7 +1361,6 @@
           ]
         }
       ],
-      "label": "field_key",
       "orig": "Fax:",
       "text": "Fax:"
     },
@@ -1371,6 +1371,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -1387,7 +1388,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "x .",
       "text": "x .",
       "kind": "fillable"
@@ -1399,6 +1399,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "section_header",
       "prov": [
         {
           "page_no": 1,
@@ -1415,7 +1416,6 @@
           ]
         }
       ],
-      "label": "section_header",
       "orig": "Entreprise ex\u00e9cutante",
       "text": "Entreprise ex\u00e9cutante",
       "level": 2
@@ -1427,6 +1427,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -1443,7 +1444,6 @@
           ]
         }
       ],
-      "label": "field_key",
       "orig": "Entreprise g\u00e9n\u00e9rale/pilote:",
       "text": "Entreprise g\u00e9n\u00e9rale/pilote:"
     },
@@ -1454,6 +1454,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -1470,7 +1471,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": ":",
       "text": ":",
       "kind": "fillable"
@@ -1482,6 +1482,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -1498,7 +1499,6 @@
           ]
         }
       ],
-      "label": "field_key",
       "orig": "CO-/Sous-traitant final:",
       "text": "CO-/Sous-traitant final:"
     },
@@ -1509,6 +1509,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -1525,7 +1526,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": ":",
       "text": ":",
       "kind": "fillable"
@@ -1537,6 +1537,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -1553,7 +1554,6 @@
           ]
         }
       ],
-      "label": "field_key",
       "orig": "Responsable des travaux:",
       "text": "Responsable des travaux:"
     },
@@ -1564,6 +1564,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -1580,7 +1581,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "x",
       "text": "x",
       "kind": "fillable"
@@ -1592,6 +1592,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -1608,7 +1609,6 @@
           ]
         }
       ],
-      "label": "field_key",
       "orig": "T\u00e9l. ou GSM:",
       "text": "T\u00e9l. ou GSM:"
     },
@@ -1619,6 +1619,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -1635,7 +1636,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": ":",
       "text": ":",
       "kind": "fillable"
@@ -1647,6 +1647,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -1663,7 +1664,6 @@
           ]
         }
       ],
-      "label": "field_key",
       "orig": "FAX/E-mail:",
       "text": "FAX/E-mail:"
     },
@@ -1674,6 +1674,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -1690,7 +1691,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "il:",
       "text": "il:",
       "kind": "fillable"
@@ -1702,6 +1702,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -1718,7 +1719,6 @@
           ]
         }
       ],
-      "label": "text",
       "orig": "Emplacement des travaux",
       "text": "Emplacement des travaux"
     },
@@ -1729,6 +1729,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -1745,7 +1746,6 @@
           ]
         }
       ],
-      "label": "text",
       "orig": "",
       "text": ""
     },
@@ -1756,6 +1756,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -1772,7 +1773,6 @@
           ]
         }
       ],
-      "label": "text",
       "orig": "",
       "text": ""
     },
@@ -1783,6 +1783,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -1799,7 +1800,6 @@
           ]
         }
       ],
-      "label": "text",
       "orig": "",
       "text": ""
     },
@@ -1810,6 +1810,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -1826,7 +1827,6 @@
           ]
         }
       ],
-      "label": "text",
       "orig": "",
       "text": ""
     },
@@ -1837,6 +1837,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -1853,7 +1854,6 @@
           ]
         }
       ],
-      "label": "field_key",
       "orig": "Date",
       "text": "Date"
     },
@@ -1864,6 +1864,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -1880,7 +1881,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "e",
       "text": "e",
       "kind": "fillable"
@@ -1892,6 +1892,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -1908,7 +1909,6 @@
           ]
         }
       ],
-      "label": "text",
       "orig": "Le pr\u00e9sent permis de feu n'est valable que la date mentionn\u00e9e ci-dessus.",
       "text": "Le pr\u00e9sent permis de feu n'est valable que la date mentionn\u00e9e ci-dessus."
     },
@@ -1919,6 +1919,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -1935,7 +1936,6 @@
           ]
         }
       ],
-      "label": "field_key",
       "orig": "B\u00e2timent",
       "text": "B\u00e2timent"
     },
@@ -1946,6 +1946,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -1962,7 +1963,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "\u73b0",
       "text": "\u73b0",
       "kind": "fillable"
@@ -1974,6 +1974,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -1990,7 +1991,6 @@
           ]
         }
       ],
-      "label": "field_key",
       "orig": "Etage",
       "text": "Etage"
     },
@@ -2001,6 +2001,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -2017,7 +2018,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "6)",
       "text": "6)",
       "kind": "fillable"
@@ -2029,6 +2029,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -2045,7 +2046,6 @@
           ]
         }
       ],
-      "label": "field_key",
       "orig": "Aile",
       "text": "Aile"
     },
@@ -2056,6 +2056,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -2072,7 +2073,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "fillable"
@@ -2084,6 +2084,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -2100,7 +2101,6 @@
           ]
         }
       ],
-      "label": "field_key",
       "orig": "local",
       "text": "local"
     },
@@ -2111,6 +2111,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -2127,7 +2128,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "-",
       "text": "-",
       "kind": "fillable"
@@ -2139,6 +2139,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -2155,7 +2156,6 @@
           ]
         }
       ],
-      "label": "field_key",
       "orig": "Autres",
       "text": "Autres"
     },
@@ -2166,6 +2166,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -2182,7 +2183,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "N\u00daCLEO",
       "text": "N\u00daCLEO",
       "kind": "fillable"
@@ -2194,6 +2194,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -2210,7 +2211,6 @@
           ]
         }
       ],
-      "label": "field_key",
       "orig": "Description des travaux:",
       "text": "Description des travaux:"
     },
@@ -2221,6 +2221,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -2237,7 +2238,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "Ris",
       "text": "Ris",
       "kind": "fillable"
@@ -2249,6 +2249,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -2265,7 +2266,6 @@
           ]
         }
       ],
-      "label": "field_key",
       "orig": "Mesures de pr\u00e9vention prises par l'entreprise charg\u00e9e des travaux pour prot\u00e9ger les occupants et les installations du b\u00e2timent:",
       "text": "Mesures de pr\u00e9vention prises par l'entreprise charg\u00e9e des travaux pour prot\u00e9ger les occupants et les installations du b\u00e2timent:"
     },
@@ -2276,6 +2276,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -2292,7 +2293,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "occupants et les installations du b\u00e2timent.",
       "text": "occupants et les installations du b\u00e2timent.",
       "kind": "fillable"
@@ -2304,6 +2304,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "section_header",
       "prov": [
         {
           "page_no": 1,
@@ -2320,7 +2321,6 @@
           ]
         }
       ],
-      "label": "section_header",
       "orig": "Nature des travaux",
       "text": "Nature des travaux",
       "level": 2
@@ -2336,6 +2336,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -2352,7 +2353,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -2364,8 +2364,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 Nouvelle installation",
       "text": "\u2610 Nouvelle installation"
     },
@@ -2380,6 +2380,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -2396,7 +2397,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -2408,8 +2408,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 Adaptation/r\u00e9nov.",
       "text": "\u2610 Adaptation/r\u00e9nov."
     },
@@ -2424,6 +2424,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -2440,7 +2441,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -2452,8 +2452,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 Replacement",
       "text": "\u2610 Replacement"
     },
@@ -2468,6 +2468,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -2484,7 +2485,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -2496,8 +2496,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 D\u00e9pannage",
       "text": "\u2610 D\u00e9pannage"
     },
@@ -2512,6 +2512,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -2528,7 +2529,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -2540,8 +2540,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 Entretien",
       "text": "\u2610 Entretien"
     },
@@ -2556,6 +2556,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -2572,7 +2573,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -2584,8 +2584,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 D\u00e9molition",
       "text": "\u2610 D\u00e9molition"
     },
@@ -2600,6 +2600,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -2616,7 +2617,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -2628,8 +2628,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 Autres:",
       "text": "\u2610 Autres:"
     },
@@ -2640,6 +2640,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "section_header",
       "prov": [
         {
           "page_no": 1,
@@ -2656,7 +2657,6 @@
           ]
         }
       ],
-      "label": "section_header",
       "orig": "Types de travail",
       "text": "Types de travail",
       "level": 2
@@ -2672,6 +2672,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -2688,7 +2689,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -2700,8 +2700,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 Brosser",
       "text": "\u2610 Brosser"
     },
@@ -2716,6 +2716,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -2732,7 +2733,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -2744,8 +2744,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 Chauffer",
       "text": "\u2610 Chauffer"
     },
@@ -2760,6 +2760,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -2776,7 +2777,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -2788,8 +2788,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 Coller",
       "text": "\u2610 Coller"
     },
@@ -2804,6 +2804,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -2820,7 +2821,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -2832,8 +2832,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 D\u00e9couper",
       "text": "\u2610 D\u00e9couper"
     },
@@ -2848,6 +2848,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -2864,7 +2865,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -2876,8 +2876,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 Marteler",
       "text": "\u2610 Marteler"
     },
@@ -2892,6 +2892,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -2908,7 +2909,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -2920,8 +2920,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 Meuler",
       "text": "\u2610 Meuler"
     },
@@ -2936,6 +2936,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -2952,7 +2953,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -2964,8 +2964,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 Nettoyer",
       "text": "\u2610 Nettoyer"
     },
@@ -2980,6 +2980,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -2996,7 +2997,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -3008,8 +3008,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 Percer",
       "text": "\u2610 Percer"
     },
@@ -3024,6 +3024,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -3040,7 +3041,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -3052,8 +3052,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 Souder",
       "text": "\u2610 Souder"
     },
@@ -3068,6 +3068,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -3084,7 +3085,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -3096,8 +3096,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 Autres:",
       "text": "\u2610 Autres:"
     },
@@ -3108,6 +3108,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "section_header",
       "prov": [
         {
           "page_no": 1,
@@ -3124,7 +3125,6 @@
           ]
         }
       ],
-      "label": "section_header",
       "orig": "Risques",
       "text": "Risques",
       "level": 2
@@ -3140,6 +3140,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -3156,7 +3157,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -3168,8 +3168,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 Bruit",
       "text": "\u2610 Bruit"
     },
@@ -3184,6 +3184,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -3200,7 +3201,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -3212,8 +3212,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 Br\u00fblures",
       "text": "\u2610 Br\u00fblures"
     },
@@ -3228,6 +3228,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -3244,7 +3245,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -3256,8 +3256,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 Choc",
       "text": "\u2610 Choc"
     },
@@ -3272,6 +3272,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -3288,7 +3289,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -3300,8 +3300,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 Chutes",
       "text": "\u2610 Chutes"
     },
@@ -3316,6 +3316,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -3332,7 +3333,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -3344,8 +3344,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 Chutes d'objet",
       "text": "\u2610 Chutes d'objet"
     },
@@ -3360,6 +3360,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -3376,7 +3377,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -3388,8 +3388,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 Contact direct \u00e9lec",
       "text": "\u2610 Contact direct \u00e9lec"
     },
@@ -3404,6 +3404,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -3420,7 +3421,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -3432,8 +3432,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 Court circuit",
       "text": "\u2610 Court circuit"
     },
@@ -3448,6 +3448,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -3464,7 +3465,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -3476,8 +3476,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 Effondrement",
       "text": "\u2610 Effondrement"
     },
@@ -3492,6 +3492,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -3508,7 +3509,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -3520,8 +3520,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 Electrisation",
       "text": "\u2610 Electrisation"
     },
@@ -3536,6 +3536,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -3552,7 +3553,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -3564,8 +3564,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 Etincelles",
       "text": "\u2610 Etincelles"
     },
@@ -3580,6 +3580,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -3596,7 +3597,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -3608,8 +3608,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 Explosion",
       "text": "\u2610 Explosion"
     },
@@ -3624,6 +3624,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -3640,7 +3641,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -3652,8 +3652,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 Incendie",
       "text": "\u2610 Incendie"
     },
@@ -3668,6 +3668,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -3684,7 +3685,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -3696,8 +3696,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 Irritation",
       "text": "\u2610 Irritation"
     },
@@ -3712,6 +3712,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -3728,7 +3729,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -3740,8 +3740,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 Inondation",
       "text": "\u2610 Inondation"
     },
@@ -3756,6 +3756,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -3772,7 +3773,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -3784,8 +3784,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 Odeurs",
       "text": "\u2610 Odeurs"
     },
@@ -3800,6 +3800,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -3816,7 +3817,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -3828,8 +3828,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 Poussi\u00e8res",
       "text": "\u2610 Poussi\u00e8res"
     },
@@ -3844,6 +3844,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -3860,7 +3861,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -3872,8 +3872,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 Autres:",
       "text": "\u2610 Autres:"
     },
@@ -3884,6 +3884,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "section_header",
       "prov": [
         {
           "page_no": 1,
@@ -3900,7 +3901,6 @@
           ]
         }
       ],
-      "label": "section_header",
       "orig": "Influences sur",
       "text": "Influences sur",
       "level": 2
@@ -3916,6 +3916,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -3932,7 +3933,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -3944,8 +3944,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 Compartimentage",
       "text": "\u2610 Compartimentage"
     },
@@ -3960,6 +3960,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -3976,7 +3977,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -3988,8 +3988,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 D\u00e9tection",
       "text": "\u2610 D\u00e9tection"
     },
@@ -4004,6 +4004,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -4020,7 +4021,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -4032,8 +4032,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 Extinction automatique",
       "text": "\u2610 Extinction automatique"
     },
@@ -4048,6 +4048,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -4064,7 +4065,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -4076,8 +4076,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 Hydrants; d\u00e9vidoirs",
       "text": "\u2610 Hydrants; d\u00e9vidoirs"
     },
@@ -4092,6 +4092,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -4108,7 +4109,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -4120,8 +4120,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 Installation",
       "text": "\u2610 Installation"
     },
@@ -4136,6 +4136,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -4152,7 +4153,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -4164,8 +4164,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 Evacuation",
       "text": "\u2610 Evacuation"
     },
@@ -4180,6 +4180,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -4196,7 +4197,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -4208,8 +4208,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 Sortie de secours",
       "text": "\u2610 Sortie de secours"
     },
@@ -4224,6 +4224,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -4240,7 +4241,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -4252,8 +4252,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 Ventilation",
       "text": "\u2610 Ventilation"
     },
@@ -4268,6 +4268,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -4284,7 +4285,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -4296,8 +4296,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 Autres:",
       "text": "\u2610 Autres:"
     },
@@ -4308,6 +4308,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "section_header",
       "prov": [
         {
           "page_no": 1,
@@ -4324,7 +4325,6 @@
           ]
         }
       ],
-      "label": "section_header",
       "orig": "Energies utilis\u00e9es",
       "text": "Energies utilis\u00e9es",
       "level": 2
@@ -4340,6 +4340,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -4356,7 +4357,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -4368,8 +4368,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 Air",
       "text": "\u2610 Air"
     },
@@ -4384,6 +4384,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -4400,7 +4401,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -4412,8 +4412,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 Eau",
       "text": "\u2610 Eau"
     },
@@ -4428,6 +4428,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -4444,7 +4445,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -4456,8 +4456,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 Electricit\u00e9",
       "text": "\u2610 Electricit\u00e9"
     },
@@ -4472,6 +4472,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -4488,7 +4489,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -4500,8 +4500,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 Gaz",
       "text": "\u2610 Gaz"
     },
@@ -4516,6 +4516,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -4532,7 +4533,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -4544,8 +4544,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 R\u00e9action chimique",
       "text": "\u2610 R\u00e9action chimique"
     },
@@ -4560,6 +4560,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -4576,7 +4577,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -4588,8 +4588,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 Autres:",
       "text": "\u2610 Autres:"
     },
@@ -4600,6 +4600,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "section_header",
       "prov": [
         {
           "page_no": 1,
@@ -4616,7 +4617,6 @@
           ]
         }
       ],
-      "label": "section_header",
       "orig": "Mati\u00e8res",
       "text": "Mati\u00e8res",
       "level": 2
@@ -4632,6 +4632,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -4648,7 +4649,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -4660,8 +4660,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 B\u00e9ton",
       "text": "\u2610 B\u00e9ton"
     },
@@ -4676,6 +4676,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -4692,7 +4693,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -4704,8 +4704,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 Bois",
       "text": "\u2610 Bois"
     },
@@ -4720,6 +4720,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -4736,7 +4737,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -4748,8 +4748,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 M\u00e9tal",
       "text": "\u2610 M\u00e9tal"
     },
@@ -4764,6 +4764,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -4780,7 +4781,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -4792,8 +4792,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 Pierre",
       "text": "\u2610 Pierre"
     },
@@ -4808,6 +4808,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -4824,7 +4825,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -4836,8 +4836,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 Plastique",
       "text": "\u2610 Plastique"
     },
@@ -4852,6 +4852,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -4868,7 +4869,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -4880,8 +4880,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 Pl\u00e2tre",
       "text": "\u2610 Pl\u00e2tre"
     },
@@ -4896,6 +4896,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -4912,7 +4913,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -4924,8 +4924,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "Produit chimique",
       "text": "Produit chimique"
     },
@@ -4940,6 +4940,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -4956,7 +4957,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -4968,8 +4968,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 Autres:",
       "text": "\u2610 Autres:"
     },
@@ -4980,6 +4980,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "section_header",
       "prov": [
         {
           "page_no": 1,
@@ -4996,7 +4997,6 @@
           ]
         }
       ],
-      "label": "section_header",
       "orig": "Type local",
       "text": "Type local",
       "level": 2
@@ -5012,6 +5012,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -5028,7 +5029,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -5040,8 +5040,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 Local technique",
       "text": "\u2610 Local technique"
     },
@@ -5056,6 +5056,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -5072,7 +5073,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -5084,8 +5084,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 Couloir",
       "text": "\u2610 Couloir"
     },
@@ -5100,6 +5100,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -5116,7 +5117,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -5128,8 +5128,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 Bureau",
       "text": "\u2610 Bureau"
     },
@@ -5144,6 +5144,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -5160,7 +5161,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -5172,8 +5172,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 Cuisine",
       "text": "\u2610 Cuisine"
     },
@@ -5188,6 +5188,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -5204,7 +5205,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -5216,8 +5216,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 Parking",
       "text": "\u2610 Parking"
     },
@@ -5232,6 +5232,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -5248,7 +5249,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -5260,8 +5260,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 Archive",
       "text": "\u2610 Archive"
     },
@@ -5276,6 +5276,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -5292,7 +5293,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -5304,8 +5304,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 Confin\u00e9",
       "text": "\u2610 Confin\u00e9"
     },
@@ -5320,6 +5320,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -5336,7 +5337,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -5348,8 +5348,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "\u2610 Autres:",
       "text": "\u2610 Autres:"
     },
@@ -5360,6 +5360,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -5376,7 +5377,6 @@
           ]
         }
       ],
-      "label": "text",
       "orig": "La pr\u00e9sente autorisation est accord\u00e9e par l'UP du CUE sous r\u00e9serve de l'application stricte :",
       "text": "La pr\u00e9sente autorisation est accord\u00e9e par l'UP du CUE sous r\u00e9serve de l'application stricte :"
     },
@@ -5387,6 +5387,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "list_item",
       "prov": [
         {
           "page_no": 1,
@@ -5403,7 +5404,6 @@
           ]
         }
       ],
-      "label": "list_item",
       "orig": "1. des consignes de s\u00e9curit\u00e9 indiqu\u00e9es au verso",
       "text": "1. des consignes de s\u00e9curit\u00e9 indiqu\u00e9es au verso",
       "enumerated": false,
@@ -5416,6 +5416,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "list_item",
       "prov": [
         {
           "page_no": 1,
@@ -5432,7 +5433,6 @@
           ]
         }
       ],
-      "label": "list_item",
       "orig": "2. d'avoir averti chaque jour le CDI (02/281 9100) avant le d\u00e9but et apr\u00e8s la fin des travaux",
       "text": "2. d'avoir averti chaque jour le CDI (02/281 9100) avant le d\u00e9but et apr\u00e8s la fin des travaux",
       "enumerated": false,
@@ -5445,6 +5445,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "list_item",
       "prov": [
         {
           "page_no": 1,
@@ -5461,7 +5462,6 @@
           ]
         }
       ],
-      "label": "list_item",
       "orig": "3. des mesures de pr\u00e9vention sp\u00e9cifiques:",
       "text": "3. des mesures de pr\u00e9vention sp\u00e9cifiques:",
       "enumerated": false,
@@ -5478,6 +5478,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -5494,7 +5495,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -5506,8 +5506,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "$\\square$",
       "text": "$\\square$"
     },
@@ -5522,6 +5522,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -5538,7 +5539,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -5550,8 +5550,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "checkbox_unselected",
+      "prov": [],
       "orig": "$\\square$",
       "text": "$\\square$"
     },
@@ -5562,6 +5562,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -5578,7 +5579,6 @@
           ]
         }
       ],
-      "label": "text",
       "orig": "URGENCES",
       "text": "URGENCES"
     },
@@ -5589,6 +5589,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -5605,7 +5606,6 @@
           ]
         }
       ],
-      "label": "field_key",
       "orig": "<img>red telephone icon</img>",
       "text": "<img>red telephone icon</img>"
     },
@@ -5616,6 +5616,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -5632,7 +5633,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "2000",
       "text": "2000",
       "kind": "read_only"
@@ -5644,6 +5644,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -5660,7 +5661,6 @@
           ]
         }
       ],
-      "label": "text",
       "orig": "OU",
       "text": "OU"
     },
@@ -5671,6 +5671,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -5687,7 +5688,6 @@
           ]
         }
       ],
-      "label": "text",
       "orig": "02 / 281 2000",
       "text": "02 / 281 2000"
     },
@@ -5698,6 +5698,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -5714,7 +5715,6 @@
           ]
         }
       ],
-      "label": "text",
       "orig": "Entreprise ex\u00e9cutante",
       "text": "Entreprise ex\u00e9cutante"
     },
@@ -5725,6 +5725,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -5741,7 +5742,6 @@
           ]
         }
       ],
-      "label": "field_key",
       "orig": "Fait le Par",
       "text": "Fait le Par"
     },
@@ -5752,6 +5752,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -5768,7 +5769,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "fillable"
@@ -5780,6 +5780,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -5796,7 +5797,6 @@
           ]
         }
       ],
-      "label": "field_key",
       "orig": "Signature",
       "text": "Signature"
     },
@@ -5807,6 +5807,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -5823,7 +5824,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "fillable"
@@ -5835,6 +5835,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -5851,7 +5852,6 @@
           ]
         }
       ],
-      "label": "text",
       "orig": "Entreprise pilote",
       "text": "Entreprise pilote"
     },
@@ -5862,6 +5862,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -5878,7 +5879,6 @@
           ]
         }
       ],
-      "label": "field_key",
       "orig": "Fait le Par",
       "text": "Fait le Par"
     },
@@ -5889,6 +5889,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -5905,7 +5906,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "fillable"
@@ -5917,6 +5917,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -5933,7 +5934,6 @@
           ]
         }
       ],
-      "label": "field_key",
       "orig": "Signature",
       "text": "Signature"
     },
@@ -5944,6 +5944,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -5960,7 +5961,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "fillable"
@@ -5972,6 +5972,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -5988,7 +5989,6 @@
           ]
         }
       ],
-      "label": "text",
       "orig": "Accord SPSS du CUE",
       "text": "Accord SPSS du CUE"
     },
@@ -5999,6 +5999,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -6015,7 +6016,6 @@
           ]
         }
       ],
-      "label": "field_key",
       "orig": "Fait le Par",
       "text": "Fait le Par"
     },
@@ -6026,6 +6026,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -6042,7 +6043,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "fillable"
@@ -6054,6 +6054,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -6070,7 +6071,6 @@
           ]
         }
       ],
-      "label": "field_key",
       "orig": "Signature",
       "text": "Signature"
     },
@@ -6081,6 +6081,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -6097,7 +6098,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "100%",
       "text": "100%",
       "kind": "fillable"
@@ -6109,6 +6109,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -6125,7 +6126,6 @@
           ]
         }
       ],
-      "label": "text",
       "orig": "Remise en \u00e9tat fonctionnel des installations concern\u00e9es par l'entreprise ex\u00e9cutante",
       "text": "Remise en \u00e9tat fonctionnel des installations concern\u00e9es par l'entreprise ex\u00e9cutante"
     },
@@ -6136,6 +6136,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -6152,7 +6153,6 @@
           ]
         }
       ],
-      "label": "field_key",
       "orig": "Fait le Par",
       "text": "Fait le Par"
     },
@@ -6163,6 +6163,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -6179,7 +6180,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "fillable"
@@ -6191,6 +6191,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -6207,7 +6208,6 @@
           ]
         }
       ],
-      "label": "field_key",
       "orig": "Signature",
       "text": "Signature"
     },
@@ -6218,6 +6218,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -6234,7 +6235,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "fillable"
@@ -6246,6 +6246,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -6262,7 +6263,6 @@
           ]
         }
       ],
-      "label": "text",
       "orig": "Mesures internes",
       "text": "Mesures internes"
     },
@@ -6273,6 +6273,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -6289,7 +6290,6 @@
           ]
         }
       ],
-      "label": "text",
       "orig": "Surveillance permanente : oui / non D\u00e9tecteurs - Lignes - Boucles",
       "text": "Surveillance permanente : oui / non D\u00e9tecteurs - Lignes - Boucles"
     },
@@ -6300,6 +6300,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -6316,7 +6317,6 @@
           ]
         }
       ],
-      "label": "field_key",
       "orig": "Effectu\u00e9e par :",
       "text": "Effectu\u00e9e par :"
     },
@@ -6327,6 +6327,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -6343,7 +6344,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": ":",
       "text": ":",
       "kind": "fillable"
@@ -6355,6 +6355,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -6371,7 +6372,6 @@
           ]
         }
       ],
-      "label": "text",
       "orig": "Rondes pr\u00e9ventives / fiche de contr\u00f4le",
       "text": "Rondes pr\u00e9ventives / fiche de contr\u00f4le"
     },
@@ -6382,6 +6382,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -6398,7 +6399,6 @@
           ]
         }
       ],
-      "label": "text",
       "orig": "Hr",
       "text": "Hr"
     },
@@ -6409,6 +6409,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -6425,7 +6426,6 @@
           ]
         }
       ],
-      "label": "text",
       "orig": "Par",
       "text": "Par"
     },
@@ -6436,6 +6436,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -6452,7 +6453,6 @@
           ]
         }
       ],
-      "label": "text",
       "orig": "D\u00e9but",
       "text": "D\u00e9but"
     },
@@ -6463,6 +6463,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -6479,7 +6480,6 @@
           ]
         }
       ],
-      "label": "text",
       "orig": "",
       "text": ""
     },
@@ -6490,6 +6490,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -6506,7 +6507,6 @@
           ]
         }
       ],
-      "label": "text",
       "orig": "| | |",
       "text": "| | |"
     },
@@ -6517,6 +6517,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -6533,7 +6534,6 @@
           ]
         }
       ],
-      "label": "text",
       "orig": "",
       "text": ""
     },
@@ -6544,6 +6544,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -6560,7 +6561,6 @@
           ]
         }
       ],
-      "label": "text",
       "orig": "",
       "text": ""
     },
@@ -6571,6 +6571,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -6587,7 +6588,6 @@
           ]
         }
       ],
-      "label": "text",
       "orig": "Fin",
       "text": "Fin"
     },
@@ -6598,6 +6598,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -6614,7 +6615,6 @@
           ]
         }
       ],
-      "label": "text",
       "orig": "",
       "text": ""
     },
@@ -6625,6 +6625,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -6641,7 +6642,6 @@
           ]
         }
       ],
-      "label": "text",
       "orig": "",
       "text": ""
     },
@@ -6652,6 +6652,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -6668,7 +6669,6 @@
           ]
         }
       ],
-      "label": "text",
       "orig": "",
       "text": ""
     },
@@ -6679,6 +6679,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -6695,7 +6696,6 @@
           ]
         }
       ],
-      "label": "text",
       "orig": "",
       "text": ""
     },
@@ -6706,6 +6706,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -6722,7 +6723,6 @@
           ]
         }
       ],
-      "label": "text",
       "orig": "",
       "text": ""
     },
@@ -6733,6 +6733,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -6749,7 +6750,6 @@
           ]
         }
       ],
-      "label": "text",
       "orig": "",
       "text": ""
     },
@@ -6760,6 +6760,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -6776,7 +6777,6 @@
           ]
         }
       ],
-      "label": "field_key",
       "orig": "PO - Safety Suivi EDI",
       "text": "PO - Safety Suivi EDI"
     },
@@ -6787,6 +6787,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -6803,7 +6804,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "fillable"
@@ -6815,6 +6815,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -6831,7 +6832,6 @@
           ]
         }
       ],
-      "label": "field_key",
       "orig": "Fait le Par",
       "text": "Fait le Par"
     },
@@ -6842,6 +6842,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -6858,7 +6859,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "fillable"
@@ -6870,6 +6870,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -6886,7 +6887,6 @@
           ]
         }
       ],
-      "label": "field_key",
       "orig": "Signature",
       "text": "Signature"
     },
@@ -6897,6 +6897,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -6913,7 +6914,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "fillable"
@@ -6925,6 +6925,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -6941,7 +6942,6 @@
           ]
         }
       ],
-      "label": "field_key",
       "orig": "Service de Pr\u00e9vention Evaluation",
       "text": "Service de Pr\u00e9vention Evaluation"
     },
@@ -6952,6 +6952,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -6968,7 +6969,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "fillable"
@@ -6980,6 +6980,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -6996,7 +6997,6 @@
           ]
         }
       ],
-      "label": "field_key",
       "orig": "Fait le Par",
       "text": "Fait le Par"
     },
@@ -7007,6 +7007,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -7023,7 +7024,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "fillable"
@@ -7035,6 +7035,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -7051,7 +7052,6 @@
           ]
         }
       ],
-      "label": "field_key",
       "orig": "Signature",
       "text": "Signature"
     },
@@ -7062,6 +7062,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -7078,7 +7079,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "fillable"
@@ -7090,6 +7090,7 @@
       },
       "children": [],
       "content_layer": "furniture",
+      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -7106,7 +7107,6 @@
           ]
         }
       ],
-      "label": "text",
       "orig": "ANNEX VII",
       "text": "ANNEX VII"
     },
@@ -7117,6 +7117,7 @@
       },
       "children": [],
       "content_layer": "furniture",
+      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -7133,7 +7134,6 @@
           ]
         }
       ],
-      "label": "text",
       "orig": "96",
       "text": "96"
     },
@@ -7144,6 +7144,7 @@
       },
       "children": [],
       "content_layer": "furniture",
+      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -7160,7 +7161,6 @@
           ]
         }
       ],
-      "label": "text",
       "orig": "FR",
       "text": "FR"
     }
@@ -7187,6 +7187,7 @@
           ]
         }
       },
+      "label": "picture",
       "prov": [
         {
           "page_no": 1,
@@ -7203,7 +7204,6 @@
           ]
         }
       ],
-      "label": "picture",
       "captions": [],
       "references": [],
       "footnotes": [],
@@ -7226,6 +7226,7 @@
           ]
         }
       },
+      "label": "picture",
       "prov": [
         {
           "page_no": 1,
@@ -7242,7 +7243,6 @@
           ]
         }
       ],
-      "label": "picture",
       "captions": [],
       "references": [],
       "footnotes": [],
@@ -7264,8 +7264,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_region"
+      "label": "field_region",
+      "prov": []
     },
     {
       "self_ref": "#/field_regions/1",
@@ -7518,6 +7518,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_region",
       "prov": [
         {
           "page_no": 1,
@@ -7533,8 +7534,7 @@
             0
           ]
         }
-      ],
-      "label": "field_region"
+      ]
     }
   ],
   "field_items": [
@@ -7552,8 +7552,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/1",
@@ -7569,8 +7569,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/2",
@@ -7586,8 +7586,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/3",
@@ -7603,8 +7603,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/4",
@@ -7620,8 +7620,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/5",
@@ -7637,8 +7637,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/6",
@@ -7654,8 +7654,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/7",
@@ -7671,8 +7671,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/8",
@@ -7688,8 +7688,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/9",
@@ -7705,8 +7705,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/10",
@@ -7722,8 +7722,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/11",
@@ -7739,8 +7739,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/12",
@@ -7756,8 +7756,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/13",
@@ -7773,8 +7773,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/14",
@@ -7790,8 +7790,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/15",
@@ -7807,8 +7807,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/16",
@@ -7824,8 +7824,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/17",
@@ -7856,8 +7856,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/18",
@@ -7897,8 +7897,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/19",
@@ -7959,8 +7959,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/20",
@@ -7997,8 +7997,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/21",
@@ -8026,8 +8026,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/22",
@@ -8061,8 +8061,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/23",
@@ -8096,8 +8096,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/24",
@@ -8113,8 +8113,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/25",
@@ -8133,8 +8133,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/26",
@@ -8150,8 +8150,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/27",
@@ -8167,8 +8167,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/28",
@@ -8184,8 +8184,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/29",
@@ -8201,8 +8201,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/30",
@@ -8218,8 +8218,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/31",
@@ -8235,8 +8235,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/32",
@@ -8252,8 +8252,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/33",
@@ -8269,8 +8269,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/34",
@@ -8286,8 +8286,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/35",
@@ -8303,8 +8303,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/36",
@@ -8320,8 +8320,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/37",
@@ -8337,8 +8337,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/38",
@@ -8354,8 +8354,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/39",
@@ -8371,8 +8371,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/40",
@@ -8388,8 +8388,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     }
   ],
   "pages": {

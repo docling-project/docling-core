@@ -68,8 +68,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
       "label": "field_key",
+      "prov": [],
       "orig": "",
       "text": ""
     },
@@ -80,8 +80,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "field_value",
+      "prov": [],
       "orig": "+123-456-7890",
       "text": "+123-456-7890",
       "kind": "read_only"
@@ -97,8 +97,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
       "label": "field_key",
+      "prov": [],
       "orig": "",
       "text": ""
     },
@@ -109,8 +109,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "field_value",
+      "prov": [],
       "orig": "hello@example.com",
       "text": "hello@example.com",
       "kind": "read_only"
@@ -122,8 +122,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "field_key",
+      "prov": [],
       "orig": "Invoice No: ",
       "text": "Invoice No: "
     },
@@ -134,8 +134,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "field_value",
+      "prov": [],
       "orig": "222",
       "text": "222",
       "kind": "read_only"
@@ -147,8 +147,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "field_key",
+      "prov": [],
       "orig": "Date: ",
       "text": "Date: "
     },
@@ -159,8 +159,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "field_value",
+      "prov": [],
       "orig": "02 May, 2021",
       "text": "02 May, 2021",
       "kind": "read_only"
@@ -172,6 +172,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -188,7 +189,6 @@
           ]
         }
       ],
-      "label": "field_key",
       "orig": "Administrator",
       "text": "Administrator"
     },
@@ -199,6 +199,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -215,7 +216,6 @@
           ]
         }
       ],
-      "label": "field_value",
       "orig": "John Doe",
       "text": "John Doe",
       "kind": "read_only"
@@ -229,8 +229,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "picture",
+      "prov": [],
       "captions": [],
       "references": [],
       "footnotes": [],
@@ -252,8 +252,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "picture",
+      "prov": [],
       "captions": [],
       "references": [],
       "footnotes": [],
@@ -287,6 +287,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_region",
       "prov": [
         {
           "page_no": 1,
@@ -302,8 +303,7 @@
             2
           ]
         }
-      ],
-      "label": "field_region"
+      ]
     },
     {
       "self_ref": "#/field_regions/1",
@@ -319,8 +319,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_region"
+      "label": "field_region",
+      "prov": []
     },
     {
       "self_ref": "#/field_regions/2",
@@ -333,8 +333,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_region"
+      "label": "field_region",
+      "prov": []
     }
   ],
   "field_items": [
@@ -352,8 +352,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/1",
@@ -369,8 +369,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/2",
@@ -386,8 +386,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/3",
@@ -403,8 +403,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/4",
@@ -420,8 +420,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     }
   ],
   "pages": {

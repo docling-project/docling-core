@@ -1,7 +1,7 @@
 # Optional group provenance prototype
 
-Layout provenance belongs to `NodeItem`, so `DocItem`, `GroupItem` and
-`ListGroup` share the existing `list[ProvenanceItem]` representation.
+`GroupItem` (and so `ListGroup`) declares `prov` with the same
+`list[ProvenanceItem]` representation as `DocItem`. `NodeItem` has no `prov`.
 An omitted value defaults to an empty list. Empty group provenance is omitted
 from JSON; content items retain their existing serialization of empty provenance.
 Groups use `charspan=(0, 0)` because they have no own text buffer.
@@ -60,8 +60,5 @@ DocLang allows an element head, and so a location, on `<group>` and `<list>`.
 The JSON schema version is 1.14.0. The 1.14-to-1.13 downgrade projector removes
 group provenance, including the body root, while preserving content provenance
 and hierarchy. Old JSON documents load with empty group provenance.
-
-Moving `prov` to `NodeItem` changes the key order of serialized content items:
-`prov` now precedes `label`. The values do not change.
 
 The deprecated `furniture` root is not part of this feature.

@@ -38,6 +38,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "caption",
       "prov": [
         {
           "page_no": 1,
@@ -54,7 +55,6 @@
           ]
         }
       ],
-      "label": "caption",
       "orig": "Figure 1",
       "text": "Figure 1"
     },
@@ -65,6 +65,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "caption",
       "prov": [
         {
           "page_no": 1,
@@ -81,7 +82,6 @@
           ]
         }
       ],
-      "label": "caption",
       "orig": "Table 1",
       "text": "Table 1"
     }
@@ -94,6 +94,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "picture",
       "prov": [
         {
           "page_no": 1,
@@ -110,7 +111,6 @@
           ]
         }
       ],
-      "label": "picture",
       "captions": [
         {
           "$ref": "#/texts/0"
@@ -129,6 +129,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "table",
       "prov": [
         {
           "page_no": 1,
@@ -145,7 +146,6 @@
           ]
         }
       ],
-      "label": "table",
       "captions": [
         {
           "$ref": "#/texts/1"

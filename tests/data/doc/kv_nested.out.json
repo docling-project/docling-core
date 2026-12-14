@@ -29,8 +29,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "field_key",
+      "prov": [],
       "orig": "A",
       "text": "A"
     },
@@ -45,8 +45,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
       "label": "field_value",
+      "prov": [],
       "orig": "",
       "text": "",
       "kind": "read_only"
@@ -58,8 +58,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "marker",
+      "prov": [],
       "orig": "1.",
       "text": "1."
     },
@@ -70,8 +70,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "field_key",
+      "prov": [],
       "orig": "AA",
       "text": "AA"
     },
@@ -82,8 +82,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "field_hint",
+      "prov": [],
       "orig": "Some explanation for key AA",
       "text": "Some explanation for key AA"
     },
@@ -94,8 +94,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "field_value",
+      "prov": [],
       "orig": "AAA",
       "text": "AAA",
       "kind": "read_only"
@@ -107,8 +107,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "field_hint",
+      "prov": [],
       "orig": "Some explanation for value AAA",
       "text": "Some explanation for value AAA"
     },
@@ -119,8 +119,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "field_value",
+      "prov": [],
       "orig": "AAB",
       "text": "AAB",
       "kind": "read_only"
@@ -132,8 +132,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "field_hint",
+      "prov": [],
       "orig": "Some explanation for value AAB",
       "text": "Some explanation for value AAB"
     },
@@ -144,8 +144,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "marker",
+      "prov": [],
       "orig": "2.",
       "text": "2."
     },
@@ -156,8 +156,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "field_key",
+      "prov": [],
       "orig": "AB",
       "text": "AB"
     },
@@ -168,8 +168,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "field_value",
+      "prov": [],
       "orig": "ABA",
       "text": "ABA",
       "kind": "read_only"
@@ -181,8 +181,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "prov": [],
       "label": "field_value",
+      "prov": [],
       "orig": "ABB",
       "text": "ABB",
       "kind": "read_only"
@@ -204,6 +204,7 @@
         }
       ],
       "content_layer": "body",
+      "label": "field_region",
       "prov": [
         {
           "page_no": 1,
@@ -219,8 +220,7 @@
             2
           ]
         }
-      ],
-      "label": "field_region"
+      ]
     },
     {
       "self_ref": "#/field_regions/1",
@@ -236,8 +236,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_region"
+      "label": "field_region",
+      "prov": []
     }
   ],
   "field_items": [
@@ -255,8 +255,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/1",
@@ -287,8 +287,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     },
     {
       "self_ref": "#/field_items/2",
@@ -310,8 +310,8 @@
         }
       ],
       "content_layer": "body",
-      "prov": [],
-      "label": "field_item"
+      "label": "field_item",
+      "prov": []
     }
   ],
   "pages": {

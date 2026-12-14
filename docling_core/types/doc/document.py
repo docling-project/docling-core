@@ -362,8 +362,9 @@ class DoclingDocument(BaseModel):
         `bbox` attribute holds the yielded bbox.
         """
         for node in self._iterate_all_nodes():
-            for prov in node.prov:
-                yield prov.page_no, prov.bbox, prov
+            if isinstance(node, DocItem | GroupItem):
+                for prov in node.prov:
+                    yield prov.page_no, prov.bbox, prov
         for item_list in self._doc_item_lists():
             for item in item_list:
                 if isinstance(item, TableItem):
@@ -3698,9 +3699,10 @@ class DoclingDocument(BaseModel):
         # Yield non-group items or group items when with_groups=True
 
         # Combine conditions to have a single yield point
-        item_page_nrs = {prov.page_no for prov in root.prov} if root.prov else _group_page_nrs
+        root_prov = root.prov if isinstance(root, DocItem | GroupItem) else []
+        item_page_nrs = {prov.page_no for prov in root_prov} if root_prov else _group_page_nrs
         on_page = not isinstance(root, DocItem) or page_nrs is None or bool(item_page_nrs and item_page_nrs & page_nrs)
-        if root.prov and (_group_page_nrs is not None or (isinstance(root, GroupItem) and root is not self.body)):
+        if root_prov and (_group_page_nrs is not None or (isinstance(root, GroupItem) and root is not self.body)):
             _group_page_nrs = item_page_nrs
         should_yield = (not isinstance(root, GroupItem) or with_groups) and on_page and root.content_layer in my_layers
         # the cues of a track have no location of their own: they are on the pages of the track
@@ -6380,13 +6382,14 @@ class DoclingDocument(BaseModel):
                 orig_ref_to_new_ref[item.self_ref] = new_cref
 
                 new_item = copy.deepcopy(item)
-                if page_nrs is not None and isinstance(new_item, GroupItem):
-                    new_item.prov = [prov for prov in new_item.prov if prov.page_no in page_nrs]
-                for prov in new_item.prov:
-                    prov.page_no += page_delta
+                if isinstance(new_item, DocItem | GroupItem):
+                    if page_nrs is not None and isinstance(new_item, GroupItem):
+                        new_item.prov = [prov for prov in new_item.prov if prov.page_no in page_nrs]
+                    for prov in new_item.prov:
+                        prov.page_no += page_delta
 
                 if is_body:
-                    self._body.prov.extend(new_item.prov)
+                    self._body.prov.extend(new_item.prov if isinstance(new_item, GroupItem) else [])
                 else:
                     new_item.children = []
 

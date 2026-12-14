@@ -31,6 +31,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "table",
       "prov": [
         {
           "page_no": 1,
@@ -61,7 +62,6 @@
           ]
         }
       ],
-      "label": "table",
       "captions": [],
       "references": [],
       "footnotes": [],

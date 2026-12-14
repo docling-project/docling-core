@@ -29,6 +29,7 @@
       },
       "children": [],
       "content_layer": "body",
+      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -59,7 +60,6 @@
           ]
         }
       ],
-      "label": "text",
       "orig": "This paragraph starts on page one and continues on page two.",
       "text": "This paragraph starts on page one and continues on page two."
     }

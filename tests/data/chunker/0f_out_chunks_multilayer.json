@@ -13,6 +13,7 @@
                         },
                         "children": [],
                         "content_layer": "furniture",
+                        "label": "page_header",
                         "prov": [
                             {
                                 "page_no": 1,
@@ -28,8 +29,7 @@
                                     11
                                 ]
                             }
-                        ],
-                        "label": "page_header"
+                        ]
                     }
                 ]
             }
@@ -47,6 +47,7 @@
                         },
                         "children": [],
                         "content_layer": "body",
+                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 1,
@@ -62,8 +63,7 @@
                                     17
                                 ]
                             }
-                        ],
-                        "label": "text"
+                        ]
                     }
                 ]
             }
@@ -81,6 +81,7 @@
                         },
                         "children": [],
                         "content_layer": "furniture",
+                        "label": "page_footer",
                         "prov": [
                             {
                                 "page_no": 1,
@@ -96,8 +97,7 @@
                                     11
                                 ]
                             }
-                        ],
-                        "label": "page_footer"
+                        ]
                     }
                 ]
             }

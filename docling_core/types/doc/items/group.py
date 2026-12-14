@@ -3,9 +3,10 @@
 import typing
 from typing import TYPE_CHECKING
 
-from pydantic import SerializerFunctionWrapHandler, field_validator, model_serializer, model_validator
+from pydantic import Field, SerializerFunctionWrapHandler, field_validator, model_serializer, model_validator
 from typing_extensions import Self, deprecated
 
+from docling_core.types.doc.common.reference import ProvenanceItem
 from docling_core.types.doc.items.node import NodeItem
 from docling_core.types.doc.items.text import ListItem
 from docling_core.types.doc.labels import GroupLabel
@@ -23,6 +24,10 @@ class GroupItem(NodeItem):  # Container type, can't be a leaf node
     )
     # TODO narrow down to allowed values, i.e. excluding those used for subtypes
     label: GroupLabel = GroupLabel.UNSPECIFIED
+    prov: list[ProvenanceItem] = Field(
+        default_factory=list,
+        description="Explicit layout provenance for this group; empty when its location is unknown.",
+    )
 
     @model_validator(mode="after")
     def _inline_group_has_no_location(self) -> Self:
