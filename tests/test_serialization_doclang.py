@@ -2821,6 +2821,63 @@ def test_table_xcel_span():
         assert ser_txt.index("<xcel/>") > ser_txt.index("<ucel/>")
 
 
+def _doc_table_overlapping_span() -> DoclingDocument:
+    doc = DoclingDocument(name="table_overlap")
+    doc.add_page(1, Size(width=595, height=842))
+
+    def cell(text, r0, r1, c0, c1, header=False):
+        return TableCell(
+            text=text,
+            start_row_offset_idx=r0,
+            end_row_offset_idx=r1,
+            start_col_offset_idx=c0,
+            end_col_offset_idx=c1,
+            row_span=r1 - r0,
+            col_span=c1 - c0,
+            column_header=header,
+        )
+
+    doc.add_table(
+        data=TableData(
+            num_rows=4,
+            num_cols=2,
+            table_cells=[
+                cell("QCI", 0, 1, 0, 1, True),
+                cell("Resource type", 0, 1, 1, 2, True),
+                cell("1", 1, 2, 0, 1),
+                cell("2", 2, 3, 0, 1),
+                cell("3", 3, 4, 0, 1),
+                # Spans rows 1-3 of column 1, and overlaps the next cell at row 2.
+                cell("Non-GBR", 1, 4, 1, 2),
+                cell("(NOTE 1)", 2, 3, 1, 2),
+            ],
+        )
+    )
+    return doc
+
+
+def test_table_overlapping_span_round_trip():
+    """#1140: a continuation token must not point at a different overlapping cell."""
+    doc = _doc_table_overlapping_span()
+    ser_txt = (
+        DocLangDocSerializer(
+            doc=doc,
+            params=DocLangParams(
+                include_version=False,
+                add_location=False,
+                add_table_cell_location=False,
+            ),
+        )
+        .serialize()
+        .text
+    )
+
+    restored = DocLangDocDeserializer().deserialize_str(ser_txt)
+
+    assert restored.export_to_markdown() == doc.export_to_markdown()
+    assert restored.tables[0].data.grid[3][1].text == "Non-GBR"
+
+
 # TODO: Extend DocLang/OTSL validation for advanced multispan rules (e.g. reject
 # <xcel> in the first row or column, validate lcel/ucel/xcel placement against
 # the OTSL grammar from the DocLang spec).
