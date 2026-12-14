@@ -1800,11 +1800,20 @@ class DocLangTableSerializer(BaseTableSerializer):
                     # Rendering it again here would repeat the work (and the nested rich content) per slot.
                     if rowstart != i and colstart != j:
                         parts.append(DocLangVocabulary._create_selfclosing_token(token=DocLangToken.XCEL))
-                    elif rowstart != i:
-                        parts.append(DocLangVocabulary._create_selfclosing_token(token=DocLangToken.UCEL))
+                        continue
+                    # A continuation token points at the cell above or left, so
+                    # it is only correct while that slot holds the same cell.
+                    # An overlapping cell can replace it in the grid: write this
+                    # cell again instead, or the round trip would read the other.
+                    if rowstart != i:
+                        continues = i == row_start or grid[i - 1][j] is cell
+                        token = DocLangToken.UCEL
                     else:
-                        parts.append(DocLangVocabulary._create_selfclosing_token(token=DocLangToken.LCEL))
-                    continue
+                        continues = j == col_start or grid[i][j - 1] is cell
+                        token = DocLangToken.LCEL
+                    if continues:
+                        parts.append(DocLangVocabulary._create_selfclosing_token(token=token))
+                        continue
 
                 content = cell._get_text(doc=doc, doc_serializer=doc_serializer, **kwargs).strip()
 
