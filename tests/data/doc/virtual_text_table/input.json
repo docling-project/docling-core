@@ -1,6 +1,6 @@
 {
   "schema_name": "DoclingDocument",
-  "version": "1.13.0",
+  "version": "1.14.0",
   "name": "virtual_text_table",
   "furniture": {
     "self_ref": "#/furniture",
@@ -78,7 +78,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 0,
@@ -95,6 +94,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "cell with list:",
       "text": "cell with list:"
     },
@@ -105,7 +105,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "list_item",
       "prov": [
         {
           "page_no": 0,
@@ -122,6 +121,7 @@
           ]
         }
       ],
+      "label": "list_item",
       "orig": "nested in cell",
       "text": "nested in cell",
       "enumerated": false,
@@ -134,7 +134,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 0,
@@ -151,6 +150,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "group text",
       "text": "group text"
     }
@@ -163,7 +163,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "picture",
       "prov": [
         {
           "page_no": 0,
@@ -180,6 +179,7 @@
           ]
         }
       ],
+      "label": "picture",
       "captions": [],
       "references": [],
       "footnotes": [],
@@ -201,7 +201,6 @@
         }
       ],
       "content_layer": "body",
-      "label": "table",
       "prov": [
         {
           "page_no": 0,
@@ -218,6 +217,7 @@
           ]
         }
       ],
+      "label": "table",
       "captions": [],
       "references": [],
       "footnotes": [],

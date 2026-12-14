@@ -1,6 +1,6 @@
 {
   "schema_name": "DoclingDocument",
-  "version": "1.13.0",
+  "version": "1.14.0",
   "name": "virtual_text_list",
   "furniture": {
     "self_ref": "#/furniture",
@@ -87,7 +87,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "list_item",
       "prov": [
         {
           "page_no": 0,
@@ -104,6 +103,7 @@
           ]
         }
       ],
+      "label": "list_item",
       "orig": "plain list item",
       "text": "plain list item",
       "enumerated": false,
@@ -120,7 +120,6 @@
         }
       ],
       "content_layer": "body",
-      "label": "list_item",
       "prov": [
         {
           "page_no": 0,
@@ -137,6 +136,7 @@
           ]
         }
       ],
+      "label": "list_item",
       "orig": "",
       "text": "",
       "enumerated": false,
@@ -149,8 +149,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [],
+      "label": "text",
       "orig": "this is a ",
       "text": "this is a "
     },
@@ -161,8 +161,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [],
+      "label": "text",
       "orig": "bold",
       "text": "bold",
       "formatting": {
@@ -180,8 +180,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [],
+      "label": "text",
       "orig": " text",
       "text": " text"
     },
@@ -196,7 +196,6 @@
         }
       ],
       "content_layer": "body",
-      "label": "list_item",
       "prov": [
         {
           "page_no": 0,
@@ -213,6 +212,7 @@
           ]
         }
       ],
+      "label": "list_item",
       "orig": "list item with nested list",
       "text": "list item with nested list",
       "enumerated": false,
@@ -225,7 +225,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "list_item",
       "prov": [
         {
           "page_no": 0,
@@ -242,6 +241,7 @@
           ]
         }
       ],
+      "label": "list_item",
       "orig": "nested list item",
       "text": "nested list item",
       "enumerated": false,
@@ -258,7 +258,6 @@
         }
       ],
       "content_layer": "body",
-      "label": "list_item",
       "prov": [
         {
           "page_no": 0,
@@ -275,6 +274,7 @@
           ]
         }
       ],
+      "label": "list_item",
       "orig": "list item with picture",
       "text": "list item with picture",
       "enumerated": false,
@@ -289,7 +289,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "picture",
       "prov": [
         {
           "page_no": 0,
@@ -306,6 +305,7 @@
           ]
         }
       ],
+      "label": "picture",
       "captions": [],
       "references": [],
       "footnotes": [],

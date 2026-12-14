@@ -1,6 +1,6 @@
 {
   "schema_name": "DoclingDocument",
-  "version": "1.13.0",
+  "version": "1.14.0",
   "name": "",
   "furniture": {
     "self_ref": "#/furniture",
@@ -41,8 +41,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [],
+      "label": "text",
       "orig": "Hello, world!",
       "text": "Hello, world!"
     },
@@ -53,8 +53,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "field_key",
       "prov": [],
+      "label": "field_key",
       "orig": "Common name",
       "text": "Common name"
     },
@@ -65,8 +65,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "field_value",
       "prov": [],
+      "label": "field_value",
       "orig": "Duck",
       "text": "Duck",
       "kind": "read_only"
@@ -78,8 +78,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "field_key",
       "prov": [],
+      "label": "field_key",
       "orig": "Distribution package",
       "text": "Distribution package"
     },
@@ -90,8 +90,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "field_value",
       "prov": [],
+      "label": "field_value",
       "orig": "docling",
       "text": "docling",
       "kind": "read_only"
@@ -103,7 +103,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -120,6 +119,7 @@
           ]
         }
       ],
+      "label": "field_value",
       "orig": "docling-core",
       "text": "docling-core",
       "kind": "read_only"
@@ -131,8 +131,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [],
+      "label": "text",
       "orig": "Some more text...",
       "text": "Some more text..."
     },
@@ -143,8 +143,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "field_key",
       "prov": [],
+      "label": "field_key",
       "orig": "Color",
       "text": "Color"
     },
@@ -155,8 +155,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "field_value",
       "prov": [],
+      "label": "field_value",
       "orig": "Orange",
       "text": "Orange",
       "kind": "read_only"
@@ -168,8 +168,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "field_value",
       "prov": [],
+      "label": "field_value",
       "orig": "Black",
       "text": "Black",
       "kind": "read_only"
@@ -181,8 +181,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "field_value",
       "prov": [],
+      "label": "field_value",
       "orig": "White",
       "text": "White",
       "kind": "read_only"
@@ -194,8 +194,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [],
+      "label": "text",
       "orig": "The end.",
       "text": "The end."
     }
@@ -219,8 +219,8 @@
         }
       ],
       "content_layer": "body",
-      "label": "field_region",
-      "prov": []
+      "prov": [],
+      "label": "field_region"
     },
     {
       "self_ref": "#/field_regions/1",
@@ -233,7 +233,6 @@
         }
       ],
       "content_layer": "body",
-      "label": "field_region",
       "prov": [
         {
           "page_no": 1,
@@ -249,7 +248,8 @@
             2
           ]
         }
-      ]
+      ],
+      "label": "field_region"
     }
   ],
   "field_items": [
@@ -267,8 +267,8 @@
         }
       ],
       "content_layer": "body",
-      "label": "field_item",
-      "prov": []
+      "prov": [],
+      "label": "field_item"
     },
     {
       "self_ref": "#/field_items/1",
@@ -287,8 +287,8 @@
         }
       ],
       "content_layer": "body",
-      "label": "field_item",
-      "prov": []
+      "prov": [],
+      "label": "field_item"
     },
     {
       "self_ref": "#/field_items/2",
@@ -310,8 +310,8 @@
         }
       ],
       "content_layer": "body",
-      "label": "field_item",
-      "prov": []
+      "prov": [],
+      "label": "field_item"
     }
   ],
   "pages": {

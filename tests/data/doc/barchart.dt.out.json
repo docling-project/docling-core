@@ -1,6 +1,6 @@
 {
   "schema_name": "DoclingDocument",
-  "version": "1.13.0",
+  "version": "1.14.0",
   "name": "Document",
   "furniture": {
     "self_ref": "#/furniture",
@@ -32,7 +32,6 @@
       },
       "children": [],
       "content_layer": "furniture",
-      "label": "page_header",
       "prov": [
         {
           "page_no": 1,
@@ -49,6 +48,7 @@
           ]
         }
       ],
+      "label": "page_header",
       "orig": "Probability, Combinatorics and Control",
       "text": "Probability, Combinatorics and Control"
     }
@@ -644,7 +644,6 @@
           }
         }
       },
-      "label": "picture",
       "prov": [
         {
           "page_no": 1,
@@ -661,6 +660,7 @@
           ]
         }
       ],
+      "label": "picture",
       "captions": [],
       "references": [],
       "footnotes": [],

@@ -23,7 +23,7 @@ from docling_core.types.doc.document import FieldItem, FieldRegionItem
 from docling_core.types.doc.labels import CodeLanguageLabel, PictureClassificationLabel
 
 DOCLANG_NAMESPACE: Final = "https://www.doclang.ai/ns/v0"
-_DOCLANG_VERSION: Final = "0.10"
+_DOCLANG_VERSION: Final = "0.11"
 DOCLANG_DFLT_RESOLUTION: int = 512
 
 ET.register_namespace("", DOCLANG_NAMESPACE)  # prevent prefix from ET.tostring()
@@ -1122,8 +1122,8 @@ _RAW_TEXT_TAGS: Final[frozenset[str]] = frozenset(
         DocLangToken.HANDWRITING.value,
         DocLangToken.RTL.value,
         DocLangToken.CONTENT.value,
-        "chapter",  # <track> elements, not in the vocabulary yet
-        "voice",
+        DocLangToken.CHAPTER.value,
+        DocLangToken.VOICE.value,
     }
     | _FORMATTING_TAGS
 )
@@ -1162,8 +1162,27 @@ def _is_virtual_text(nodes: Sequence[Node]) -> bool:
 # DocLang 0.9 whitespace handling (spec "Content encoding and whitespace handling").
 _XML_WHITESPACE: Final = " \t\r\n"
 
-# Left as written: <custom> holds foreign markup, and <track> is not supported yet.
-_WHITESPACE_OPAQUE_TAGS: Final[frozenset[str]] = frozenset({DocLangToken.CUSTOM.value, "track"})
+# Left as written: <custom> holds foreign markup.
+_WHITESPACE_OPAQUE_TAGS: Final[frozenset[str]] = frozenset({DocLangToken.CUSTOM.value})
+
+# The time units of a cue block timestamp, with their length in milliseconds.
+_TIMESTAMP_UNIT_MSECS: Final[dict[str, int]] = {
+    DocLangToken.HOURS.value: 3_600_000,
+    DocLangToken.MINUTES.value: 60_000,
+    DocLangToken.SECONDS.value: 1000,
+    DocLangToken.MSECS.value: 1,
+}
+
+# The elements of a <track> body that are not the content of a turn: the cover before the first
+# cue block, the structure of the cue blocks (their timestamps, frame and audio) and the voices.
+_TRACK_TURN_DELIMITER_TAGS: Final[frozenset[str]] = frozenset(_TIMESTAMP_UNIT_MSECS) | {
+    DocLangToken.COVER.value,
+    DocLangToken.BDIV.value,
+    DocLangToken.CHAPTER.value,
+    DocLangToken.FRAME.value,
+    DocLangToken.AUDIO.value,
+    DocLangToken.VOICE.value,
+}
 
 
 class _VisibleItem(NamedTuple):
@@ -1180,6 +1199,9 @@ _TextBlockVisitor = Callable[[Sequence[Node]], None]
 def _for_each_text_block(el: Element, visit: _TextBlockVisitor) -> None:
     """Call ``visit`` with the nodes of each text block under ``el``, innermost blocks first."""
     if el.tagName in _WHITESPACE_OPAQUE_TAGS:
+        return
+    if el.tagName == DocLangToken.TRACK.value:
+        _for_each_track_text_block(el, visit)
         return
     if el.tagName in _RAW_TEXT_TAGS:
         visit(el.childNodes)
@@ -1206,6 +1228,29 @@ def _for_each_text_block(el: Element, visit: _TextBlockVisitor) -> None:
         if isinstance(node, Element):
             _for_each_text_block(node, visit)
     visit_segment()
+
+
+def _for_each_track_text_block(el: Element, visit: _TextBlockVisitor) -> None:
+    """Visit the text blocks of the semantic elements of the turns of a ``<track>``.
+
+    The virtual ``<text>`` of a turn, and the other parts of a cue block, are left as
+    written: the deserializer reads them itself.
+    """
+    turn: list[Node] = []
+
+    def visit_turn() -> None:
+        if not _is_virtual_text(turn):
+            for node in turn:
+                if isinstance(node, Element) and node.tagName not in _ELEMENT_HEAD_TAGS:
+                    _for_each_text_block(node, visit)
+        turn.clear()
+
+    for node in el.childNodes:
+        if isinstance(node, Element) and node.tagName in _TRACK_TURN_DELIMITER_TAGS:
+            visit_turn()
+        else:
+            turn.append(node)
+    visit_turn()
 
 
 def _flatten_text_block(nodes: Sequence[Node], visit: _TextBlockVisitor) -> list[_WsToken]:

@@ -26,8 +26,8 @@
                             }
                         ],
                         "content_layer": "body",
-                        "label": "table",
-                        "prov": []
+                        "prov": [],
+                        "label": "table"
                     }
                 ],
                 "headings": [

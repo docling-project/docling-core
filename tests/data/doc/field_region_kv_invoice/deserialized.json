@@ -1,6 +1,6 @@
 {
   "schema_name": "DoclingDocument",
-  "version": "1.13.0",
+  "version": "1.14.0",
   "name": "Document",
   "furniture": {
     "self_ref": "#/furniture",
@@ -68,8 +68,8 @@
         }
       ],
       "content_layer": "body",
-      "label": "field_key",
       "prov": [],
+      "label": "field_key",
       "orig": "",
       "text": ""
     },
@@ -80,8 +80,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "field_value",
       "prov": [],
+      "label": "field_value",
       "orig": "+123-456-7890",
       "text": "+123-456-7890",
       "kind": "read_only"
@@ -97,8 +97,8 @@
         }
       ],
       "content_layer": "body",
-      "label": "field_key",
       "prov": [],
+      "label": "field_key",
       "orig": "",
       "text": ""
     },
@@ -109,8 +109,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "field_value",
       "prov": [],
+      "label": "field_value",
       "orig": "hello@example.com",
       "text": "hello@example.com",
       "kind": "read_only"
@@ -122,8 +122,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "field_key",
       "prov": [],
+      "label": "field_key",
       "orig": "Invoice No: ",
       "text": "Invoice No: "
     },
@@ -134,8 +134,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "field_value",
       "prov": [],
+      "label": "field_value",
       "orig": "222",
       "text": "222",
       "kind": "read_only"
@@ -147,8 +147,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "field_key",
       "prov": [],
+      "label": "field_key",
       "orig": "Date: ",
       "text": "Date: "
     },
@@ -159,8 +159,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "field_value",
       "prov": [],
+      "label": "field_value",
       "orig": "02 May, 2021",
       "text": "02 May, 2021",
       "kind": "read_only"
@@ -172,7 +172,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -189,6 +188,7 @@
           ]
         }
       ],
+      "label": "field_key",
       "orig": "Administrator",
       "text": "Administrator"
     },
@@ -199,7 +199,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -216,6 +215,7 @@
           ]
         }
       ],
+      "label": "field_value",
       "orig": "John Doe",
       "text": "John Doe",
       "kind": "read_only"
@@ -229,8 +229,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "picture",
       "prov": [],
+      "label": "picture",
       "captions": [],
       "references": [],
       "footnotes": [],
@@ -243,8 +243,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "picture",
       "prov": [],
+      "label": "picture",
       "captions": [],
       "references": [],
       "footnotes": [],
@@ -269,7 +269,6 @@
         }
       ],
       "content_layer": "body",
-      "label": "field_region",
       "prov": [
         {
           "page_no": 1,
@@ -285,7 +284,8 @@
             0
           ]
         }
-      ]
+      ],
+      "label": "field_region"
     },
     {
       "self_ref": "#/field_regions/1",
@@ -301,8 +301,8 @@
         }
       ],
       "content_layer": "body",
-      "label": "field_region",
-      "prov": []
+      "prov": [],
+      "label": "field_region"
     },
     {
       "self_ref": "#/field_regions/2",
@@ -315,8 +315,8 @@
         }
       ],
       "content_layer": "body",
-      "label": "field_region",
-      "prov": []
+      "prov": [],
+      "label": "field_region"
     }
   ],
   "field_items": [
@@ -334,8 +334,8 @@
         }
       ],
       "content_layer": "body",
-      "label": "field_item",
-      "prov": []
+      "prov": [],
+      "label": "field_item"
     },
     {
       "self_ref": "#/field_items/1",
@@ -351,8 +351,8 @@
         }
       ],
       "content_layer": "body",
-      "label": "field_item",
-      "prov": []
+      "prov": [],
+      "label": "field_item"
     },
     {
       "self_ref": "#/field_items/2",
@@ -368,8 +368,8 @@
         }
       ],
       "content_layer": "body",
-      "label": "field_item",
-      "prov": []
+      "prov": [],
+      "label": "field_item"
     },
     {
       "self_ref": "#/field_items/3",
@@ -385,8 +385,8 @@
         }
       ],
       "content_layer": "body",
-      "label": "field_item",
-      "prov": []
+      "prov": [],
+      "label": "field_item"
     },
     {
       "self_ref": "#/field_items/4",
@@ -402,8 +402,8 @@
         }
       ],
       "content_layer": "body",
-      "label": "field_item",
-      "prov": []
+      "prov": [],
+      "label": "field_item"
     }
   ],
   "pages": {

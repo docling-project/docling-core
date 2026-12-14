@@ -1,6 +1,6 @@
 {
   "schema_name": "DoclingDocument",
-  "version": "1.13.0",
+  "version": "1.14.0",
   "name": "fedf68d45c1acd279f7c34fd5b4cbae80677138bdc1d03b2869466e0cf4e89e9",
   "furniture": {
     "self_ref": "#/furniture",
@@ -35,7 +35,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "section_header",
       "prov": [
         {
           "page_no": 1,
@@ -52,6 +51,7 @@
           ]
         }
       ],
+      "label": "section_header",
       "orig": "INTERNATIONAL SEARCH REPORT",
       "text": "INTERNATIONAL SEARCH REPORT",
       "level": 1
@@ -63,7 +63,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -80,6 +79,7 @@
           ]
         }
       ],
+      "label": "field_key",
       "orig": "International application No",
       "text": "International application No"
     },
@@ -90,7 +90,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -107,6 +106,7 @@
           ]
         }
       ],
+      "label": "field_value",
       "orig": "PCT/US2020/024355",
       "text": "PCT/US2020/024355",
       "kind": "read_only"
@@ -118,7 +118,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "section_header",
       "prov": [
         {
           "page_no": 1,
@@ -135,6 +134,7 @@
           ]
         }
       ],
+      "label": "section_header",
       "orig": "A. CLASSIFICATION OF SUBJECT MATTER",
       "text": "A. CLASSIFICATION OF SUBJECT MATTER",
       "level": 2
@@ -146,7 +146,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -163,6 +162,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "INV.",
       "text": "INV."
     },
@@ -173,7 +173,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -190,6 +189,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "G06F3/0481",
       "text": "G06F3/0481"
     },
@@ -200,7 +200,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -217,6 +216,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "G06F3/0482",
       "text": "G06F3/0482"
     },
@@ -227,7 +227,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -244,6 +243,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "G06F3/0486",
       "text": "G06F3/0486"
     },
@@ -254,7 +254,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -271,6 +270,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "G06F3/0488",
       "text": "G06F3/0488"
     },
@@ -281,7 +281,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -298,6 +297,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "G06Q10/10",
       "text": "G06Q10/10"
     },
@@ -308,7 +308,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -325,6 +324,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "ADD.",
       "text": "ADD ."
     },
@@ -335,7 +335,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "empty_value",
       "prov": [
         {
           "page_no": 1,
@@ -352,6 +351,7 @@
           ]
         }
       ],
+      "label": "empty_value",
       "orig": "",
       "text": "DD."
     },
@@ -362,7 +362,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -379,6 +378,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "According to International Patent Classification (IPC) or to both national classification and IPC",
       "text": "According to International Patent Classification (IPC) or to both national classification and IPC"
     },
@@ -389,7 +389,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "section_header",
       "prov": [
         {
           "page_no": 1,
@@ -406,6 +405,7 @@
           ]
         }
       ],
+      "label": "section_header",
       "orig": "B. FIELDS SEARCHED",
       "text": "B. FIELDS SEARCHED",
       "level": 2
@@ -417,7 +417,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -434,6 +433,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "Minimum documentation searched (classification system followed by classification symbols)",
       "text": "Minimum documentation searched (classification system followed by classification symbols)"
     },
@@ -444,7 +444,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -461,6 +460,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "G06F",
       "text": "G06F"
     },
@@ -471,7 +471,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -488,6 +487,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "G06Q",
       "text": "G06Q"
     },
@@ -498,7 +498,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -515,6 +514,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "Documentation searched other than minimum documentation to the extent that such documents are included in the fields searched",
       "text": "Documentation searched other than minimum documentation to the extent that such documents are included in the fields searched"
     },
@@ -525,7 +525,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "empty_value",
       "prov": [
         {
           "page_no": 1,
@@ -542,6 +541,7 @@
           ]
         }
       ],
+      "label": "empty_value",
       "orig": "",
       "text": ""
     },
@@ -552,7 +552,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -569,6 +568,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "Electronic data base consulted during the international search (name of data base and, where practicable, search terms used)",
       "text": "Electronic data base consulted during the international search (name of data base and , where practicable, search terms used)"
     },
@@ -579,7 +579,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -596,6 +595,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "EPO-Internal , WPI Data",
       "text": "EPO-Internal , WPI Data"
     },
@@ -606,7 +606,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "section_header",
       "prov": [
         {
           "page_no": 1,
@@ -623,6 +622,7 @@
           ]
         }
       ],
+      "label": "section_header",
       "orig": "C. DOCUMENTS CONSIDERED TO BE RELEVANT",
       "text": "C. DOCUMENTS CONSIDERED TO BE RELEVANT",
       "level": 2
@@ -634,7 +634,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "checkbox_unselected",
       "prov": [
         {
           "page_no": 1,
@@ -651,6 +650,7 @@
           ]
         }
       ],
+      "label": "checkbox_unselected",
       "orig": "",
       "text": "Further documents are listed in the continuation of Box O."
     },
@@ -661,7 +661,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -678,6 +677,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "",
       "text": "* Special categories of cited documents :"
     },
@@ -688,7 +688,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -705,6 +704,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "\"A\" document defining the general state of the art which is not considered to be of particular relevance",
       "text": "\"A\" document defining the general state of the art which is not considered to be of particular relevance"
     },
@@ -715,7 +715,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -732,6 +731,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "\u0388 \" earlier application or patent but published on or after the international filing date",
       "text": "E \" earlier application or patent but published on or after the international filing date"
     },
@@ -742,7 +742,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -759,6 +758,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "\"L\" document which may throw doubts on priority claim(s) orwhich is",
       "text": "\"L\" document which may throw doubts on priority claim(s) or which is cited to establish the publication date of another citation or other special reason (as specified)"
     },
@@ -769,7 +769,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -786,6 +785,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "",
       "text": "\"O\" document referring to an oral disclosure , use , exhibition or other means"
     },
@@ -796,7 +796,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -813,6 +812,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "",
       "text": "\"P\"ocument published prior to the international filing date but later than the priority date claimed"
     },
@@ -823,7 +823,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -840,6 +839,7 @@
           ]
         }
       ],
+      "label": "field_key",
       "orig": "Date of the actual completion of the international search",
       "text": "Date of the actual completion of the international search"
     },
@@ -850,7 +850,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -867,6 +866,7 @@
           ]
         }
       ],
+      "label": "field_value",
       "orig": "19 June 2020",
       "text": "19 June 2020",
       "kind": "read_only"
@@ -878,7 +878,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -895,6 +894,7 @@
           ]
         }
       ],
+      "label": "field_key",
       "orig": "Name and mailing address of the ISA/",
       "text": "Name and mailing address of the ISA/"
     },
@@ -905,7 +905,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -922,6 +921,7 @@
           ]
         }
       ],
+      "label": "field_value",
       "orig": "European Patent Office, P.B. 5818 Patentlaan 2",
       "text": "European Patent Office, P.B. 5818 Patentlaan 2",
       "kind": "read_only"
@@ -933,7 +933,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -950,6 +949,7 @@
           ]
         }
       ],
+      "label": "field_key",
       "orig": "NL-",
       "text": "NL-"
     },
@@ -960,7 +960,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -977,6 +976,7 @@
           ]
         }
       ],
+      "label": "field_value",
       "orig": "2280 HV Rijswijk",
       "text": "2280 HV Rijswijk",
       "kind": "read_only"
@@ -988,7 +988,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -1005,6 +1004,7 @@
           ]
         }
       ],
+      "label": "field_key",
       "orig": "Tel.",
       "text": "Tel."
     },
@@ -1015,7 +1015,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -1032,6 +1031,7 @@
           ]
         }
       ],
+      "label": "field_value",
       "orig": "(+31-70) 340-2040,",
       "text": "(+31-70) 340-2040,",
       "kind": "read_only"
@@ -1043,7 +1043,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -1060,6 +1059,7 @@
           ]
         }
       ],
+      "label": "field_key",
       "orig": "Fax:",
       "text": "Fax:"
     },
@@ -1070,7 +1070,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -1087,6 +1086,7 @@
           ]
         }
       ],
+      "label": "field_value",
       "orig": ": (+31-70) 340-3016",
       "text": ": (+31-70) 340-3016",
       "kind": "read_only"
@@ -1098,7 +1098,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "checkbox_selected",
       "prov": [
         {
           "page_no": 1,
@@ -1115,6 +1114,7 @@
           ]
         }
       ],
+      "label": "checkbox_selected",
       "orig": "",
       "text": "X See patent family annex."
     },
@@ -1125,7 +1125,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -1142,6 +1141,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "\"T\" later document published after the international filing date or priority date and not in conflict with the application but cited to understand the principle or theory underlying the invention",
       "text": "\"T\" later document published after the international filing date or priority"
     },
@@ -1152,7 +1152,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -1169,6 +1168,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "\"X\" document of particular relevance; the claimed invention cannot be considered novel or cannot be considered to involve an inventive step when the document is taken alone",
       "text": "\"X\" document of particular relevance; the claimed invention cannot be considered novel or cannot be considered to involve an inventive step when the document is taken alone"
     },
@@ -1179,7 +1179,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -1196,6 +1195,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "",
       "text": "\"Y\" doocument of particular relevance; the claimed invention cannot be considered to involve an inventive step when the doocument is combined with one or more other such documents, such combination being obvious to a person skilled in the art"
     },
@@ -1206,7 +1206,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -1223,6 +1222,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "",
       "text": "\"&\" document member of the same patent family"
     },
@@ -1233,7 +1233,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -1250,6 +1249,7 @@
           ]
         }
       ],
+      "label": "field_key",
       "orig": "Date of mailing of the international search report",
       "text": "Date of mailing of the international search report"
     },
@@ -1260,7 +1260,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -1277,6 +1276,7 @@
           ]
         }
       ],
+      "label": "field_value",
       "orig": "01/07/2020",
       "text": "01/07/2020",
       "kind": "read_only"
@@ -1288,7 +1288,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -1305,6 +1304,7 @@
           ]
         }
       ],
+      "label": "field_key",
       "orig": "Authorized officer",
       "text": "Authorized officer"
     },
@@ -1315,7 +1315,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -1332,6 +1331,7 @@
           ]
         }
       ],
+      "label": "field_value",
       "orig": "Falco,Gabriele",
       "text": "Falco,Gabriele",
       "kind": "read_only"
@@ -1343,7 +1343,6 @@
       },
       "children": [],
       "content_layer": "furniture",
-      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -1360,6 +1359,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "Form PCT/ISA/210 (second sheet) (April 2005)",
       "text": "Form PCT/ISA/210 (second sheet) (April 2005)"
     },
@@ -1370,7 +1370,6 @@
       },
       "children": [],
       "content_layer": "furniture",
-      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -1387,6 +1386,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "",
       "text": "2"
     }
@@ -1400,7 +1400,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "table",
       "prov": [
         {
           "page_no": 1,
@@ -1417,6 +1416,7 @@
           ]
         }
       ],
+      "label": "table",
       "captions": [],
       "references": [],
       "footnotes": [],
@@ -1810,7 +1810,6 @@
         }
       ],
       "content_layer": "body",
-      "label": "field_region",
       "prov": [
         {
           "page_no": 1,
@@ -1826,7 +1825,8 @@
             1367
           ]
         }
-      ]
+      ],
+      "label": "field_region"
     }
   ],
   "field_items": [
@@ -1844,8 +1844,8 @@
         }
       ],
       "content_layer": "body",
-      "label": "field_item",
-      "prov": []
+      "prov": [],
+      "label": "field_item"
     },
     {
       "self_ref": "#/field_items/1",
@@ -1861,8 +1861,8 @@
         }
       ],
       "content_layer": "body",
-      "label": "field_item",
-      "prov": []
+      "prov": [],
+      "label": "field_item"
     },
     {
       "self_ref": "#/field_items/2",
@@ -1878,8 +1878,8 @@
         }
       ],
       "content_layer": "body",
-      "label": "field_item",
-      "prov": []
+      "prov": [],
+      "label": "field_item"
     },
     {
       "self_ref": "#/field_items/3",
@@ -1895,7 +1895,6 @@
         }
       ],
       "content_layer": "body",
-      "label": "field_item",
       "prov": [
         {
           "page_no": 1,
@@ -1911,7 +1910,8 @@
             21
           ]
         }
-      ]
+      ],
+      "label": "field_item"
     },
     {
       "self_ref": "#/field_items/4",
@@ -1927,7 +1927,6 @@
         }
       ],
       "content_layer": "body",
-      "label": "field_item",
       "prov": [
         {
           "page_no": 1,
@@ -1943,7 +1942,8 @@
             23
           ]
         }
-      ]
+      ],
+      "label": "field_item"
     },
     {
       "self_ref": "#/field_items/5",
@@ -1959,7 +1959,6 @@
         }
       ],
       "content_layer": "body",
-      "label": "field_item",
       "prov": [
         {
           "page_no": 1,
@@ -1975,7 +1974,8 @@
             22
           ]
         }
-      ]
+      ],
+      "label": "field_item"
     },
     {
       "self_ref": "#/field_items/6",
@@ -1991,8 +1991,8 @@
         }
       ],
       "content_layer": "body",
-      "label": "field_item",
-      "prov": []
+      "prov": [],
+      "label": "field_item"
     },
     {
       "self_ref": "#/field_items/7",
@@ -2008,8 +2008,8 @@
         }
       ],
       "content_layer": "body",
-      "label": "field_item",
-      "prov": []
+      "prov": [],
+      "label": "field_item"
     }
   ],
   "pages": {

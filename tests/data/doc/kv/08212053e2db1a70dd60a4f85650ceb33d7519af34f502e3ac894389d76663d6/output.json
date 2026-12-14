@@ -1,6 +1,6 @@
 {
   "schema_name": "DoclingDocument",
-  "version": "1.13.0",
+  "version": "1.14.0",
   "name": "08212053e2db1a70dd60a4f85650ceb33d7519af34f502e3ac894389d76663d6",
   "furniture": {
     "self_ref": "#/furniture",
@@ -122,7 +122,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "section_header",
       "prov": [
         {
           "page_no": 1,
@@ -139,6 +138,7 @@
           ]
         }
       ],
+      "label": "section_header",
       "orig": "AIRSPACE INFORMATION (Continued)",
       "text": "AIRSPACE INFORMATION (Continued)",
       "level": 1
@@ -150,7 +150,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "section_header",
       "prov": [
         {
           "page_no": 1,
@@ -167,6 +166,7 @@
           ]
         }
       ],
+      "label": "section_header",
       "orig": "High Energy Radiation Areas",
       "text": "High Energy Radiation Areas",
       "level": 2
@@ -178,7 +178,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -195,6 +194,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "",
       "text": "Solar Farm- Ocular Glare"
     },
@@ -205,7 +205,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -222,6 +221,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "Appropriate notes as required  may be shown.",
       "text": "Appropriate notes as required may be shown."
     },
@@ -232,7 +232,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "section_header",
       "prov": [
         {
           "page_no": 1,
@@ -249,6 +248,7 @@
           ]
         }
       ],
+      "label": "section_header",
       "orig": "Military Training Routes (MTR)",
       "text": "Military Training Routes (MTR)",
       "level": 2
@@ -260,7 +260,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "section_header",
       "prov": [
         {
           "page_no": 1,
@@ -277,6 +276,7 @@
           ]
         }
       ],
+      "label": "section_header",
       "orig": "Special Military Activity Routes (SMAR)",
       "text": "Special Military Activity Routes (SMAR)",
       "level": 2
@@ -288,7 +288,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -305,6 +304,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "Boxed notes shown adjacent  to route.",
       "text": "Boxed notes shown adjacent to route ."
     },
@@ -315,7 +315,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -332,6 +331,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "",
       "text": "SPECIAL MILITARY ACTIVITY CTC ALBUQUERQUE CNTR ON 135.875 FOR ACTIVITY STATUS"
     },
@@ -342,7 +342,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -359,6 +358,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "",
       "text": "40/05 AGL"
     },
@@ -369,7 +369,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "section_header",
       "prov": [
         {
           "page_no": 1,
@@ -386,6 +385,7 @@
           ]
         }
       ],
+      "label": "section_header",
       "orig": "IFR Routes",
       "text": "IFR Routes",
       "level": 2
@@ -397,7 +397,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -414,6 +413,7 @@
           ]
         }
       ],
+      "label": "field_key",
       "orig": "Arrival",
       "text": "Arrival"
     },
@@ -428,7 +428,6 @@
         }
       ],
       "content_layer": "body",
-      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -445,6 +444,7 @@
           ]
         }
       ],
+      "label": "field_value",
       "orig": "15,000 - 7000",
       "text": "15,000 - 7000",
       "kind": "read_only"
@@ -456,7 +456,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -473,6 +472,7 @@
           ]
         }
       ],
+      "label": "field_key",
       "orig": "Departure",
       "text": "Departure"
     },
@@ -487,7 +487,6 @@
         }
       ],
       "content_layer": "body",
-      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -504,6 +503,7 @@
           ]
         }
       ],
+      "label": "field_value",
       "orig": "8000-12000",
       "text": "8000-12000",
       "kind": "read_only"
@@ -515,7 +515,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -532,6 +531,7 @@
           ]
         }
       ],
+      "label": "field_key",
       "orig": "Arrival/Departure",
       "text": "Arrival/Departure"
     },
@@ -546,7 +546,6 @@
         }
       ],
       "content_layer": "body",
-      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -563,6 +562,7 @@
           ]
         }
       ],
+      "label": "field_value",
       "orig": "IFR ARRIVALS IFR DEPARTURES 8000 - 5000 5000 - 8000",
       "text": "IFR ARRIVALS IFR DEPARTURES 8000 - 5000 5000 - 8000",
       "kind": "read_only"
@@ -574,7 +574,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -591,6 +590,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "TAC only",
       "text": "TAC only"
     },
@@ -601,7 +601,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "section_header",
       "prov": [
         {
           "page_no": 1,
@@ -618,6 +617,7 @@
           ]
         }
       ],
+      "label": "section_header",
       "orig": "Special Security Notice Permanent Continuous Flight  Restriction Areas",
       "text": "Special Security Notice Permanent Continuous Flight Restriction Areas",
       "level": 2
@@ -629,7 +629,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -646,6 +645,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "",
       "text": "DISNEYLAND THEME PARK See Note for requirements"
     },
@@ -656,7 +656,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "section_header",
       "prov": [
         {
           "page_no": 1,
@@ -673,6 +672,7 @@
           ]
         }
       ],
+      "label": "section_header",
       "orig": "Sporting Event Temporary Flight Restriction (TFR)  Sites",
       "text": "Sporting Event Temporary Flight Restriction (TFR) Sites",
       "level": 2
@@ -684,7 +684,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "section_header",
       "prov": [
         {
           "page_no": 1,
@@ -701,6 +700,7 @@
           ]
         }
       ],
+      "label": "section_header",
       "orig": "Space Operations Area (FAR Part 91.143)",
       "text": "Space Operations Area (FAR Part 91.143)",
       "level": 2
@@ -712,7 +712,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "section_header",
       "prov": [
         {
           "page_no": 1,
@@ -729,6 +728,7 @@
           ]
         }
       ],
+      "label": "section_header",
       "orig": "Miscellaneous Activity Areas",
       "text": "Miscellaneous Activity Areas",
       "level": 2
@@ -744,7 +744,6 @@
         }
       ],
       "content_layer": "body",
-      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -761,6 +760,7 @@
           ]
         }
       ],
+      "label": "field_key",
       "orig": "A",
       "text": "A"
     },
@@ -771,7 +771,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -788,6 +787,7 @@
           ]
         }
       ],
+      "label": "field_value",
       "orig": "Aerobatic Practice Area",
       "text": "Aerobatic Practice Area",
       "kind": "read_only"
@@ -803,7 +803,6 @@
         }
       ],
       "content_layer": "body",
-      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -820,6 +819,7 @@
           ]
         }
       ],
+      "label": "field_key",
       "orig": "G",
       "text": "G"
     },
@@ -830,7 +830,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -847,6 +846,7 @@
           ]
         }
       ],
+      "label": "field_value",
       "orig": "Glider Operations",
       "text": "Glider Operations",
       "kind": "read_only"
@@ -862,7 +862,6 @@
         }
       ],
       "content_layer": "body",
-      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -879,6 +878,7 @@
           ]
         }
       ],
+      "label": "field_key",
       "orig": "H",
       "text": "H"
     },
@@ -889,7 +889,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -906,6 +905,7 @@
           ]
         }
       ],
+      "label": "field_value",
       "orig": "Hang Glider Activity",
       "text": "Hang Glider Activity",
       "kind": "read_only"
@@ -921,7 +921,6 @@
         }
       ],
       "content_layer": "body",
-      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -938,6 +937,7 @@
           ]
         }
       ],
+      "label": "field_key",
       "orig": "<img>U</img>",
       "text": "<img>U</img>"
     },
@@ -948,7 +948,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -965,6 +964,7 @@
           ]
         }
       ],
+      "label": "field_value",
       "orig": "Ultralight Activity",
       "text": "Ultralight Activity",
       "kind": "read_only"
@@ -980,7 +980,6 @@
         }
       ],
       "content_layer": "body",
-      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -997,6 +996,7 @@
           ]
         }
       ],
+      "label": "field_key",
       "orig": "UA",
       "text": "UA"
     },
@@ -1007,7 +1007,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -1024,6 +1023,7 @@
           ]
         }
       ],
+      "label": "field_value",
       "orig": "Unmanned Aircraft Activity",
       "text": "Unmanned Aircraft Activity",
       "kind": "read_only"
@@ -1039,7 +1039,6 @@
         }
       ],
       "content_layer": "body",
-      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -1056,6 +1055,7 @@
           ]
         }
       ],
+      "label": "field_key",
       "orig": "parachute 122.9",
       "text": "parachute 122.9"
     },
@@ -1066,7 +1066,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -1083,6 +1082,7 @@
           ]
         }
       ],
+      "label": "field_value",
       "orig": "Parachute Jumping Area with Frequency",
       "text": "Parachute Jumping Area with Frequency",
       "kind": "read_only"
@@ -1098,7 +1098,6 @@
         }
       ],
       "content_layer": "body",
-      "label": "field_key",
       "prov": [
         {
           "page_no": 1,
@@ -1115,6 +1114,7 @@
           ]
         }
       ],
+      "label": "field_key",
       "orig": "\u273f",
       "text": "\u273f"
     },
@@ -1125,7 +1125,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "field_value",
       "prov": [
         {
           "page_no": 1,
@@ -1142,6 +1141,7 @@
           ]
         }
       ],
+      "label": "field_value",
       "orig": "Space Launch Activity Area",
       "text": "Space Launch Activity Area",
       "kind": "read_only"
@@ -1153,7 +1153,6 @@
       },
       "children": [],
       "content_layer": "furniture",
-      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -1170,6 +1169,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "31",
       "text": "31"
     },
@@ -1180,7 +1180,6 @@
       },
       "children": [],
       "content_layer": "furniture",
-      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -1197,6 +1196,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "FAA Chart Users' Guide - VFR Symbology - Sectional and Terminal Area Charts",
       "text": "FAA Chart Users Guide VFR Symbology - Sectional and Terminal Area Charts"
     }
@@ -1224,7 +1224,6 @@
           ]
         }
       },
-      "label": "picture",
       "prov": [
         {
           "page_no": 1,
@@ -1241,6 +1240,7 @@
           ]
         }
       ],
+      "label": "picture",
       "captions": [],
       "references": [],
       "footnotes": [],
@@ -1275,7 +1275,6 @@
           ]
         }
       },
-      "label": "picture",
       "prov": [
         {
           "page_no": 1,
@@ -1292,6 +1291,7 @@
           ]
         }
       ],
+      "label": "picture",
       "captions": [],
       "references": [],
       "footnotes": [],
@@ -1326,7 +1326,6 @@
           ]
         }
       },
-      "label": "picture",
       "prov": [
         {
           "page_no": 1,
@@ -1343,6 +1342,7 @@
           ]
         }
       ],
+      "label": "picture",
       "captions": [],
       "references": [],
       "footnotes": [],
@@ -1377,7 +1377,6 @@
           ]
         }
       },
-      "label": "picture",
       "prov": [
         {
           "page_no": 1,
@@ -1394,6 +1393,7 @@
           ]
         }
       ],
+      "label": "picture",
       "captions": [],
       "references": [],
       "footnotes": [],
@@ -1428,7 +1428,6 @@
           ]
         }
       },
-      "label": "picture",
       "prov": [
         {
           "page_no": 1,
@@ -1445,6 +1444,7 @@
           ]
         }
       ],
+      "label": "picture",
       "captions": [],
       "references": [],
       "footnotes": [],
@@ -1479,7 +1479,6 @@
           ]
         }
       },
-      "label": "picture",
       "prov": [
         {
           "page_no": 1,
@@ -1496,6 +1495,7 @@
           ]
         }
       ],
+      "label": "picture",
       "captions": [],
       "references": [],
       "footnotes": [],
@@ -1534,7 +1534,6 @@
           ]
         }
       },
-      "label": "picture",
       "prov": [
         {
           "page_no": 1,
@@ -1551,6 +1550,7 @@
           ]
         }
       ],
+      "label": "picture",
       "captions": [],
       "references": [],
       "footnotes": [],
@@ -1585,7 +1585,6 @@
           ]
         }
       },
-      "label": "picture",
       "prov": [
         {
           "page_no": 1,
@@ -1602,6 +1601,7 @@
           ]
         }
       ],
+      "label": "picture",
       "captions": [],
       "references": [],
       "footnotes": [],
@@ -1636,7 +1636,6 @@
           ]
         }
       },
-      "label": "picture",
       "prov": [
         {
           "page_no": 1,
@@ -1653,6 +1652,7 @@
           ]
         }
       ],
+      "label": "picture",
       "captions": [],
       "references": [],
       "footnotes": [],
@@ -1687,7 +1687,6 @@
           ]
         }
       },
-      "label": "picture",
       "prov": [
         {
           "page_no": 1,
@@ -1704,6 +1703,7 @@
           ]
         }
       ],
+      "label": "picture",
       "captions": [],
       "references": [],
       "footnotes": [],
@@ -1738,7 +1738,6 @@
           ]
         }
       },
-      "label": "picture",
       "prov": [
         {
           "page_no": 1,
@@ -1755,6 +1754,7 @@
           ]
         }
       ],
+      "label": "picture",
       "captions": [],
       "references": [],
       "footnotes": [],
@@ -1789,7 +1789,6 @@
           ]
         }
       },
-      "label": "picture",
       "prov": [
         {
           "page_no": 1,
@@ -1806,6 +1805,7 @@
           ]
         }
       ],
+      "label": "picture",
       "captions": [],
       "references": [],
       "footnotes": [],
@@ -1840,7 +1840,6 @@
           ]
         }
       },
-      "label": "picture",
       "prov": [
         {
           "page_no": 1,
@@ -1857,6 +1856,7 @@
           ]
         }
       ],
+      "label": "picture",
       "captions": [],
       "references": [],
       "footnotes": [],
@@ -1891,7 +1891,6 @@
           ]
         }
       },
-      "label": "picture",
       "prov": [
         {
           "page_no": 1,
@@ -1908,6 +1907,7 @@
           ]
         }
       ],
+      "label": "picture",
       "captions": [],
       "references": [],
       "footnotes": [],
@@ -1942,7 +1942,6 @@
           ]
         }
       },
-      "label": "picture",
       "prov": [
         {
           "page_no": 1,
@@ -1959,6 +1958,7 @@
           ]
         }
       ],
+      "label": "picture",
       "captions": [],
       "references": [],
       "footnotes": [],
@@ -1993,7 +1993,6 @@
           ]
         }
       },
-      "label": "picture",
       "prov": [
         {
           "page_no": 1,
@@ -2010,6 +2009,7 @@
           ]
         }
       ],
+      "label": "picture",
       "captions": [],
       "references": [],
       "footnotes": [],
@@ -2042,8 +2042,8 @@
         }
       ],
       "content_layer": "body",
-      "label": "field_region",
-      "prov": []
+      "prov": [],
+      "label": "field_region"
     },
     {
       "self_ref": "#/field_regions/1",
@@ -2056,8 +2056,8 @@
         }
       ],
       "content_layer": "body",
-      "label": "field_region",
-      "prov": []
+      "prov": [],
+      "label": "field_region"
     },
     {
       "self_ref": "#/field_regions/2",
@@ -2070,8 +2070,8 @@
         }
       ],
       "content_layer": "body",
-      "label": "field_region",
-      "prov": []
+      "prov": [],
+      "label": "field_region"
     },
     {
       "self_ref": "#/field_regions/3",
@@ -2084,8 +2084,8 @@
         }
       ],
       "content_layer": "body",
-      "label": "field_region",
-      "prov": []
+      "prov": [],
+      "label": "field_region"
     },
     {
       "self_ref": "#/field_regions/4",
@@ -2098,8 +2098,8 @@
         }
       ],
       "content_layer": "body",
-      "label": "field_region",
-      "prov": []
+      "prov": [],
+      "label": "field_region"
     },
     {
       "self_ref": "#/field_regions/5",
@@ -2112,8 +2112,8 @@
         }
       ],
       "content_layer": "body",
-      "label": "field_region",
-      "prov": []
+      "prov": [],
+      "label": "field_region"
     },
     {
       "self_ref": "#/field_regions/6",
@@ -2126,8 +2126,8 @@
         }
       ],
       "content_layer": "body",
-      "label": "field_region",
-      "prov": []
+      "prov": [],
+      "label": "field_region"
     },
     {
       "self_ref": "#/field_regions/7",
@@ -2140,8 +2140,8 @@
         }
       ],
       "content_layer": "body",
-      "label": "field_region",
-      "prov": []
+      "prov": [],
+      "label": "field_region"
     },
     {
       "self_ref": "#/field_regions/8",
@@ -2154,8 +2154,8 @@
         }
       ],
       "content_layer": "body",
-      "label": "field_region",
-      "prov": []
+      "prov": [],
+      "label": "field_region"
     },
     {
       "self_ref": "#/field_regions/9",
@@ -2168,8 +2168,8 @@
         }
       ],
       "content_layer": "body",
-      "label": "field_region",
-      "prov": []
+      "prov": [],
+      "label": "field_region"
     }
   ],
   "field_items": [
@@ -2187,8 +2187,8 @@
         }
       ],
       "content_layer": "body",
-      "label": "field_item",
-      "prov": []
+      "prov": [],
+      "label": "field_item"
     },
     {
       "self_ref": "#/field_items/1",
@@ -2204,8 +2204,8 @@
         }
       ],
       "content_layer": "body",
-      "label": "field_item",
-      "prov": []
+      "prov": [],
+      "label": "field_item"
     },
     {
       "self_ref": "#/field_items/2",
@@ -2221,8 +2221,8 @@
         }
       ],
       "content_layer": "body",
-      "label": "field_item",
-      "prov": []
+      "prov": [],
+      "label": "field_item"
     },
     {
       "self_ref": "#/field_items/3",
@@ -2238,8 +2238,8 @@
         }
       ],
       "content_layer": "body",
-      "label": "field_item",
-      "prov": []
+      "prov": [],
+      "label": "field_item"
     },
     {
       "self_ref": "#/field_items/4",
@@ -2255,8 +2255,8 @@
         }
       ],
       "content_layer": "body",
-      "label": "field_item",
-      "prov": []
+      "prov": [],
+      "label": "field_item"
     },
     {
       "self_ref": "#/field_items/5",
@@ -2272,8 +2272,8 @@
         }
       ],
       "content_layer": "body",
-      "label": "field_item",
-      "prov": []
+      "prov": [],
+      "label": "field_item"
     },
     {
       "self_ref": "#/field_items/6",
@@ -2289,8 +2289,8 @@
         }
       ],
       "content_layer": "body",
-      "label": "field_item",
-      "prov": []
+      "prov": [],
+      "label": "field_item"
     },
     {
       "self_ref": "#/field_items/7",
@@ -2306,8 +2306,8 @@
         }
       ],
       "content_layer": "body",
-      "label": "field_item",
-      "prov": []
+      "prov": [],
+      "label": "field_item"
     },
     {
       "self_ref": "#/field_items/8",
@@ -2323,8 +2323,8 @@
         }
       ],
       "content_layer": "body",
-      "label": "field_item",
-      "prov": []
+      "prov": [],
+      "label": "field_item"
     },
     {
       "self_ref": "#/field_items/9",
@@ -2340,8 +2340,8 @@
         }
       ],
       "content_layer": "body",
-      "label": "field_item",
-      "prov": []
+      "prov": [],
+      "label": "field_item"
     }
   ],
   "pages": {

@@ -1,6 +1,6 @@
 {
   "schema_name": "DoclingDocument",
-  "version": "1.13.0",
+  "version": "1.14.0",
   "name": "Document",
   "furniture": {
     "self_ref": "#/furniture",
@@ -35,7 +35,6 @@
       },
       "children": [],
       "content_layer": "furniture",
-      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -52,6 +51,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "Index",
       "text": "Index"
     },
@@ -62,7 +62,6 @@
       },
       "children": [],
       "content_layer": "furniture",
-      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -79,6 +78,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "477",
       "text": "477"
     }
@@ -92,7 +92,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "document_index",
       "prov": [
         {
           "page_no": 1,
@@ -109,6 +108,7 @@
           ]
         }
       ],
+      "label": "document_index",
       "captions": [],
       "references": [],
       "footnotes": [],

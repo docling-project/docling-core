@@ -1,6 +1,6 @@
 {
   "schema_name": "DoclingDocument",
-  "version": "1.13.0",
+  "version": "1.14.0",
   "name": "multi_prov_thread",
   "furniture": {
     "self_ref": "#/furniture",
@@ -29,7 +29,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -60,6 +59,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "This paragraph starts on the left column and continues in the right one.",
       "text": "This paragraph starts on the left column and continues in the right one."
     }

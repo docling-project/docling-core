@@ -14,7 +14,6 @@
                         "children": [],
                         "content_layer": "body",
                         "meta": {},
-                        "label": "picture",
                         "prov": [
                             {
                                 "page_no": 1,
@@ -30,7 +29,8 @@
                                     0
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "picture"
                     }
                 ],
                 "origin": {
@@ -53,7 +53,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 1,
@@ -69,7 +68,8 @@
                                     11
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -95,7 +95,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 1,
@@ -111,7 +110,8 @@
                                     295
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -137,7 +137,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 1,
@@ -153,7 +152,8 @@
                                     50
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -179,7 +179,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 1,
@@ -195,7 +194,8 @@
                                     431
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -222,7 +222,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 1,
@@ -238,7 +237,8 @@
                                     792
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -265,7 +265,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 1,
@@ -281,7 +280,8 @@
                                     488
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -308,7 +308,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 2,
@@ -324,7 +323,8 @@
                                     36
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -351,7 +351,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "list_item",
                         "prov": [
                             {
                                 "page_no": 2,
@@ -367,7 +366,8 @@
                                     78
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "list_item"
                     },
                     {
                         "self_ref": "#/texts/14",
@@ -376,7 +376,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "list_item",
                         "prov": [
                             {
                                 "page_no": 2,
@@ -392,7 +391,8 @@
                                     96
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "list_item"
                     },
                     {
                         "self_ref": "#/texts/15",
@@ -401,7 +401,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "list_item",
                         "prov": [
                             {
                                 "page_no": 2,
@@ -417,7 +416,8 @@
                                     86
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "list_item"
                     },
                     {
                         "self_ref": "#/texts/16",
@@ -426,7 +426,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "list_item",
                         "prov": [
                             {
                                 "page_no": 2,
@@ -442,7 +441,8 @@
                                     47
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "list_item"
                     },
                     {
                         "self_ref": "#/texts/17",
@@ -451,7 +451,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "list_item",
                         "prov": [
                             {
                                 "page_no": 2,
@@ -467,7 +466,8 @@
                                     161
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "list_item"
                     },
                     {
                         "self_ref": "#/texts/18",
@@ -476,7 +476,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "list_item",
                         "prov": [
                             {
                                 "page_no": 2,
@@ -492,7 +491,8 @@
                                     54
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "list_item"
                     }
                 ],
                 "headings": [
@@ -519,7 +519,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 2,
@@ -535,7 +534,8 @@
                                     321
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -562,7 +562,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 2,
@@ -578,7 +577,8 @@
                                     371
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -593,7 +593,7 @@
             }
         },
         {
-            "text": "```\nfrom docling.document_converter import DocumentConverter Large\n```",
+            "text": "```python\nfrom docling.document_converter import DocumentConverter Large\n```",
             "meta": {
                 "schema_name": "docling_core.transforms.chunker.DocMeta",
                 "version": "1.0.0",
@@ -605,7 +605,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "code",
                         "prov": [
                             {
                                 "page_no": 2,
@@ -621,7 +620,8 @@
                                     62
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "code"
                     }
                 ],
                 "headings": [
@@ -636,7 +636,7 @@
             }
         },
         {
-            "text": "```\nsource = \"https://arxiv.org/pdf/2206.01062\" # PDF path or URL converter = DocumentConverter() result = converter.convert_single(source) print(result.render_as_markdown()) # output: \"## DocLayNet: A Human -Annotated Dataset for Document -Layout Analysis [...]\"\n```",
+            "text": "```python\nsource = \"https://arxiv.org/pdf/2206.01062\" # PDF path or URL converter = DocumentConverter() result = converter.convert_single(source) print(result.render_as_markdown()) # output: \"## DocLayNet: A Human -Annotated Dataset for Document -Layout Analysis [...]\"\n```",
             "meta": {
                 "schema_name": "docling_core.transforms.chunker.DocMeta",
                 "version": "1.0.0",
@@ -648,7 +648,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "code",
                         "prov": [
                             {
                                 "page_no": 2,
@@ -664,7 +663,8 @@
                                     259
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "code"
                     }
                 ],
                 "headings": [
@@ -691,7 +691,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 2,
@@ -707,7 +706,8 @@
                                     403
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -734,7 +734,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 2,
@@ -750,7 +749,8 @@
                                     796
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -777,7 +777,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 2,
@@ -793,7 +792,8 @@
                                     487
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -821,7 +821,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "footnote",
                         "prov": [
                             {
                                 "page_no": 2,
@@ -837,7 +836,8 @@
                                     42
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "footnote"
                     }
                 ],
                 "headings": [
@@ -865,7 +865,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "caption",
                         "prov": [
                             {
                                 "page_no": 3,
@@ -881,7 +880,8 @@
                                     134
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "caption"
                     },
                     {
                         "self_ref": "#/pictures/1",
@@ -940,7 +940,6 @@
                         ],
                         "content_layer": "body",
                         "meta": {},
-                        "label": "picture",
                         "prov": [
                             {
                                 "page_no": 3,
@@ -956,7 +955,8 @@
                                     0
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "picture"
                     }
                 ],
                 "headings": [
@@ -984,7 +984,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 3,
@@ -1000,7 +999,8 @@
                                     173
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -1028,7 +1028,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 3,
@@ -1044,7 +1043,8 @@
                                     446
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -1072,7 +1072,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 3,
@@ -1088,7 +1087,8 @@
                                     608
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -1116,7 +1116,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 3,
@@ -1132,7 +1131,8 @@
                                     388
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -1161,7 +1161,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 3,
@@ -1177,7 +1176,8 @@
                                     443
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -1206,7 +1206,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 3,
@@ -1222,7 +1221,8 @@
                                     706
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -1251,7 +1251,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 4,
@@ -1267,7 +1266,8 @@
                                     459
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -1296,7 +1296,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 4,
@@ -1312,7 +1311,8 @@
                                     515
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -1341,7 +1341,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 4,
@@ -1357,7 +1356,8 @@
                                     139
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -1386,7 +1386,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 4,
@@ -1402,7 +1401,8 @@
                                     622
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -1430,7 +1430,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 4,
@@ -1446,7 +1445,8 @@
                                     753
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -1474,7 +1474,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 4,
@@ -1490,7 +1489,8 @@
                                     330
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -1518,7 +1518,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 4,
@@ -1534,7 +1533,8 @@
                                     750
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -1561,7 +1561,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 4,
@@ -1577,7 +1576,8 @@
                                     290
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -1604,7 +1604,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 4,
@@ -1620,7 +1619,8 @@
                                     192
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -1647,7 +1647,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 5,
@@ -1663,7 +1662,8 @@
                                     121
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -1690,7 +1690,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "caption",
                         "prov": [
                             {
                                 "page_no": 5,
@@ -1706,7 +1705,8 @@
                                     383
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "caption"
                     },
                     {
                         "self_ref": "#/tables/0",
@@ -1719,7 +1719,6 @@
                             }
                         ],
                         "content_layer": "body",
-                        "label": "table",
                         "prov": [
                             {
                                 "page_no": 5,
@@ -1735,7 +1734,8 @@
                                     0
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "table"
                     }
                 ],
                 "headings": [
@@ -1762,7 +1762,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 5,
@@ -1778,7 +1777,8 @@
                                     1189
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -1805,7 +1805,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 5,
@@ -1821,7 +1820,8 @@
                                     543
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -1848,7 +1848,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 5,
@@ -1864,7 +1863,8 @@
                                     402
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -1891,7 +1891,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "list_item",
                         "prov": [
                             {
                                 "page_no": 5,
@@ -1907,7 +1906,8 @@
                                     127
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "list_item"
                     },
                     {
                         "self_ref": "#/texts/80",
@@ -1916,7 +1916,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "list_item",
                         "prov": [
                             {
                                 "page_no": 5,
@@ -1932,7 +1931,8 @@
                                     543
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "list_item"
                     }
                 ],
                 "headings": [
@@ -1959,7 +1959,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 6,
@@ -1975,7 +1974,8 @@
                                     331
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -2002,7 +2002,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "list_item",
                         "prov": [
                             {
                                 "page_no": 6,
@@ -2018,7 +2017,8 @@
                                     255
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "list_item"
                     },
                     {
                         "self_ref": "#/texts/84",
@@ -2027,7 +2027,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "list_item",
                         "prov": [
                             {
                                 "page_no": 6,
@@ -2043,7 +2042,8 @@
                                     113
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "list_item"
                     },
                     {
                         "self_ref": "#/texts/85",
@@ -2052,7 +2052,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "list_item",
                         "prov": [
                             {
                                 "page_no": 6,
@@ -2068,7 +2067,8 @@
                                     84
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "list_item"
                     },
                     {
                         "self_ref": "#/texts/86",
@@ -2077,7 +2077,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "list_item",
                         "prov": [
                             {
                                 "page_no": 6,
@@ -2093,7 +2092,8 @@
                                     177
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "list_item"
                     },
                     {
                         "self_ref": "#/texts/87",
@@ -2102,7 +2102,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "list_item",
                         "prov": [
                             {
                                 "page_no": 6,
@@ -2118,7 +2117,8 @@
                                     70
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "list_item"
                     },
                     {
                         "self_ref": "#/texts/88",
@@ -2127,7 +2127,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "list_item",
                         "prov": [
                             {
                                 "page_no": 6,
@@ -2143,7 +2142,8 @@
                                     79
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "list_item"
                     },
                     {
                         "self_ref": "#/texts/89",
@@ -2152,7 +2152,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "list_item",
                         "prov": [
                             {
                                 "page_no": 6,
@@ -2168,7 +2167,8 @@
                                     440
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "list_item"
                     },
                     {
                         "self_ref": "#/texts/90",
@@ -2177,7 +2177,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "list_item",
                         "prov": [
                             {
                                 "page_no": 6,
@@ -2193,7 +2192,8 @@
                                     581
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "list_item"
                     },
                     {
                         "self_ref": "#/texts/91",
@@ -2202,7 +2202,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "list_item",
                         "prov": [
                             {
                                 "page_no": 6,
@@ -2218,7 +2217,8 @@
                                     288
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "list_item"
                     },
                     {
                         "self_ref": "#/texts/92",
@@ -2227,7 +2227,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "list_item",
                         "prov": [
                             {
                                 "page_no": 6,
@@ -2243,7 +2242,8 @@
                                     226
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "list_item"
                     },
                     {
                         "self_ref": "#/texts/93",
@@ -2252,7 +2252,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "list_item",
                         "prov": [
                             {
                                 "page_no": 6,
@@ -2268,7 +2267,8 @@
                                     164
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "list_item"
                     },
                     {
                         "self_ref": "#/texts/94",
@@ -2277,7 +2277,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "list_item",
                         "prov": [
                             {
                                 "page_no": 6,
@@ -2293,7 +2292,8 @@
                                     102
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "list_item"
                     },
                     {
                         "self_ref": "#/texts/95",
@@ -2302,7 +2302,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "list_item",
                         "prov": [
                             {
                                 "page_no": 6,
@@ -2318,7 +2317,8 @@
                                     109
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "list_item"
                     },
                     {
                         "self_ref": "#/texts/96",
@@ -2327,7 +2327,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "list_item",
                         "prov": [
                             {
                                 "page_no": 6,
@@ -2343,7 +2342,8 @@
                                     128
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "list_item"
                     }
                 ],
                 "headings": [
@@ -2370,7 +2370,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 7,
@@ -2386,7 +2385,8 @@
                                     87
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -2413,7 +2413,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 7,
@@ -2429,7 +2428,8 @@
                                     73
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -2456,7 +2456,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 7,
@@ -2472,7 +2471,8 @@
                                     71
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -2499,7 +2499,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 7,
@@ -2515,7 +2514,8 @@
                                     70
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -2542,7 +2542,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 7,
@@ -2558,7 +2557,8 @@
                                     72
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -2585,7 +2585,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 7,
@@ -2601,7 +2600,8 @@
                                     68
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -2628,7 +2628,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 7,
@@ -2644,7 +2643,8 @@
                                     1595
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -2671,7 +2671,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 7,
@@ -2687,7 +2686,8 @@
                                     167
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -2714,7 +2714,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 7,
@@ -2730,7 +2729,8 @@
                                     566
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -2757,7 +2757,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 7,
@@ -2773,7 +2772,8 @@
                                     73
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -2800,7 +2800,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 7,
@@ -2816,7 +2815,8 @@
                                     71
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -2843,7 +2843,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 7,
@@ -2859,7 +2858,8 @@
                                     70
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -2886,7 +2886,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 7,
@@ -2902,7 +2901,8 @@
                                     72
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -2929,7 +2929,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 7,
@@ -2945,7 +2944,8 @@
                                     68
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -2972,7 +2972,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 7,
@@ -2988,7 +2987,8 @@
                                     1594
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -3015,7 +3015,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 7,
@@ -3031,7 +3030,8 @@
                                     170
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -3058,7 +3058,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 7,
@@ -3074,7 +3073,8 @@
                                     397
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -3101,7 +3101,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 7,
@@ -3117,7 +3116,8 @@
                                     168
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -3144,7 +3144,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 7,
@@ -3160,7 +3159,8 @@
                                     84
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -3187,7 +3187,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 7,
@@ -3203,7 +3202,8 @@
                                     90
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -3230,7 +3230,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 7,
@@ -3246,7 +3245,8 @@
                                     374
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -3794,7 +3794,6 @@
                         ],
                         "content_layer": "body",
                         "meta": {},
-                        "label": "picture",
                         "prov": [
                             {
                                 "page_no": 7,
@@ -3810,7 +3809,8 @@
                                     0
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "picture"
                     }
                 ],
                 "headings": [
@@ -4112,7 +4112,6 @@
                         ],
                         "content_layer": "body",
                         "meta": {},
-                        "label": "picture",
                         "prov": [
                             {
                                 "page_no": 7,
@@ -4128,7 +4127,8 @@
                                     0
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "picture"
                     }
                 ],
                 "headings": [
@@ -4155,7 +4155,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 7,
@@ -4171,7 +4170,8 @@
                                     28
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -4198,7 +4198,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 7,
@@ -4214,7 +4213,8 @@
                                     9
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -4381,7 +4381,6 @@
                         ],
                         "content_layer": "body",
                         "meta": {},
-                        "label": "picture",
                         "prov": [
                             {
                                 "page_no": 7,
@@ -4397,7 +4396,8 @@
                                     0
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "picture"
                     }
                 ],
                 "headings": [
@@ -4612,7 +4612,6 @@
                         ],
                         "content_layer": "body",
                         "meta": {},
-                        "label": "picture",
                         "prov": [
                             {
                                 "page_no": 7,
@@ -4628,7 +4627,8 @@
                                     0
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "picture"
                     }
                 ],
                 "headings": [
@@ -4655,7 +4655,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 7,
@@ -4671,7 +4670,8 @@
                                     84
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -4698,7 +4698,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 7,
@@ -4714,7 +4713,8 @@
                                     90
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -4741,7 +4741,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 7,
@@ -4757,7 +4756,8 @@
                                     374
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -4784,7 +4784,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 7,
@@ -4800,7 +4799,8 @@
                                     14
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -4827,7 +4827,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 7,
@@ -4843,7 +4842,8 @@
                                     1026
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -4870,7 +4870,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 8,
@@ -4886,7 +4885,8 @@
                                     130
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -4913,7 +4913,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 8,
@@ -4929,7 +4928,8 @@
                                     489
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -4956,7 +4956,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "table",
                         "prov": [
                             {
                                 "page_no": 8,
@@ -4972,7 +4971,8 @@
                                     0
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "table"
                     }
                 ],
                 "headings": [
@@ -4999,7 +4999,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 8,
@@ -5015,7 +5014,8 @@
                                     1252
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -5042,7 +5042,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 8,
@@ -5058,7 +5057,8 @@
                                     584
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -5086,7 +5086,6 @@
                         "children": [],
                         "content_layer": "body",
                         "meta": {},
-                        "label": "picture",
                         "prov": [
                             {
                                 "page_no": 8,
@@ -5102,7 +5101,8 @@
                                     0
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "picture"
                     }
                 ],
                 "headings": [
@@ -5129,7 +5129,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 8,
@@ -5145,7 +5144,8 @@
                                     15
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -5172,7 +5172,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 8,
@@ -5188,7 +5187,8 @@
                                     40
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -5216,7 +5216,6 @@
                         "children": [],
                         "content_layer": "body",
                         "meta": {},
-                        "label": "picture",
                         "prov": [
                             {
                                 "page_no": 8,
@@ -5232,7 +5231,8 @@
                                     0
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "picture"
                     }
                 ],
                 "headings": [
@@ -5259,7 +5259,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 8,
@@ -5275,7 +5274,8 @@
                                     322
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -5302,7 +5302,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 8,
@@ -5318,7 +5317,8 @@
                                     102
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -5345,7 +5345,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 8,
@@ -5361,7 +5360,8 @@
                                     397
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -5388,7 +5388,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 8,
@@ -5404,7 +5403,8 @@
                                     1146
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -5431,7 +5431,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 8,
@@ -5447,7 +5446,8 @@
                                     21
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -5474,7 +5474,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 8,
@@ -5490,7 +5489,8 @@
                                     10
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -5517,7 +5517,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 8,
@@ -5533,7 +5532,8 @@
                                     393
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -5560,7 +5560,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 9,
@@ -5576,7 +5575,8 @@
                                     48
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -5603,7 +5603,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 9,
@@ -5619,7 +5618,8 @@
                                     81
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -5646,7 +5646,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 9,
@@ -5662,7 +5661,8 @@
                                     123
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -5689,7 +5689,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 9,
@@ -5705,7 +5704,8 @@
                                     99
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -5732,7 +5732,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 9,
@@ -5748,7 +5747,8 @@
                                     124
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -5780,7 +5780,6 @@
                         ],
                         "content_layer": "body",
                         "meta": {},
-                        "label": "picture",
                         "prov": [
                             {
                                 "page_no": 9,
@@ -5796,7 +5795,8 @@
                                     0
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "picture"
                     }
                 ],
                 "headings": [
@@ -6302,7 +6302,6 @@
                         ],
                         "content_layer": "body",
                         "meta": {},
-                        "label": "picture",
                         "prov": [
                             {
                                 "page_no": 9,
@@ -6318,7 +6317,8 @@
                                     0
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "picture"
                     }
                 ],
                 "headings": [
@@ -6333,7 +6333,7 @@
             }
         },
         {
-            "text": "Caption, Count.Count = 22524. Caption, % of Total.Train = 2.04. Caption, % of Total.Test = 1.77. Caption, % of Total.Val = 2.32. Caption, triple inter-annotator mAP @ 0.5-0.95 (%).All = 84-89. Caption, triple inter-annotator mAP @ 0.5-0.95 (%).Fin = 40-61. Caption, triple inter-annotator mAP @ 0.5-0.95 (%).Man = 86-92. Caption, triple inter-annotator mAP @ 0.5-0.95 (%).Sci = 94-99. Caption, triple inter-annotator mAP @ 0.5-0.95 (%).Law = 95-99. Caption, triple inter-annotator mAP @ 0.5-0.95 (%).Pat = 69-78. Caption, triple inter-annotator mAP @ 0.5-0.95 (%).Ten = n/a. Footnote, Count.Count = 6318. Footnote, % of Total.Train = 0.60. Footnote, % of Total.Test = 0.31. Footnote, % of Total.Val = 0.58. Footnote, triple inter-annotator mAP @ 0.5-0.95 (%).All = 83-91. Footnote, triple inter-annotator mAP @ 0.5-0.95 (%).Fin = n/a. Footnote, triple inter-annotator mAP @ 0.5-0.95 (%).Man = 100. Footnote, triple inter-annotator mAP @ 0.5-0.95 (%).Sci = 62-88. Footnote, triple inter-annotator mAP @ 0.5-0.95 (%).Law = 85-94. Footnote, triple inter-annotator mAP @ 0.5-0.95 (%).Pat = n/a. Footnote, triple inter-annotator mAP @ 0.5-0.95 (%).Ten = 82-97. Formula, Count.Count = 25027. Formula, % of Total.Train = 2.25. Formula, % of Total.Test = 1.90. Formula, % of Total.Val = 2.96. Formula, triple inter-annotator mAP @ 0.5-0.95 (%).All = 83-85. Formula, triple inter-annotator mAP @ 0.5-0.95 (%).Fin = n/a. Formula, triple inter-annotator mAP @ 0.5-0.95 (%).Man = n/a. Formula, triple inter-annotator mAP @ 0.5-0.95 (%).Sci = 84-87. Formula, triple inter-annotator mAP @ 0.5-0.95 (%).Law = 86-96. Formula, triple inter-annotator mAP @ 0.5-0.95 (%).Pat = n/a. Formula, triple inter-annotator mAP @ 0.5-0.95 (%).Ten = n/a. List-item, Count.Count = 185660. List-item, % of Total.Train = 17.19. List-item, % of Total.Test = 13.34. List-item, % of Total.Val = 15.82. List-item, triple inter-annotator mAP @ 0.5-0.95 (%).All = 87-88. List-item, triple inter-annotator mAP @ 0.5-0.95 (%).Fin = 74-83. List-item, triple inter-annotator mAP @ 0.5-0.95 (%).Man = 90-92. List-item, triple inter-annotator mAP @ 0.5-0.95 (%).Sci = 97-97. List-item, triple inter-annotator mAP @ 0.5-0.95 (%).Law = 81-85. List-item, triple inter-annotator mAP @ 0.5-0.95 (%).Pat = 75-88. List-item, triple inter-annotator mAP @ 0.5-0.95 (%).Ten = 93-95. Page-footer, Count.Count = 70878. Page-footer, % of Total.Train = 6.51. Page-footer, % of Total.Test = 5.58. Page-footer, % of Total.Val = 6.00. Page-footer, triple inter-annotator mAP @ 0.5-0.95 (%).All = 93-94. Page-footer, triple inter-annotator mAP @ 0.5-0.95 (%).Fin = 88-90. Page-footer, triple inter-annotator mAP @ 0.5-0.95 (%).Man = 95-96. Page-footer, triple inter-annotator mAP @ 0.5-0.95 (%).Sci = 100. Page-footer, triple inter-annotator mAP @ 0.5-0.95 (%).Law = 92-97. Page-footer, triple inter-annotator mAP @ 0.5-0.95 (%).Pat = 100. Page-footer, triple inter-annotator mAP @ 0.5-0.95 (%).Ten = 96-98. Page-header, Count.Count = 58022. Page-header, % of Total.Train = 5.10. Page-header, % of Total.Test = 6.70. Page-header, % of Total.Val = 5.06. Page-header, triple inter-annotator mAP @ 0.5-0.95 (%).All = 85-89. Page-header, triple inter-annotator mAP @ 0.5-0.95 (%).Fin = 66-76. Page-header, triple inter-annotator mAP @ 0.5-0.95 (%).Man = 90-94. Page-header, triple inter-annotator mAP @ 0.5-0.95 (%).Sci = 98-100. Page-header, triple inter-annotator mAP @ 0.5-0.95 (%).Law = 91-92. Page-header, triple inter-annotator mAP @ 0.5-0.95 (%).Pat = 97-99. Page-header, triple inter-annotator mAP @ 0.5-0.95 (%).Ten = 81-86. Picture, Count.Count = 45976. Picture, % of Total.Train = 4.21. Picture, % of Total.Test = 2.78. Picture, % of Total.Val = 5.31. Picture, triple inter-annotator mAP @ 0.5-0.95 (%).All = 69-71. Picture, triple inter-annotator mAP @ 0.5-0.95 (%).Fin = 56-59. Picture, triple inter-annotator mAP @ 0.5-0.95 (%).Man = 82-86. Picture, triple inter-annotator mAP @ 0.5-0.95 (%).Sci = 69-82. Picture, triple inter-annotator mAP @ 0.5-0.95 (%).Law = 80-95. Picture, triple inter-annotator mAP @ 0.5-0.95 (%).Pat = 66-71. Picture, triple inter-annotator mAP @ 0.5-0.95 (%).Ten = 59-76. Section-header, Count.Count = 142884. Section-header, % of Total.Train = 12.60. Section-header, % of Total.Test = 15.77. Section-header, % of Total.Val = 12.85. Section-header, triple inter-annotator mAP @ 0.5-0.95 (%).All = 83-84. Section-header, triple inter-annotator mAP @ 0.5-0.95 (%).Fin = 76-81. Section-header, triple inter-annotator mAP @ 0.5-0.95 (%).Man = 90-92. Section-header, triple inter-annotator mAP @ 0.5-0.95 (%).Sci = 94-95. Section-header, triple inter-annotator mAP @ 0.5-0.95 (%).Law = 87-94. Section-header, triple inter-annotator mAP @ 0.5-0.95 (%).Pat = 69-73. Section-header, triple inter-annotator mAP @ 0.5-0.95 (%).Ten = 78-86. Table, Count.Count = 34733. Table, % of Total.Train = 3.20. Table, % of Total.Test = 2.27. Table, % of Total.Val = 3.60. Table, triple inter-annotator mAP @ 0.5-0.95 (%).All = 77-81. Table, triple inter-annotator mAP @ 0.5-0.95 (%).Fin = 75-80. Table, triple inter-annotator mAP @ 0.5-0.95 (%).Man = 83-86. Table, triple inter-annotator mAP @ 0.5-0.95 (%).Sci = 98-99. Table, triple inter-annotator mAP @ 0.5-0.95 (%).Law = 58-80. Table, triple inter-annotator mAP @ 0.5-0.95 (%).Pat = 79-84. Table, triple inter-annotator mAP @ 0.5-0.95 (%).Ten = 70-85. Text, Count.Count = 510377. Text, % of Total.Train = 45.82. Text, % of Total.Test = 49.28. Text, % of Total.Val = 45.00. Text, triple inter-annotator mAP @ 0.5-0.95 (%).All = 84-86. Text, triple inter-annotator mAP @ 0.5-0.95 (%).Fin = 81-86. Text, triple inter-annotator mAP @ 0.5-0.95 (%).Man = 88-93. Text, triple inter-annotator mAP @ 0.5-0.95 (%).Sci = 89-93. Text, triple inter-annotator mAP @ 0.5-0.95 (%).Law = 87-92. Text, triple inter-annotator mAP @ 0.5-0.95 (%).Pat = 71-79. Text, triple inter-annotator mAP @ 0.5-0.95 (%).Ten = 87-95. Title, Count.Count = 5071. Title, % of Total.Train = 0.47. Title, % of Total.Test = 0.30. Title, % of Total.Val = 0.50. Title, triple inter-annotator mAP @ 0.5-0.95 (%).All = 60-72. Title, triple inter-annotator mAP @ 0.5-0.95 (%).Fin = 24-63. Title, triple inter-annotator mAP @ 0.5-0.95 (%).Man = 50-63. Title, triple inter-annotator mAP @ 0.5-0.95 (%).Sci = 94-100. Title, triple inter-annotator mAP @ 0.5-0.95 (%).Law = 82-96. Title, triple inter-annotator mAP @ 0.5-0.95 (%).Pat = 68-79. Title, triple inter-annotator mAP @ 0.5-0.95 (%).Ten = 24-56. Total, Count.Count = 1107470. Total, % of Total.Train = 941123. Total, % of Total.Test = 99816. Total, % of Total.Val = 66531. Total, triple inter-annotator mAP @ 0.5-0.95 (%).All = 82-83. Total, triple inter-annotator mAP @ 0.5-0.95 (%).Fin = 71-74. Total, triple inter-annotator mAP @ 0.5-0.95 (%).Man = 79-81. Total, triple inter-annotator mAP @ 0.5-0.95 (%).Sci = 89-94. Total, triple inter-annotator mAP @ 0.5-0.95 (%).Law = 86-91. Total, triple inter-annotator mAP @ 0.5-0.95 (%).Pat = 71-76. Total, triple inter-annotator mAP @ 0.5-0.95 (%).Ten = 68-85",
+            "text": "Caption, Count = 22524. Caption, % of Total.Train = 2.04. Caption, % of Total.Test = 1.77. Caption, % of Total.Val = 2.32. Caption, triple inter-annotator mAP @ 0.5-0.95 (%).All = 84-89. Caption, triple inter-annotator mAP @ 0.5-0.95 (%).Fin = 40-61. Caption, triple inter-annotator mAP @ 0.5-0.95 (%).Man = 86-92. Caption, triple inter-annotator mAP @ 0.5-0.95 (%).Sci = 94-99. Caption, triple inter-annotator mAP @ 0.5-0.95 (%).Law = 95-99. Caption, triple inter-annotator mAP @ 0.5-0.95 (%).Pat = 69-78. Caption, triple inter-annotator mAP @ 0.5-0.95 (%).Ten = n/a. Footnote, Count = 6318. Footnote, % of Total.Train = 0.60. Footnote, % of Total.Test = 0.31. Footnote, % of Total.Val = 0.58. Footnote, triple inter-annotator mAP @ 0.5-0.95 (%).All = 83-91. Footnote, triple inter-annotator mAP @ 0.5-0.95 (%).Fin = n/a. Footnote, triple inter-annotator mAP @ 0.5-0.95 (%).Man = 100. Footnote, triple inter-annotator mAP @ 0.5-0.95 (%).Sci = 62-88. Footnote, triple inter-annotator mAP @ 0.5-0.95 (%).Law = 85-94. Footnote, triple inter-annotator mAP @ 0.5-0.95 (%).Pat = n/a. Footnote, triple inter-annotator mAP @ 0.5-0.95 (%).Ten = 82-97. Formula, Count = 25027. Formula, % of Total.Train = 2.25. Formula, % of Total.Test = 1.90. Formula, % of Total.Val = 2.96. Formula, triple inter-annotator mAP @ 0.5-0.95 (%).All = 83-85. Formula, triple inter-annotator mAP @ 0.5-0.95 (%).Fin = n/a. Formula, triple inter-annotator mAP @ 0.5-0.95 (%).Man = n/a. Formula, triple inter-annotator mAP @ 0.5-0.95 (%).Sci = 84-87. Formula, triple inter-annotator mAP @ 0.5-0.95 (%).Law = 86-96. Formula, triple inter-annotator mAP @ 0.5-0.95 (%).Pat = n/a. Formula, triple inter-annotator mAP @ 0.5-0.95 (%).Ten = n/a. List-item, Count = 185660. List-item, % of Total.Train = 17.19. List-item, % of Total.Test = 13.34. List-item, % of Total.Val = 15.82. List-item, triple inter-annotator mAP @ 0.5-0.95 (%).All = 87-88. List-item, triple inter-annotator mAP @ 0.5-0.95 (%).Fin = 74-83. List-item, triple inter-annotator mAP @ 0.5-0.95 (%).Man = 90-92. List-item, triple inter-annotator mAP @ 0.5-0.95 (%).Sci = 97-97. List-item, triple inter-annotator mAP @ 0.5-0.95 (%).Law = 81-85. List-item, triple inter-annotator mAP @ 0.5-0.95 (%).Pat = 75-88. List-item, triple inter-annotator mAP @ 0.5-0.95 (%).Ten = 93-95. Page-footer, Count = 70878. Page-footer, % of Total.Train = 6.51. Page-footer, % of Total.Test = 5.58. Page-footer, % of Total.Val = 6.00. Page-footer, triple inter-annotator mAP @ 0.5-0.95 (%).All = 93-94. Page-footer, triple inter-annotator mAP @ 0.5-0.95 (%).Fin = 88-90. Page-footer, triple inter-annotator mAP @ 0.5-0.95 (%).Man = 95-96. Page-footer, triple inter-annotator mAP @ 0.5-0.95 (%).Sci = 100. Page-footer, triple inter-annotator mAP @ 0.5-0.95 (%).Law = 92-97. Page-footer, triple inter-annotator mAP @ 0.5-0.95 (%).Pat = 100. Page-footer, triple inter-annotator mAP @ 0.5-0.95 (%).Ten = 96-98. Page-header, Count = 58022. Page-header, % of Total.Train = 5.10. Page-header, % of Total.Test = 6.70. Page-header, % of Total.Val = 5.06. Page-header, triple inter-annotator mAP @ 0.5-0.95 (%).All = 85-89. Page-header, triple inter-annotator mAP @ 0.5-0.95 (%).Fin = 66-76. Page-header, triple inter-annotator mAP @ 0.5-0.95 (%).Man = 90-94. Page-header, triple inter-annotator mAP @ 0.5-0.95 (%).Sci = 98-100. Page-header, triple inter-annotator mAP @ 0.5-0.95 (%).Law = 91-92. Page-header, triple inter-annotator mAP @ 0.5-0.95 (%).Pat = 97-99. Page-header, triple inter-annotator mAP @ 0.5-0.95 (%).Ten = 81-86. Picture, Count = 45976. Picture, % of Total.Train = 4.21. Picture, % of Total.Test = 2.78. Picture, % of Total.Val = 5.31. Picture, triple inter-annotator mAP @ 0.5-0.95 (%).All = 69-71. Picture, triple inter-annotator mAP @ 0.5-0.95 (%).Fin = 56-59. Picture, triple inter-annotator mAP @ 0.5-0.95 (%).Man = 82-86. Picture, triple inter-annotator mAP @ 0.5-0.95 (%).Sci = 69-82. Picture, triple inter-annotator mAP @ 0.5-0.95 (%).Law = 80-95. Picture, triple inter-annotator mAP @ 0.5-0.95 (%).Pat = 66-71. Picture, triple inter-annotator mAP @ 0.5-0.95 (%).Ten = 59-76. Section-header, Count = 142884. Section-header, % of Total.Train = 12.60. Section-header, % of Total.Test = 15.77. Section-header, % of Total.Val = 12.85. Section-header, triple inter-annotator mAP @ 0.5-0.95 (%).All = 83-84. Section-header, triple inter-annotator mAP @ 0.5-0.95 (%).Fin = 76-81. Section-header, triple inter-annotator mAP @ 0.5-0.95 (%).Man = 90-92. Section-header, triple inter-annotator mAP @ 0.5-0.95 (%).Sci = 94-95. Section-header, triple inter-annotator mAP @ 0.5-0.95 (%).Law = 87-94. Section-header, triple inter-annotator mAP @ 0.5-0.95 (%).Pat = 69-73. Section-header, triple inter-annotator mAP @ 0.5-0.95 (%).Ten = 78-86. Table, Count = 34733. Table, % of Total.Train = 3.20. Table, % of Total.Test = 2.27. Table, % of Total.Val = 3.60. Table, triple inter-annotator mAP @ 0.5-0.95 (%).All = 77-81. Table, triple inter-annotator mAP @ 0.5-0.95 (%).Fin = 75-80. Table, triple inter-annotator mAP @ 0.5-0.95 (%).Man = 83-86. Table, triple inter-annotator mAP @ 0.5-0.95 (%).Sci = 98-99. Table, triple inter-annotator mAP @ 0.5-0.95 (%).Law = 58-80. Table, triple inter-annotator mAP @ 0.5-0.95 (%).Pat = 79-84. Table, triple inter-annotator mAP @ 0.5-0.95 (%).Ten = 70-85. Text, Count = 510377. Text, % of Total.Train = 45.82. Text, % of Total.Test = 49.28. Text, % of Total.Val = 45.00. Text, triple inter-annotator mAP @ 0.5-0.95 (%).All = 84-86. Text, triple inter-annotator mAP @ 0.5-0.95 (%).Fin = 81-86. Text, triple inter-annotator mAP @ 0.5-0.95 (%).Man = 88-93. Text, triple inter-annotator mAP @ 0.5-0.95 (%).Sci = 89-93. Text, triple inter-annotator mAP @ 0.5-0.95 (%).Law = 87-92. Text, triple inter-annotator mAP @ 0.5-0.95 (%).Pat = 71-79. Text, triple inter-annotator mAP @ 0.5-0.95 (%).Ten = 87-95. Title, Count = 5071. Title, % of Total.Train = 0.47. Title, % of Total.Test = 0.30. Title, % of Total.Val = 0.50. Title, triple inter-annotator mAP @ 0.5-0.95 (%).All = 60-72. Title, triple inter-annotator mAP @ 0.5-0.95 (%).Fin = 24-63. Title, triple inter-annotator mAP @ 0.5-0.95 (%).Man = 50-63. Title, triple inter-annotator mAP @ 0.5-0.95 (%).Sci = 94-100. Title, triple inter-annotator mAP @ 0.5-0.95 (%).Law = 82-96. Title, triple inter-annotator mAP @ 0.5-0.95 (%).Pat = 68-79. Title, triple inter-annotator mAP @ 0.5-0.95 (%).Ten = 24-56. Total, Count = 1107470. Total, % of Total.Train = 941123. Total, % of Total.Test = 99816. Total, % of Total.Val = 66531. Total, triple inter-annotator mAP @ 0.5-0.95 (%).All = 82-83. Total, triple inter-annotator mAP @ 0.5-0.95 (%).Fin = 71-74. Total, triple inter-annotator mAP @ 0.5-0.95 (%).Man = 79-81. Total, triple inter-annotator mAP @ 0.5-0.95 (%).Sci = 89-94. Total, triple inter-annotator mAP @ 0.5-0.95 (%).Law = 86-91. Total, triple inter-annotator mAP @ 0.5-0.95 (%).Pat = 71-76. Total, triple inter-annotator mAP @ 0.5-0.95 (%).Ten = 68-85",
             "meta": {
                 "schema_name": "docling_core.transforms.chunker.DocMeta",
                 "version": "1.0.0",
@@ -6345,7 +6345,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "table",
                         "prov": [
                             {
                                 "page_no": 9,
@@ -6361,7 +6360,8 @@
                                     0
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "table"
                     }
                 ],
                 "headings": [
@@ -6393,7 +6393,6 @@
                         ],
                         "content_layer": "body",
                         "meta": {},
-                        "label": "picture",
                         "prov": [
                             {
                                 "page_no": 9,
@@ -6409,7 +6408,8 @@
                                     0
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "picture"
                     }
                 ],
                 "headings": [
@@ -6436,7 +6436,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 9,
@@ -6452,7 +6451,8 @@
                                     46
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -6479,7 +6479,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 9,
@@ -6509,7 +6508,8 @@
                                     294
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -6536,7 +6536,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 9,
@@ -6552,7 +6551,8 @@
                                     54
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -7205,7 +7205,6 @@
                         ],
                         "content_layer": "body",
                         "meta": {},
-                        "label": "picture",
                         "prov": [
                             {
                                 "page_no": 9,
@@ -7221,7 +7220,8 @@
                                     0
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "picture"
                     }
                 ],
                 "headings": [
@@ -7248,7 +7248,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "table",
                         "prov": [
                             {
                                 "page_no": 9,
@@ -7264,7 +7263,8 @@
                                     0
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "table"
                     }
                 ],
                 "headings": [
@@ -7291,7 +7291,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 9,
@@ -7307,7 +7306,8 @@
                                     1
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -7334,7 +7334,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 9,
@@ -7350,7 +7349,8 @@
                                     1
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -7377,7 +7377,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 9,
@@ -7393,7 +7392,8 @@
                                     19
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -7420,7 +7420,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 9,
@@ -7436,7 +7435,8 @@
                                     20
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -7463,7 +7463,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 9,
@@ -7479,7 +7478,8 @@
                                     1
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -7506,7 +7506,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 9,
@@ -7522,7 +7521,8 @@
                                     5
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -7549,7 +7549,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 9,
@@ -7579,7 +7578,8 @@
                                     9
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -7606,7 +7606,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 9,
@@ -7622,7 +7621,8 @@
                                     1
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -7649,7 +7649,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 9,
@@ -7665,7 +7664,8 @@
                                     68
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -7892,7 +7892,6 @@
                         ],
                         "content_layer": "body",
                         "meta": {},
-                        "label": "picture",
                         "prov": [
                             {
                                 "page_no": 9,
@@ -7908,7 +7907,8 @@
                                     0
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "picture"
                     }
                 ],
                 "headings": [
@@ -7935,7 +7935,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 9,
@@ -7965,7 +7964,8 @@
                                     131
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -7992,7 +7992,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 9,
@@ -8022,7 +8021,8 @@
                                     130
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -8049,7 +8049,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 9,
@@ -8079,7 +8078,8 @@
                                     100
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -8106,7 +8106,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 9,
@@ -8136,7 +8135,8 @@
                                     15
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -8163,7 +8163,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 9,
@@ -8193,7 +8192,8 @@
                                     50
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -8220,7 +8220,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 9,
@@ -8236,7 +8235,8 @@
                                     69
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -8263,7 +8263,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 9,
@@ -8279,7 +8278,8 @@
                                     40
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -8306,7 +8306,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 9,
@@ -8322,7 +8321,8 @@
                                     18
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -8349,7 +8349,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 9,
@@ -8365,7 +8364,8 @@
                                     6
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -8392,7 +8392,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 9,
@@ -8408,7 +8407,8 @@
                                     11
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -8435,7 +8435,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "caption",
                         "prov": [
                             {
                                 "page_no": 9,
@@ -8451,7 +8450,8 @@
                                     733
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "caption"
                     }
                 ],
                 "headings": [
@@ -8478,7 +8478,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 9,
@@ -8508,7 +8507,8 @@
                                     41
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -8535,7 +8535,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 9,
@@ -8551,7 +8550,8 @@
                                     1
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -8578,7 +8578,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 9,
@@ -8594,7 +8593,8 @@
                                     7
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [

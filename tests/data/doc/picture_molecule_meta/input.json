@@ -1,6 +1,6 @@
 {
   "schema_name": "DoclingDocument",
-  "version": "1.13.0",
+  "version": "1.14.0",
   "name": "picture_molecule_meta",
   "furniture": {
     "self_ref": "#/furniture",
@@ -170,8 +170,8 @@
         },
         "my_corp__note": "custom field on picture meta"
       },
-      "label": "picture",
       "prov": [],
+      "label": "picture",
       "captions": [],
       "references": [],
       "footnotes": [],

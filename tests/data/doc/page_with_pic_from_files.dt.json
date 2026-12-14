@@ -1,6 +1,6 @@
 {
   "schema_name": "DoclingDocument",
-  "version": "1.13.0",
+  "version": "1.14.0",
   "name": "Document",
   "furniture": {
     "self_ref": "#/furniture",
@@ -100,7 +100,6 @@
       },
       "children": [],
       "content_layer": "furniture",
-      "label": "page_header",
       "prov": [
         {
           "page_no": 1,
@@ -117,6 +116,7 @@
           ]
         }
       ],
+      "label": "page_header",
       "orig": "Optimized Table Tokenization for Table Structure Recognition",
       "text": "Optimized Table Tokenization for Table Structure Recognition"
     },
@@ -127,7 +127,6 @@
       },
       "children": [],
       "content_layer": "furniture",
-      "label": "page_header",
       "prov": [
         {
           "page_no": 1,
@@ -144,6 +143,7 @@
           ]
         }
       ],
+      "label": "page_header",
       "orig": "7",
       "text": "7"
     },
@@ -154,7 +154,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "caption",
       "prov": [
         {
           "page_no": 1,
@@ -171,6 +170,7 @@
           ]
         }
       ],
+      "label": "caption",
       "orig": "Fig. 3. OTSL description of table structure: A - table example; B - graphical representation of table structure; C - mapping structure on a grid; D - OTSL structure encoding; E - explanation on cell encoding",
       "text": "Fig. 3. OTSL description of table structure: A - table example; B - graphical representation of table structure; C - mapping structure on a grid; D - OTSL structure encoding; E - explanation on cell encoding"
     },
@@ -181,7 +181,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "section_header",
       "prov": [
         {
           "page_no": 1,
@@ -198,6 +197,7 @@
           ]
         }
       ],
+      "label": "section_header",
       "orig": "4.2 Language Syntax",
       "text": "4.2 Language Syntax",
       "level": 1
@@ -209,7 +209,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -226,6 +225,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "The OTSL representation follows these syntax rules:",
       "text": "The OTSL representation follows these syntax rules:"
     },
@@ -236,7 +236,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "list_item",
       "prov": [
         {
           "page_no": 1,
@@ -253,6 +252,7 @@
           ]
         }
       ],
+      "label": "list_item",
       "orig": "1. Left-looking cell rule: The left neighbour of an \"L\" cell must be either another \"L\" cell or a \"C\" cell.",
       "text": "1. Left-looking cell rule: The left neighbour of an \"L\" cell must be either another \"L\" cell or a \"C\" cell.",
       "enumerated": false,
@@ -265,7 +265,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "list_item",
       "prov": [
         {
           "page_no": 1,
@@ -282,6 +281,7 @@
           ]
         }
       ],
+      "label": "list_item",
       "orig": "2. Up-looking cell rule: The upper neighbour of a \"U\" cell must be either another \"U\" cell or a \"C\" cell.",
       "text": "2. Up-looking cell rule: The upper neighbour of a \"U\" cell must be either another \"U\" cell or a \"C\" cell.",
       "enumerated": false,
@@ -294,7 +294,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "list_item",
       "prov": [
         {
           "page_no": 1,
@@ -311,6 +310,7 @@
           ]
         }
       ],
+      "label": "list_item",
       "orig": "3. Cross cell rule:",
       "text": "3. Cross cell rule:",
       "enumerated": false,
@@ -323,7 +323,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -340,6 +339,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "The left neighbour of an \"X\" cell must be either another \"X\" cell or a \"U\" cell, and the upper neighbour of an \"X\" cell must be either another \"X\" cell or an \"L\" cell.",
       "text": "The left neighbour of an \"X\" cell must be either another \"X\" cell or a \"U\" cell, and the upper neighbour of an \"X\" cell must be either another \"X\" cell or an \"L\" cell."
     },
@@ -350,7 +350,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "list_item",
       "prov": [
         {
           "page_no": 1,
@@ -367,6 +366,7 @@
           ]
         }
       ],
+      "label": "list_item",
       "orig": "4. First row rule: Only \"L\" cells and \"C\" cells are allowed in the first row.",
       "text": "4. First row rule: Only \"L\" cells and \"C\" cells are allowed in the first row.",
       "enumerated": false,
@@ -379,7 +379,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "list_item",
       "prov": [
         {
           "page_no": 1,
@@ -396,6 +395,7 @@
           ]
         }
       ],
+      "label": "list_item",
       "orig": "5. First column rule: Only \"U\" cells and \"C\" cells are allowed in the first column.",
       "text": "5. First column rule: Only \"U\" cells and \"C\" cells are allowed in the first column.",
       "enumerated": false,
@@ -408,7 +408,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "list_item",
       "prov": [
         {
           "page_no": 1,
@@ -425,6 +424,7 @@
           ]
         }
       ],
+      "label": "list_item",
       "orig": "6. Rectangular rule: The table representation is always rectangular - all rows must have an equal number of tokens, terminated with \"NL\" token.",
       "text": "6. Rectangular rule: The table representation is always rectangular - all rows must have an equal number of tokens, terminated with \"NL\" token.",
       "enumerated": false,
@@ -437,7 +437,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -454,6 +453,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "The application of these rules gives OTSL a set of unique properties. First of all, the OTSL enforces a strictly rectangular structure representation, where every new-line token starts a new row. As a consequence, all rows and all columns have exactly the same number of tokens, irrespective of cell spans. Secondly, the OTSL representation is unambiguous: Every table structure is represented in one way. In this representation every table cell corresponds to a \"C\"-cell token, which in case of spans is always located in the top-left corner of the table cell definition. Third, OTSL syntax rules are only backward-looking. As a consequence, every predicted token can be validated straight during sequence generation by looking at the previously predicted sequence. As such, OTSL can guarantee that every predicted sequence is syntactically valid.",
       "text": "The application of these rules gives OTSL a set of unique properties. First of all, the OTSL enforces a strictly rectangular structure representation, where every new-line token starts a new row. As a consequence, all rows and all columns have exactly the same number of tokens, irrespective of cell spans. Secondly, the OTSL representation is unambiguous: Every table structure is represented in one way. In this representation every table cell corresponds to a \"C\"-cell token, which in case of spans is always located in the top-left corner of the table cell definition. Third, OTSL syntax rules are only backward-looking. As a consequence, every predicted token can be validated straight during sequence generation by looking at the previously predicted sequence. As such, OTSL can guarantee that every predicted sequence is syntactically valid."
     },
@@ -464,7 +464,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -481,6 +480,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "These characteristics can be easily learned by sequence generator networks, as we demonstrate further below. We find strong indications that this pattern",
       "text": "These characteristics can be easily learned by sequence generator networks, as we demonstrate further below. We find strong indications that this pattern"
     }
@@ -504,7 +504,6 @@
           ]
         }
       },
-      "label": "picture",
       "prov": [
         {
           "page_no": 1,
@@ -521,6 +520,7 @@
           ]
         }
       ],
+      "label": "picture",
       "captions": [
         {
           "$ref": "#/texts/2"

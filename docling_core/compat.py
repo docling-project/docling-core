@@ -194,28 +194,71 @@ def list_projectors() -> list[tuple[int, int]]:
 # ---------------------------------------------------------------------------
 # Projectors — one per schema minor bump within docling-core v2.x
 # ---------------------------------------------------------------------------
-# These cover every schema version step from the current schema down
+# These cover every schema version step from the current schema (1.14) down
 # to the oldest v2.x schema (1.5).  Each projector represents the *minimal*
 # structural downgrade that allows an old client's Pydantic model to parse
 # the serialised dict without error.  Full semantic fidelity is not always
 # possible; the goal is a document that validates rather than crashes.
 
-# --- 1.13 → 1.12 ----------------------------------------------------------
-# Schema 1.13: optional layout provenance on groups, body and furniture.
-# Downgrade strategy: drop "prov" from body, furniture and every group; content
+# --- 1.14 → 1.13 ----------------------------------------------------------
+# Schema 1.14: optional layout provenance on groups and the body root.
+# Downgrade strategy: drop "prov" from the body and every group; content
 # provenance and hierarchy are untouched.
 # ---------------------------------------------------------------------------
 
 
-@register_projector(from_minor=13, to_minor=12)
-def _project_1_13_to_1_12(data: dict) -> dict:
+@register_projector(from_minor=14, to_minor=13)
+def _project_1_14_to_1_13(data: dict) -> dict:
     """Strip group provenance while preserving content provenance and hierarchy."""
     data = dict(data)
-    for key in ("body", "furniture"):
-        if key in data:
-            data[key] = {k: v for k, v in data[key].items() if k != "prov"}
+    if "body" in data:
+        data["body"] = {k: v for k, v in data["body"].items() if k != "prov"}
     if "groups" in data:
         data["groups"] = [{k: v for k, v in group.items() if k != "prov"} for group in data["groups"]]
+    data["version"] = "1.13.0"
+    return data
+
+
+# --- 1.13 → 1.12 ----------------------------------------------------------
+# Schema 1.13 (docling-core v2.110.0):
+#   • TrackSource times are optional: a cue without timing has neither a
+#     start nor an end time (both null).
+#
+# Downgrade strategy:
+#   • Drop every TrackSource without times: 1.12 requires them, and
+#     inventing times would be wrong. The item itself stays, without that
+#     source.
+# ---------------------------------------------------------------------------
+
+
+def _drop_untimed_sources(node: Any) -> Any:
+    """Return *node* without the untimed ``TrackSource`` entries of any ``source`` list, at any depth."""
+    if isinstance(node, dict):
+        return {
+            key: (
+                [
+                    _drop_untimed_sources(s)
+                    for s in value
+                    if not (isinstance(s, dict) and s.get("kind") == "track" and s.get("start_time") is None)
+                ]
+                if key == "source" and isinstance(value, list)
+                else _drop_untimed_sources(value)
+            )
+            for key, value in node.items()
+        }
+    if isinstance(node, list):
+        return [_drop_untimed_sources(value) for value in node]
+    return node
+
+
+@register_projector(from_minor=13, to_minor=12)
+def _project_1_13_to_1_12(data: dict) -> dict:
+    """Downgrade a schema 1.13 document dict to schema 1.12.
+
+    Handles:
+    - Drops each ``TrackSource`` without times (an untimed cue), which 1.12 clients reject. The item stays.
+    """
+    data = _drop_untimed_sources(dict(data))
     data["version"] = "1.12.0"
     return data
 

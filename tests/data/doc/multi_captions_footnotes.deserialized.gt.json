@@ -1,6 +1,6 @@
 {
   "schema_name": "DoclingDocument",
-  "version": "1.13.0",
+  "version": "1.14.0",
   "name": "Document",
   "furniture": {
     "self_ref": "#/furniture",
@@ -101,7 +101,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -118,6 +117,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "Some introductory text.",
       "text": "Some introductory text."
     },
@@ -128,7 +128,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "footnote",
       "prov": [
         {
           "page_no": 1,
@@ -145,6 +144,7 @@
           ]
         }
       ],
+      "label": "footnote",
       "orig": "Figure 1, footnote 3 (above).",
       "text": "Figure 1, footnote 3 (above)."
     },
@@ -155,7 +155,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "footnote",
       "prov": [
         {
           "page_no": 1,
@@ -172,6 +171,7 @@
           ]
         }
       ],
+      "label": "footnote",
       "orig": "Figure 1, footnote 4 (right).",
       "text": "Figure 1, footnote 4 (right)."
     },
@@ -182,7 +182,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "footnote",
       "prov": [
         {
           "page_no": 1,
@@ -199,6 +198,7 @@
           ]
         }
       ],
+      "label": "footnote",
       "orig": "Figure 1, footnote 1 (below).",
       "text": "Figure 1, footnote 1 (below)."
     },
@@ -209,7 +209,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "footnote",
       "prov": [
         {
           "page_no": 1,
@@ -226,6 +225,7 @@
           ]
         }
       ],
+      "label": "footnote",
       "orig": "Figure 1, footnote 2 (below).",
       "text": "Figure 1, footnote 2 (below)."
     },
@@ -236,7 +236,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "caption",
       "prov": [
         {
           "page_no": 1,
@@ -253,6 +252,7 @@
           ]
         }
       ],
+      "label": "caption",
       "orig": "Figure 1, caption 1 (main).",
       "text": "Figure 1, caption 1 (main)."
     },
@@ -263,7 +263,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "caption",
       "prov": [
         {
           "page_no": 1,
@@ -280,6 +279,7 @@
           ]
         }
       ],
+      "label": "caption",
       "orig": "Figure 1, caption 2 (below).",
       "text": "Figure 1, caption 2 (below)."
     },
@@ -290,7 +290,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "caption",
       "prov": [
         {
           "page_no": 1,
@@ -307,6 +306,7 @@
           ]
         }
       ],
+      "label": "caption",
       "orig": "Figure 1, caption 3 (above).",
       "text": "Figure 1, caption 3 (above)."
     },
@@ -317,7 +317,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "caption",
       "prov": [
         {
           "page_no": 1,
@@ -334,6 +333,7 @@
           ]
         }
       ],
+      "label": "caption",
       "orig": "Figure 1, caption 4 (left).",
       "text": "Figure 1, caption 4 (left)."
     },
@@ -344,7 +344,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "footnote",
       "prov": [
         {
           "page_no": 1,
@@ -361,6 +360,7 @@
           ]
         }
       ],
+      "label": "footnote",
       "orig": "Table 1, footnote 1 (below).",
       "text": "Table 1, footnote 1 (below)."
     },
@@ -371,7 +371,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "footnote",
       "prov": [
         {
           "page_no": 1,
@@ -388,6 +387,7 @@
           ]
         }
       ],
+      "label": "footnote",
       "orig": "Table 1, footnote 2 (below).",
       "text": "Table 1, footnote 2 (below)."
     },
@@ -398,7 +398,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "caption",
       "prov": [
         {
           "page_no": 1,
@@ -415,6 +414,7 @@
           ]
         }
       ],
+      "label": "caption",
       "orig": "Table 1, caption 1 (main).",
       "text": "Table 1, caption 1 (main)."
     },
@@ -425,7 +425,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "caption",
       "prov": [
         {
           "page_no": 1,
@@ -442,6 +441,7 @@
           ]
         }
       ],
+      "label": "caption",
       "orig": "Table 1, caption 2 (below).",
       "text": "Table 1, caption 2 (below)."
     },
@@ -452,8 +452,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "footnote",
       "prov": [],
+      "label": "footnote",
       "orig": "Figure 2, footnote 1.",
       "text": "Figure 2, footnote 1."
     },
@@ -464,8 +464,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "footnote",
       "prov": [],
+      "label": "footnote",
       "orig": "Figure 2, footnote 2.",
       "text": "Figure 2, footnote 2."
     },
@@ -476,8 +476,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "caption",
       "prov": [],
+      "label": "caption",
       "orig": "Figure 2, caption 1.",
       "text": "Figure 2, caption 1."
     },
@@ -488,8 +488,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "caption",
       "prov": [],
+      "label": "caption",
       "orig": "Figure 2, caption 2.",
       "text": "Figure 2, caption 2."
     },
@@ -500,7 +500,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "footnote",
       "prov": [
         {
           "page_no": 2,
@@ -517,6 +516,7 @@
           ]
         }
       ],
+      "label": "footnote",
       "orig": "Listing 1, footnote 2 (above).",
       "text": "Listing 1, footnote 2 (above)."
     },
@@ -527,7 +527,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "footnote",
       "prov": [
         {
           "page_no": 2,
@@ -544,6 +543,7 @@
           ]
         }
       ],
+      "label": "footnote",
       "orig": "Listing 1, footnote 1 (below).",
       "text": "Listing 1, footnote 1 (below)."
     },
@@ -554,7 +554,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "code",
       "prov": [
         {
           "page_no": 2,
@@ -571,6 +570,7 @@
           ]
         }
       ],
+      "label": "code",
       "orig": "print('hello')",
       "text": "print('hello')",
       "captions": [
@@ -599,7 +599,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "caption",
       "prov": [
         {
           "page_no": 2,
@@ -616,6 +615,7 @@
           ]
         }
       ],
+      "label": "caption",
       "orig": "Listing 1, caption 1 (main).",
       "text": "Listing 1, caption 1 (main)."
     },
@@ -626,7 +626,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "caption",
       "prov": [
         {
           "page_no": 2,
@@ -643,6 +642,7 @@
           ]
         }
       ],
+      "label": "caption",
       "orig": "Listing 1, caption 2 (below).",
       "text": "Listing 1, caption 2 (below)."
     }
@@ -655,7 +655,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "picture",
       "prov": [
         {
           "page_no": 1,
@@ -672,6 +671,7 @@
           ]
         }
       ],
+      "label": "picture",
       "captions": [
         {
           "$ref": "#/texts/5"
@@ -710,7 +710,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "picture",
       "prov": [
         {
           "page_no": 1,
@@ -727,6 +726,7 @@
           ]
         }
       ],
+      "label": "picture",
       "captions": [
         {
           "$ref": "#/texts/15"
@@ -755,7 +755,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "table",
       "prov": [
         {
           "page_no": 1,
@@ -772,6 +771,7 @@
           ]
         }
       ],
+      "label": "table",
       "captions": [
         {
           "$ref": "#/texts/11"

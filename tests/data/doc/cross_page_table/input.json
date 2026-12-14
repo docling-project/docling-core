@@ -1,6 +1,6 @@
 {
   "schema_name": "DoclingDocument",
-  "version": "1.13.0",
+  "version": "1.14.0",
   "name": "cross_page_table",
   "furniture": {
     "self_ref": "#/furniture",
@@ -31,7 +31,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "table",
       "prov": [
         {
           "page_no": 1,
@@ -62,6 +61,7 @@
           ]
         }
       ],
+      "label": "table",
       "captions": [],
       "references": [],
       "footnotes": [],

@@ -1,6 +1,6 @@
 {
   "schema_name": "DoclingDocument",
-  "version": "1.13.0",
+  "version": "1.14.0",
   "name": "",
   "furniture": {
     "self_ref": "#/furniture",
@@ -140,8 +140,8 @@
         }
       ],
       "content_layer": "body",
-      "label": "title",
       "prov": [],
+      "label": "title",
       "orig": "Title",
       "text": "Title"
     },
@@ -152,8 +152,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [],
+      "label": "text",
       "orig": "Some intro",
       "text": "Some intro"
     },
@@ -171,8 +171,8 @@
         }
       ],
       "content_layer": "body",
-      "label": "section_header",
       "prov": [],
+      "label": "section_header",
       "orig": "Foo",
       "text": "Foo",
       "level": 1
@@ -184,8 +184,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [],
+      "label": "text",
       "orig": "Foo stuff",
       "text": "Foo stuff"
     },
@@ -203,8 +203,8 @@
         }
       ],
       "content_layer": "body",
-      "label": "section_header",
       "prov": [],
+      "label": "section_header",
       "orig": "Bar",
       "text": "Bar",
       "level": 2
@@ -216,8 +216,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [],
+      "label": "text",
       "orig": "Bar stuff",
       "text": "Bar stuff"
     },
@@ -228,8 +228,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [],
+      "label": "text",
       "orig": "More stuff",
       "text": "More stuff"
     },
@@ -250,8 +250,8 @@
         }
       ],
       "content_layer": "body",
-      "label": "section_header",
       "prov": [],
+      "label": "section_header",
       "orig": "",
       "text": "",
       "level": 1
@@ -263,8 +263,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [],
+      "label": "text",
       "orig": "Rich heading",
       "text": "Rich heading"
     },
@@ -275,8 +275,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [],
+      "label": "text",
       "orig": "without",
       "text": "without",
       "formatting": {
@@ -294,8 +294,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [],
+      "label": "text",
       "orig": "other children besides the inline",
       "text": "other children besides the inline"
     },
@@ -306,8 +306,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [],
+      "label": "text",
       "orig": "Section content as sibling of the heading.",
       "text": "Section content as sibling of the heading."
     },
@@ -322,8 +322,8 @@
         }
       ],
       "content_layer": "body",
-      "label": "section_header",
       "prov": [],
+      "label": "section_header",
       "orig": "Subheading",
       "text": "Subheading",
       "level": 2
@@ -335,8 +335,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [],
+      "label": "text",
       "orig": "Subsection content.",
       "text": "Subsection content."
     },
@@ -357,8 +357,8 @@
         }
       ],
       "content_layer": "body",
-      "label": "section_header",
       "prov": [],
+      "label": "section_header",
       "orig": "",
       "text": "",
       "level": 1
@@ -370,8 +370,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [],
+      "label": "text",
       "orig": "Rich heading",
       "text": "Rich heading"
     },
@@ -382,8 +382,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [],
+      "label": "text",
       "orig": "with",
       "text": "with",
       "formatting": {
@@ -401,8 +401,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [],
+      "label": "text",
       "orig": "other children besides the inline",
       "text": "other children besides the inline"
     },
@@ -413,8 +413,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [],
+      "label": "text",
       "orig": "Section content as child of the heading.",
       "text": "Section content as child of the heading."
     },
@@ -425,8 +425,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [],
+      "label": "text",
       "orig": "Section content as sibling of the heading.",
       "text": "Section content as sibling of the heading."
     },
@@ -447,8 +447,8 @@
         }
       ],
       "content_layer": "body",
-      "label": "section_header",
       "prov": [],
+      "label": "section_header",
       "orig": "Heading",
       "text": "Heading",
       "level": 1
@@ -460,8 +460,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [],
+      "label": "text",
       "orig": "Bar",
       "text": "Bar"
     },
@@ -472,8 +472,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "list_item",
       "prov": [],
+      "label": "list_item",
       "orig": "List item",
       "text": "List item",
       "enumerated": false,
@@ -490,8 +490,8 @@
         }
       ],
       "content_layer": "body",
-      "label": "list_item",
       "prov": [],
+      "label": "list_item",
       "orig": "List item",
       "text": "List item",
       "enumerated": false,
@@ -504,8 +504,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "list_item",
       "prov": [],
+      "label": "list_item",
       "orig": "List item",
       "text": "List item",
       "enumerated": false,
@@ -518,8 +518,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "list_item",
       "prov": [],
+      "label": "list_item",
       "orig": "List item",
       "text": "List item",
       "enumerated": false,
@@ -536,8 +536,8 @@
         }
       ],
       "content_layer": "body",
-      "label": "section_header",
       "prov": [],
+      "label": "section_header",
       "orig": "Heading",
       "text": "Heading",
       "level": 2
@@ -549,8 +549,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [],
+      "label": "text",
       "orig": "text in italic ",
       "text": "text in italic ",
       "formatting": {
@@ -568,8 +568,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [],
+      "label": "text",
       "orig": "text in bold",
       "text": "text in bold",
       "formatting": {
@@ -591,8 +591,8 @@
         }
       ],
       "content_layer": "body",
-      "label": "section_header",
       "prov": [],
+      "label": "section_header",
       "orig": "Heading",
       "text": "Heading",
       "level": 1
@@ -604,8 +604,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [],
+      "label": "text",
       "orig": "Some text",
       "text": "Some text"
     },
@@ -616,8 +616,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [],
+      "label": "text",
       "orig": "Some text",
       "text": "Some text"
     },
@@ -628,8 +628,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "field_key",
       "prov": [],
+      "label": "field_key",
       "orig": "Key",
       "text": "Key"
     },
@@ -640,8 +640,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "field_value",
       "prov": [],
+      "label": "field_value",
       "orig": "Value",
       "text": "Value",
       "kind": "read_only"
@@ -660,8 +660,8 @@
         }
       ],
       "content_layer": "body",
-      "label": "table",
       "prov": [],
+      "label": "table",
       "captions": [],
       "references": [],
       "footnotes": [],
@@ -913,8 +913,8 @@
         }
       ],
       "content_layer": "body",
-      "label": "field_region",
-      "prov": []
+      "prov": [],
+      "label": "field_region"
     }
   ],
   "field_items": [
@@ -935,8 +935,8 @@
         }
       ],
       "content_layer": "body",
-      "label": "field_item",
-      "prov": []
+      "prov": [],
+      "label": "field_item"
     }
   ],
   "pages": {}

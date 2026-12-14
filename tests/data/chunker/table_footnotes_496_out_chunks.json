@@ -13,7 +13,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 1,
@@ -29,7 +28,8 @@
                                     152
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [
@@ -62,7 +62,6 @@
                             }
                         ],
                         "content_layer": "body",
-                        "label": "table",
                         "prov": [
                             {
                                 "page_no": 1,
@@ -78,7 +77,8 @@
                                     0
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "table"
                     },
                     {
                         "self_ref": "#/texts/2",
@@ -87,7 +87,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "footnote",
                         "prov": [
                             {
                                 "page_no": 1,
@@ -103,7 +102,8 @@
                                     91
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "footnote"
                     },
                     {
                         "self_ref": "#/texts/3",
@@ -112,7 +112,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "footnote",
                         "prov": [
                             {
                                 "page_no": 1,
@@ -128,7 +127,8 @@
                                     97
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "footnote"
                     }
                 ],
                 "headings": [
@@ -154,7 +154,6 @@
                         },
                         "children": [],
                         "content_layer": "body",
-                        "label": "text",
                         "prov": [
                             {
                                 "page_no": 1,
@@ -170,7 +169,8 @@
                                     171
                                 ]
                             }
-                        ]
+                        ],
+                        "label": "text"
                     }
                 ],
                 "headings": [

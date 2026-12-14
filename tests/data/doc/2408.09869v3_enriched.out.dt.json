@@ -1,6 +1,6 @@
 {
   "schema_name": "DoclingDocument",
-  "version": "1.13.0",
+  "version": "1.14.0",
   "name": "Document",
   "furniture": {
     "self_ref": "#/furniture",
@@ -665,7 +665,6 @@
       },
       "children": [],
       "content_layer": "furniture",
-      "label": "page_header",
       "prov": [
         {
           "page_no": 1,
@@ -682,6 +681,7 @@
           ]
         }
       ],
+      "label": "page_header",
       "orig": "arXiv:2408.09869v3  [cs.CL]  30 Aug 2024",
       "text": "arXiv:2408.09869v3  [cs.CL]  30 Aug 2024"
     },
@@ -692,7 +692,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "title",
       "prov": [
         {
           "page_no": 1,
@@ -709,6 +708,7 @@
           ]
         }
       ],
+      "label": "title",
       "orig": "Docling Technical Report",
       "text": "Docling Technical Report"
     },
@@ -719,7 +719,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -736,6 +735,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "Version 1.0",
       "text": "Version 1.0"
     },
@@ -746,7 +746,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -763,6 +762,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "Christoph Auer Maksym Lysak Ahmed Nassar Michele Dolfi Nikolaos Livathinos Panos Vagenas Cesar Berrospi Ramis Matteo Omenetti Fabian Lindlbauer Kasper Dinkla Lokesh Mishra Yusik Kim Shubham Gupta Rafael Teixeira de Lima Valery Weber Lucas Morin Ingmar Meijer Viktor Kuropiatnyk Peter W. J. Staar",
       "text": "Christoph Auer Maksym Lysak Ahmed Nassar Michele Dolfi Nikolaos Livathinos Panos Vagenas Cesar Berrospi Ramis Matteo Omenetti Fabian Lindlbauer Kasper Dinkla Lokesh Mishra Yusik Kim Shubham Gupta Rafael Teixeira de Lima Valery Weber Lucas Morin Ingmar Meijer Viktor Kuropiatnyk Peter W. J. Staar"
     },
@@ -773,7 +773,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -790,6 +789,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "AI4K Group, IBM Research R\u00a8 uschlikon, Switzerland",
       "text": "AI4K Group, IBM Research R\u00a8 uschlikon, Switzerland"
     },
@@ -800,7 +800,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "section_header",
       "prov": [
         {
           "page_no": 1,
@@ -817,6 +816,7 @@
           ]
         }
       ],
+      "label": "section_header",
       "orig": "Abstract",
       "text": "Abstract",
       "level": 1
@@ -828,7 +828,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -845,6 +844,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "This technical report introduces Docling , an easy to use, self-contained, MITlicensed open-source package for PDF document conversion. It is powered by state-of-the-art specialized AI models for layout analysis (DocLayNet) and table structure recognition (TableFormer), and runs efficiently on commodity hardware in a small resource budget. The code interface allows for easy extensibility and addition of new features and models.",
       "text": "This technical report introduces Docling , an easy to use, self-contained, MITlicensed open-source package for PDF document conversion. It is powered by state-of-the-art specialized AI models for layout analysis (DocLayNet) and table structure recognition (TableFormer), and runs efficiently on commodity hardware in a small resource budget. The code interface allows for easy extensibility and addition of new features and models."
     },
@@ -855,7 +855,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "section_header",
       "prov": [
         {
           "page_no": 1,
@@ -872,6 +871,7 @@
           ]
         }
       ],
+      "label": "section_header",
       "orig": "1 Introduction",
       "text": "1 Introduction",
       "level": 1
@@ -883,7 +883,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -900,6 +899,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "Converting PDF documents back into a machine-processable format has been a major challenge for decades due to their huge variability in formats, weak standardization and printing-optimized characteristic, which discards most structural features and metadata. With the advent of LLMs and popular application patterns such as retrieval-augmented generation (RAG), leveraging the rich content embedded in PDFs has become ever more relevant. In the past decade, several powerful document understanding solutions have emerged on the market, most of which are commercial software, cloud offerings [3] and most recently, multi-modal vision-language models. As of today, only a handful of open-source tools cover PDF conversion, leaving a significant feature and quality gap to proprietary solutions.",
       "text": "Converting PDF documents back into a machine-processable format has been a major challenge for decades due to their huge variability in formats, weak standardization and printing-optimized characteristic, which discards most structural features and metadata. With the advent of LLMs and popular application patterns such as retrieval-augmented generation (RAG), leveraging the rich content embedded in PDFs has become ever more relevant. In the past decade, several powerful document understanding solutions have emerged on the market, most of which are commercial software, cloud offerings [3] and most recently, multi-modal vision-language models. As of today, only a handful of open-source tools cover PDF conversion, leaving a significant feature and quality gap to proprietary solutions."
     },
@@ -910,7 +910,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 1,
@@ -927,6 +926,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "With Docling , we open-source a very capable and efficient document conversion tool which builds on the powerful, specialized AI models and datasets for layout analysis and table structure recognition we developed and presented in the recent past [12, 13, 9]. Docling is designed as a simple, self-contained python library with permissive license, running entirely locally on commodity hardware. Its code architecture allows for easy extensibility and addition of new features and models.",
       "text": "With Docling , we open-source a very capable and efficient document conversion tool which builds on the powerful, specialized AI models and datasets for layout analysis and table structure recognition we developed and presented in the recent past [12, 13, 9]. Docling is designed as a simple, self-contained python library with permissive license, running entirely locally on commodity hardware. Its code architecture allows for easy extensibility and addition of new features and models."
     },
@@ -937,7 +937,6 @@
       },
       "children": [],
       "content_layer": "furniture",
-      "label": "page_footer",
       "prov": [
         {
           "page_no": 1,
@@ -954,6 +953,7 @@
           ]
         }
       ],
+      "label": "page_footer",
       "orig": "Docling Technical Report",
       "text": "Docling Technical Report"
     },
@@ -964,7 +964,6 @@
       },
       "children": [],
       "content_layer": "furniture",
-      "label": "page_footer",
       "prov": [
         {
           "page_no": 1,
@@ -981,6 +980,7 @@
           ]
         }
       ],
+      "label": "page_footer",
       "orig": "1",
       "text": "1"
     },
@@ -991,7 +991,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 2,
@@ -1008,6 +1007,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "Here is what Docling delivers today:",
       "text": "Here is what Docling delivers today:"
     },
@@ -1018,7 +1018,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "list_item",
       "prov": [
         {
           "page_no": 2,
@@ -1035,6 +1034,7 @@
           ]
         }
       ],
+      "label": "list_item",
       "orig": "\u00b7 Converts PDF documents to JSON or Markdown format, stable and lightning fast",
       "text": "\u00b7 Converts PDF documents to JSON or Markdown format, stable and lightning fast",
       "enumerated": false,
@@ -1047,7 +1047,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "list_item",
       "prov": [
         {
           "page_no": 2,
@@ -1064,6 +1063,7 @@
           ]
         }
       ],
+      "label": "list_item",
       "orig": "\u00b7 Understands detailed page layout, reading order, locates figures and recovers table structures",
       "text": "\u00b7 Understands detailed page layout, reading order, locates figures and recovers table structures",
       "enumerated": false,
@@ -1076,7 +1076,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "list_item",
       "prov": [
         {
           "page_no": 2,
@@ -1093,6 +1092,7 @@
           ]
         }
       ],
+      "label": "list_item",
       "orig": "\u00b7 Extracts metadata from the document, such as title, authors, references and language",
       "text": "\u00b7 Extracts metadata from the document, such as title, authors, references and language",
       "enumerated": false,
@@ -1105,7 +1105,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "list_item",
       "prov": [
         {
           "page_no": 2,
@@ -1122,6 +1121,7 @@
           ]
         }
       ],
+      "label": "list_item",
       "orig": "\u00b7 Optionally applies OCR, e.g. for scanned PDFs",
       "text": "\u00b7 Optionally applies OCR, e.g. for scanned PDFs",
       "enumerated": false,
@@ -1134,7 +1134,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "list_item",
       "prov": [
         {
           "page_no": 2,
@@ -1151,6 +1150,7 @@
           ]
         }
       ],
+      "label": "list_item",
       "orig": "\u00b7 Can be configured to be optimal for batch-mode (i.e high throughput, low time-to-solution) or interactive mode (compromise on efficiency, low time-to-solution)",
       "text": "\u00b7 Can be configured to be optimal for batch-mode (i.e high throughput, low time-to-solution) or interactive mode (compromise on efficiency, low time-to-solution)",
       "enumerated": false,
@@ -1163,7 +1163,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "list_item",
       "prov": [
         {
           "page_no": 2,
@@ -1180,6 +1179,7 @@
           ]
         }
       ],
+      "label": "list_item",
       "orig": "\u00b7 Can leverage different accelerators (GPU, MPS, etc).",
       "text": "\u00b7 Can leverage different accelerators (GPU, MPS, etc).",
       "enumerated": false,
@@ -1192,7 +1192,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "section_header",
       "prov": [
         {
           "page_no": 2,
@@ -1209,6 +1208,7 @@
           ]
         }
       ],
+      "label": "section_header",
       "orig": "2 Getting Started",
       "text": "2 Getting Started",
       "level": 1
@@ -1220,7 +1220,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 2,
@@ -1237,6 +1236,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "To use Docling, you can simply install the docling package from PyPI. Documentation and examples are available in our GitHub repository at",
       "text": "To use Docling, you can simply install the docling package from PyPI. Documentation and examples are available in our GitHub repository at"
     },
@@ -1247,7 +1247,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 2,
@@ -1264,6 +1263,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "github.com/DS4SD/docling",
       "text": "github.com/DS4SD/docling"
     },
@@ -1274,7 +1274,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 2,
@@ -1291,6 +1290,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": ". All required model assets 1 are downloaded to a local huggingface datasets cache on first use, unless you choose to pre-install the model assets in advance.",
       "text": ". All required model assets 1 are downloaded to a local huggingface datasets cache on first use, unless you choose to pre-install the model assets in advance."
     },
@@ -1301,7 +1301,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 2,
@@ -1318,6 +1317,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "Docling provides an easy code interface to convert PDF documents from file system, URLs or binary streams, and retrieve the output in either JSON or Markdown format. For convenience, separate methods are offered to convert single documents or batches of documents. A basic usage example is illustrated below. Further examples are available in the Doclign code repository.",
       "text": "Docling provides an easy code interface to convert PDF documents from file system, URLs or binary streams, and retrieve the output in either JSON or Markdown format. For convenience, separate methods are offered to convert single documents or batches of documents. A basic usage example is illustrated below. Further examples are available in the Doclign code repository."
     },
@@ -1328,7 +1328,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "code",
       "prov": [
         {
           "page_no": 2,
@@ -1345,6 +1344,7 @@
           ]
         }
       ],
+      "label": "code",
       "orig": "from docling.document_converter import DocumentConverter Large",
       "text": "from docling.document_converter import DocumentConverter Large",
       "captions": [],
@@ -1359,7 +1359,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "code",
       "prov": [
         {
           "page_no": 2,
@@ -1376,6 +1375,7 @@
           ]
         }
       ],
+      "label": "code",
       "orig": "source = \"https://arxiv.org/pdf/2206.01062\" # PDF path or URL converter = DocumentConverter() result = converter.convert_single(source) print(result.render_as_markdown()) # output: \"## DocLayNet: A Human -Annotated Dataset for Document -Layout Analysis [...]\"",
       "text": "source = \"https://arxiv.org/pdf/2206.01062\" # PDF path or URL converter = DocumentConverter() result = converter.convert_single(source) print(result.render_as_markdown()) # output: \"## DocLayNet: A Human -Annotated Dataset for Document -Layout Analysis [...]\"",
       "captions": [],
@@ -1390,7 +1390,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 2,
@@ -1407,6 +1406,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "Optionally, you can configure custom pipeline features and runtime options, such as turning on or off features (e.g. OCR, table structure recognition), enforcing limits on the input document size, and defining the budget of CPU threads. Advanced usage examples and options are documented in the README file. Docling also provides a Dockerfile to demonstrate how to install and run it inside a container.",
       "text": "Optionally, you can configure custom pipeline features and runtime options, such as turning on or off features (e.g. OCR, table structure recognition), enforcing limits on the input document size, and defining the budget of CPU threads. Advanced usage examples and options are documented in the README file. Docling also provides a Dockerfile to demonstrate how to install and run it inside a container."
     },
@@ -1417,7 +1417,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "section_header",
       "prov": [
         {
           "page_no": 2,
@@ -1434,6 +1433,7 @@
           ]
         }
       ],
+      "label": "section_header",
       "orig": "3 Processing pipeline",
       "text": "3 Processing pipeline",
       "level": 1
@@ -1445,7 +1445,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 2,
@@ -1462,6 +1461,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "Docling implements a linear pipeline of operations, which execute sequentially on each given document (see Fig. 1). Each document is first parsed by a PDF backend, which retrieves the programmatic text tokens, consisting of string content and its coordinates on the page, and also renders a bitmap image of each page to support downstream operations. Then, the standard model pipeline applies a sequence of AI models independently on every page in the document to extract features and content, such as layout and table structures. Finally, the results from all pages are aggregated and passed through a post-processing stage, which augments metadata, detects the document language, infers reading-order and eventually assembles a typed document object which can be serialized to JSON or Markdown.",
       "text": "Docling implements a linear pipeline of operations, which execute sequentially on each given document (see Fig. 1). Each document is first parsed by a PDF backend, which retrieves the programmatic text tokens, consisting of string content and its coordinates on the page, and also renders a bitmap image of each page to support downstream operations. Then, the standard model pipeline applies a sequence of AI models independently on every page in the document to extract features and content, such as layout and table structures. Finally, the results from all pages are aggregated and passed through a post-processing stage, which augments metadata, detects the document language, infers reading-order and eventually assembles a typed document object which can be serialized to JSON or Markdown."
     },
@@ -1472,7 +1472,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "section_header",
       "prov": [
         {
           "page_no": 2,
@@ -1489,6 +1488,7 @@
           ]
         }
       ],
+      "label": "section_header",
       "orig": "3.1 PDF backends",
       "text": "3.1 PDF backends",
       "level": 1
@@ -1500,7 +1500,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 2,
@@ -1517,6 +1516,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "Two basic requirements to process PDF documents in our pipeline are a) to retrieve all text content and their geometric coordinates on each page and b) to render the visual representation of each page as it would appear in a PDF viewer. Both these requirements are encapsulated in Docling's PDF backend interface. While there are several open-source PDF parsing libraries available for python, we faced major obstacles with all of them for different reasons, among which were restrictive",
       "text": "Two basic requirements to process PDF documents in our pipeline are a) to retrieve all text content and their geometric coordinates on each page and b) to render the visual representation of each page as it would appear in a PDF viewer. Both these requirements are encapsulated in Docling's PDF backend interface. While there are several open-source PDF parsing libraries available for python, we faced major obstacles with all of them for different reasons, among which were restrictive"
     },
@@ -1527,7 +1527,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "footnote",
       "prov": [
         {
           "page_no": 2,
@@ -1544,6 +1543,7 @@
           ]
         }
       ],
+      "label": "footnote",
       "orig": "1 see huggingface.co/ds4sd/docling-models/",
       "text": "1 see huggingface.co/ds4sd/docling-models/"
     },
@@ -1554,7 +1554,6 @@
       },
       "children": [],
       "content_layer": "furniture",
-      "label": "page_footer",
       "prov": [
         {
           "page_no": 2,
@@ -1571,6 +1570,7 @@
           ]
         }
       ],
+      "label": "page_footer",
       "orig": "2",
       "text": "2"
     },
@@ -1581,7 +1581,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "caption",
       "prov": [
         {
           "page_no": 3,
@@ -1598,6 +1597,7 @@
           ]
         }
       ],
+      "label": "caption",
       "orig": "Figure 1: Sketch of Docling's default processing pipeline. The inner part of the model pipeline is easily customizable and extensible.",
       "text": "Figure 1: Sketch of Docling's default processing pipeline. The inner part of the model pipeline is easily customizable and extensible."
     },
@@ -1608,7 +1608,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 3,
@@ -1625,6 +1624,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "licensing (e.g. pymupdf [7]), poor speed or unrecoverable quality issues, such as merged text cells across far-apart text tokens or table columns (pypdfium, PyPDF) [15, 14].",
       "text": "licensing (e.g. pymupdf [7]), poor speed or unrecoverable quality issues, such as merged text cells across far-apart text tokens or table columns (pypdfium, PyPDF) [15, 14]."
     },
@@ -1635,7 +1635,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 3,
@@ -1652,6 +1651,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "We therefore decided to provide multiple backend choices, and additionally open-source a custombuilt PDF parser, which is based on the low-level qpdf [4] library. It is made available in a separate package named docling-parse and powers the default PDF backend in Docling. As an alternative, we provide a PDF backend relying on pypdfium , which may be a safe backup choice in certain cases, e.g. if issues are seen with particular font encodings.",
       "text": "We therefore decided to provide multiple backend choices, and additionally open-source a custombuilt PDF parser, which is based on the low-level qpdf [4] library. It is made available in a separate package named docling-parse and powers the default PDF backend in Docling. As an alternative, we provide a PDF backend relying on pypdfium , which may be a safe backup choice in certain cases, e.g. if issues are seen with particular font encodings."
     },
@@ -1662,7 +1662,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "section_header",
       "prov": [
         {
           "page_no": 3,
@@ -1679,6 +1678,7 @@
           ]
         }
       ],
+      "label": "section_header",
       "orig": "3.2 AI models",
       "text": "3.2 AI models",
       "level": 1
@@ -1690,7 +1690,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 3,
@@ -1707,6 +1706,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "As part of Docling, we initially release two highly capable AI models to the open-source community, which have been developed and published recently by our team. The first model is a layout analysis model, an accurate object-detector for page elements [13]. The second model is TableFormer [12, 9], a state-of-the-art table structure recognition model. We provide the pre-trained weights (hosted on huggingface) and a separate package for the inference code as docling-ibm-models . Both models are also powering the open-access deepsearch-experience, our cloud-native service for knowledge exploration tasks.",
       "text": "As part of Docling, we initially release two highly capable AI models to the open-source community, which have been developed and published recently by our team. The first model is a layout analysis model, an accurate object-detector for page elements [13]. The second model is TableFormer [12, 9], a state-of-the-art table structure recognition model. We provide the pre-trained weights (hosted on huggingface) and a separate package for the inference code as docling-ibm-models . Both models are also powering the open-access deepsearch-experience, our cloud-native service for knowledge exploration tasks."
     },
@@ -1717,7 +1717,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "section_header",
       "prov": [
         {
           "page_no": 3,
@@ -1734,6 +1733,7 @@
           ]
         }
       ],
+      "label": "section_header",
       "orig": "Layout Analysis Model",
       "text": "Layout Analysis Model",
       "level": 1
@@ -1745,7 +1745,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 3,
@@ -1762,6 +1761,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "Our layout analysis model is an object-detector which predicts the bounding-boxes and classes of various elements on the image of a given page. Its architecture is derived from RT-DETR [16] and re-trained on DocLayNet [13], our popular human-annotated dataset for document-layout analysis, among other proprietary datasets. For inference, our implementation relies on the onnxruntime [5].",
       "text": "Our layout analysis model is an object-detector which predicts the bounding-boxes and classes of various elements on the image of a given page. Its architecture is derived from RT-DETR [16] and re-trained on DocLayNet [13], our popular human-annotated dataset for document-layout analysis, among other proprietary datasets. For inference, our implementation relies on the onnxruntime [5]."
     },
@@ -1772,7 +1772,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 3,
@@ -1789,6 +1788,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "The Docling pipeline feeds page images at 72 dpi resolution, which can be processed on a single CPU with sub-second latency. All predicted bounding-box proposals for document elements are post-processed to remove overlapping proposals based on confidence and size, and then intersected with the text tokens in the PDF to group them into meaningful and complete units such as paragraphs, section titles, list items, captions, figures or tables.",
       "text": "The Docling pipeline feeds page images at 72 dpi resolution, which can be processed on a single CPU with sub-second latency. All predicted bounding-box proposals for document elements are post-processed to remove overlapping proposals based on confidence and size, and then intersected with the text tokens in the PDF to group them into meaningful and complete units such as paragraphs, section titles, list items, captions, figures or tables."
     },
@@ -1799,7 +1799,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "section_header",
       "prov": [
         {
           "page_no": 3,
@@ -1816,6 +1815,7 @@
           ]
         }
       ],
+      "label": "section_header",
       "orig": "Table Structure Recognition",
       "text": "Table Structure Recognition",
       "level": 1
@@ -1827,7 +1827,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 3,
@@ -1844,6 +1843,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "The TableFormer model [12], first published in 2022 and since refined with a custom structure token language [9], is a vision-transformer model for table structure recovery. It can predict the logical row and column structure of a given table based on an input image, and determine which table cells belong to column headers, row headers or the table body. Compared to earlier approaches, TableFormer handles many characteristics of tables, such as partial or no borderlines, empty cells, rows or columns, cell spans and hierarchy both on column-heading or row-heading level, tables with inconsistent indentation or alignment and other complexities. For inference, our implementation relies on PyTorch [2].",
       "text": "The TableFormer model [12], first published in 2022 and since refined with a custom structure token language [9], is a vision-transformer model for table structure recovery. It can predict the logical row and column structure of a given table based on an input image, and determine which table cells belong to column headers, row headers or the table body. Compared to earlier approaches, TableFormer handles many characteristics of tables, such as partial or no borderlines, empty cells, rows or columns, cell spans and hierarchy both on column-heading or row-heading level, tables with inconsistent indentation or alignment and other complexities. For inference, our implementation relies on PyTorch [2]."
     },
@@ -1854,7 +1854,6 @@
       },
       "children": [],
       "content_layer": "furniture",
-      "label": "page_footer",
       "prov": [
         {
           "page_no": 3,
@@ -1871,6 +1870,7 @@
           ]
         }
       ],
+      "label": "page_footer",
       "orig": "3",
       "text": "3"
     },
@@ -1881,7 +1881,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 4,
@@ -1898,6 +1897,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "The Docling pipeline feeds all table objects detected in the layout analysis to the TableFormer model, by providing an image-crop of the table and the included text cells. TableFormer structure predictions are matched back to the PDF cells in post-processing to avoid expensive re-transcription text in the table image. Typical tables require between 2 and 6 seconds to be processed on a standard CPU, strongly depending on the amount of included table cells.",
       "text": "The Docling pipeline feeds all table objects detected in the layout analysis to the TableFormer model, by providing an image-crop of the table and the included text cells. TableFormer structure predictions are matched back to the PDF cells in post-processing to avoid expensive re-transcription text in the table image. Typical tables require between 2 and 6 seconds to be processed on a standard CPU, strongly depending on the amount of included table cells."
     },
@@ -1908,7 +1908,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "section_header",
       "prov": [
         {
           "page_no": 4,
@@ -1925,6 +1924,7 @@
           ]
         }
       ],
+      "label": "section_header",
       "orig": "OCR",
       "text": "OCR",
       "level": 1
@@ -1936,7 +1936,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 4,
@@ -1953,6 +1952,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "Docling provides optional support for OCR, for example to cover scanned PDFs or content in bitmaps images embedded on a page. In our initial release, we rely on EasyOCR [1], a popular thirdparty OCR library with support for many languages. Docling, by default, feeds a high-resolution page image (216 dpi) to the OCR engine, to allow capturing small print detail in decent quality. While EasyOCR delivers reasonable transcription quality, we observe that it runs fairly slow on CPU (upwards of 30 seconds per page).",
       "text": "Docling provides optional support for OCR, for example to cover scanned PDFs or content in bitmaps images embedded on a page. In our initial release, we rely on EasyOCR [1], a popular thirdparty OCR library with support for many languages. Docling, by default, feeds a high-resolution page image (216 dpi) to the OCR engine, to allow capturing small print detail in decent quality. While EasyOCR delivers reasonable transcription quality, we observe that it runs fairly slow on CPU (upwards of 30 seconds per page)."
     },
@@ -1963,7 +1963,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 4,
@@ -1980,6 +1979,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "We are actively seeking collaboration from the open-source community to extend Docling with additional OCR backends and speed improvements.",
       "text": "We are actively seeking collaboration from the open-source community to extend Docling with additional OCR backends and speed improvements."
     },
@@ -1990,7 +1990,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "section_header",
       "prov": [
         {
           "page_no": 4,
@@ -2007,6 +2006,7 @@
           ]
         }
       ],
+      "label": "section_header",
       "orig": "3.3 Assembly",
       "text": "3.3 Assembly",
       "level": 1
@@ -2018,7 +2018,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 4,
@@ -2035,6 +2034,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "In the final pipeline stage, Docling assembles all prediction results produced on each page into a well-defined datatype that encapsulates a converted document, as defined in the auxiliary package docling-core . The generated document object is passed through a post-processing model which leverages several algorithms to augment features, such as detection of the document language, correcting the reading order, matching figures with captions and labelling metadata such as title, authors and references. The final output can then be serialized to JSON or transformed into a Markdown representation at the users request.",
       "text": "In the final pipeline stage, Docling assembles all prediction results produced on each page into a well-defined datatype that encapsulates a converted document, as defined in the auxiliary package docling-core . The generated document object is passed through a post-processing model which leverages several algorithms to augment features, such as detection of the document language, correcting the reading order, matching figures with captions and labelling metadata such as title, authors and references. The final output can then be serialized to JSON or transformed into a Markdown representation at the users request."
     },
@@ -2045,7 +2045,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "section_header",
       "prov": [
         {
           "page_no": 4,
@@ -2062,6 +2061,7 @@
           ]
         }
       ],
+      "label": "section_header",
       "orig": "3.4 Extensibility",
       "text": "3.4 Extensibility",
       "level": 1
@@ -2073,7 +2073,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 4,
@@ -2090,6 +2089,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "Docling provides a straight-forward interface to extend its capabilities, namely the model pipeline. A model pipeline constitutes the central part in the processing, following initial document parsing and preceding output assembly, and can be fully customized by sub-classing from an abstract baseclass ( BaseModelPipeline ) or cloning the default model pipeline. This effectively allows to fully customize the chain of models, add or replace models, and introduce additional pipeline configuration parameters. To use a custom model pipeline, the custom pipeline class to instantiate can be provided as an argument to the main document conversion methods. We invite everyone in the community to propose additional or alternative models and improvements.",
       "text": "Docling provides a straight-forward interface to extend its capabilities, namely the model pipeline. A model pipeline constitutes the central part in the processing, following initial document parsing and preceding output assembly, and can be fully customized by sub-classing from an abstract baseclass ( BaseModelPipeline ) or cloning the default model pipeline. This effectively allows to fully customize the chain of models, add or replace models, and introduce additional pipeline configuration parameters. To use a custom model pipeline, the custom pipeline class to instantiate can be provided as an argument to the main document conversion methods. We invite everyone in the community to propose additional or alternative models and improvements."
     },
@@ -2100,7 +2100,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 4,
@@ -2117,6 +2116,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "Implementations of model classes must satisfy the python Callable interface. The __call__ method must accept an iterator over page objects, and produce another iterator over the page objects which were augmented with the additional features predicted by the model, by extending the provided PagePredictions data model accordingly.",
       "text": "Implementations of model classes must satisfy the python Callable interface. The __call__ method must accept an iterator over page objects, and produce another iterator over the page objects which were augmented with the additional features predicted by the model, by extending the provided PagePredictions data model accordingly."
     },
@@ -2127,7 +2127,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "section_header",
       "prov": [
         {
           "page_no": 4,
@@ -2144,6 +2143,7 @@
           ]
         }
       ],
+      "label": "section_header",
       "orig": "4 Performance",
       "text": "4 Performance",
       "level": 1
@@ -2155,7 +2155,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 4,
@@ -2172,6 +2171,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "In this section, we establish some reference numbers for the processing speed of Docling and the resource budget it requires. All tests in this section are run with default options on our standard test set distributed with Docling, which consists of three papers from arXiv and two IBM Redbooks, with a total of 225 pages. Measurements were taken using both available PDF backends on two different hardware systems: one MacBook Pro M3 Max, and one bare-metal server running Ubuntu 20.04 LTS on an Intel Xeon E5-2690 CPU. For reproducibility, we fixed the thread budget (through setting OMP NUM THREADS environment variable ) once to 4 (Docling default) and once to 16 (equal to full core count on the test hardware). All results are shown in Table 1.",
       "text": "In this section, we establish some reference numbers for the processing speed of Docling and the resource budget it requires. All tests in this section are run with default options on our standard test set distributed with Docling, which consists of three papers from arXiv and two IBM Redbooks, with a total of 225 pages. Measurements were taken using both available PDF backends on two different hardware systems: one MacBook Pro M3 Max, and one bare-metal server running Ubuntu 20.04 LTS on an Intel Xeon E5-2690 CPU. For reproducibility, we fixed the thread budget (through setting OMP NUM THREADS environment variable ) once to 4 (Docling default) and once to 16 (equal to full core count on the test hardware). All results are shown in Table 1."
     },
@@ -2182,7 +2182,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 4,
@@ -2199,6 +2198,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "If you need to run Docling in very low-resource environments, please consider configuring the pypdfium backend. While it is faster and more memory efficient than the default docling-parse backend, it will come at the expense of worse quality results, especially in table structure recovery.",
       "text": "If you need to run Docling in very low-resource environments, please consider configuring the pypdfium backend. While it is faster and more memory efficient than the default docling-parse backend, it will come at the expense of worse quality results, especially in table structure recovery."
     },
@@ -2209,7 +2209,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 4,
@@ -2226,6 +2225,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "Establishing GPU acceleration support for the AI models is currently work-in-progress and largely untested, but may work implicitly when CUDA is available and discovered by the onnxruntime and",
       "text": "Establishing GPU acceleration support for the AI models is currently work-in-progress and largely untested, but may work implicitly when CUDA is available and discovered by the onnxruntime and"
     },
@@ -2236,7 +2236,6 @@
       },
       "children": [],
       "content_layer": "furniture",
-      "label": "page_footer",
       "prov": [
         {
           "page_no": 4,
@@ -2253,6 +2252,7 @@
           ]
         }
       ],
+      "label": "page_footer",
       "orig": "4",
       "text": "4"
     },
@@ -2263,7 +2263,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 5,
@@ -2280,6 +2279,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "torch runtimes backing the Docling pipeline. We will deliver updates on this topic at in a future version of this report.",
       "text": "torch runtimes backing the Docling pipeline. We will deliver updates on this topic at in a future version of this report."
     },
@@ -2290,7 +2290,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "caption",
       "prov": [
         {
           "page_no": 5,
@@ -2307,6 +2306,7 @@
           ]
         }
       ],
+      "label": "caption",
       "orig": "Table 1: Runtime characteristics of Docling with the standard model pipeline and settings, on our test dataset of 225 pages, on two different systems. OCR is disabled. We show the time-to-solution (TTS), computed throughput in pages per second, and the peak memory used (resident set size) for both the Docling-native PDF backend and for the pypdfium backend, using 4 and 16 threads.",
       "text": "Table 1: Runtime characteristics of Docling with the standard model pipeline and settings, on our test dataset of 225 pages, on two different systems. OCR is disabled. We show the time-to-solution (TTS), computed throughput in pages per second, and the peak memory used (resident set size) for both the Docling-native PDF backend and for the pypdfium backend, using 4 and 16 threads."
     },
@@ -2317,7 +2317,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "section_header",
       "prov": [
         {
           "page_no": 5,
@@ -2334,6 +2333,7 @@
           ]
         }
       ],
+      "label": "section_header",
       "orig": "5 Applications",
       "text": "5 Applications",
       "level": 1
@@ -2345,7 +2345,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 5,
@@ -2362,6 +2361,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "Thanks to the high-quality, richly structured document conversion achieved by Docling, its output qualifies for numerous downstream applications. For example, Docling can provide a base for detailed enterprise document search, passage retrieval or classification use-cases, or support knowledge extraction pipelines, allowing specific treatment of different structures in the document, such as tables, figures, section structure or references. For popular generative AI application patterns, such as retrieval-augmented generation (RAG), we provide quackling , an open-source package which capitalizes on Docling's feature-rich document output to enable document-native optimized vector embedding and chunking. It plugs in seamlessly with LLM frameworks such as LlamaIndex [8]. Since Docling is fast, stable and cheap to run, it also makes for an excellent choice to build document-derived datasets. With its powerful table structure recognition, it provides significant benefit to automated knowledge-base construction [11, 10]. Docling is also integrated within the open IBM data prep kit [6], which implements scalable data transforms to build large-scale multi-modal training datasets.",
       "text": "Thanks to the high-quality, richly structured document conversion achieved by Docling, its output qualifies for numerous downstream applications. For example, Docling can provide a base for detailed enterprise document search, passage retrieval or classification use-cases, or support knowledge extraction pipelines, allowing specific treatment of different structures in the document, such as tables, figures, section structure or references. For popular generative AI application patterns, such as retrieval-augmented generation (RAG), we provide quackling , an open-source package which capitalizes on Docling's feature-rich document output to enable document-native optimized vector embedding and chunking. It plugs in seamlessly with LLM frameworks such as LlamaIndex [8]. Since Docling is fast, stable and cheap to run, it also makes for an excellent choice to build document-derived datasets. With its powerful table structure recognition, it provides significant benefit to automated knowledge-base construction [11, 10]. Docling is also integrated within the open IBM data prep kit [6], which implements scalable data transforms to build large-scale multi-modal training datasets."
     },
@@ -2372,7 +2372,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "section_header",
       "prov": [
         {
           "page_no": 5,
@@ -2389,6 +2388,7 @@
           ]
         }
       ],
+      "label": "section_header",
       "orig": "6 Future work and contributions",
       "text": "6 Future work and contributions",
       "level": 1
@@ -2400,7 +2400,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 5,
@@ -2417,6 +2416,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "Docling is designed to allow easy extension of the model library and pipelines. In the future, we plan to extend Docling with several more models, such as a figure-classifier model, an equationrecognition model, a code-recognition model and more. This will help improve the quality of conversion for specific types of content, as well as augment extracted document metadata with additional information. Further investment into testing and optimizing GPU acceleration as well as improving the Docling-native PDF backend are on our roadmap, too.",
       "text": "Docling is designed to allow easy extension of the model library and pipelines. In the future, we plan to extend Docling with several more models, such as a figure-classifier model, an equationrecognition model, a code-recognition model and more. This will help improve the quality of conversion for specific types of content, as well as augment extracted document metadata with additional information. Further investment into testing and optimizing GPU acceleration as well as improving the Docling-native PDF backend are on our roadmap, too."
     },
@@ -2427,7 +2427,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 5,
@@ -2444,6 +2443,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "We encourage everyone to propose or implement additional features and models, and will gladly take your inputs and contributions under review . The codebase of Docling is open for use and contribution, under the MIT license agreement and in alignment with our contributing guidelines included in the Docling repository. If you use Docling in your projects, please consider citing this technical report.",
       "text": "We encourage everyone to propose or implement additional features and models, and will gladly take your inputs and contributions under review . The codebase of Docling is open for use and contribution, under the MIT license agreement and in alignment with our contributing guidelines included in the Docling repository. If you use Docling in your projects, please consider citing this technical report."
     },
@@ -2454,7 +2454,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "section_header",
       "prov": [
         {
           "page_no": 5,
@@ -2471,6 +2470,7 @@
           ]
         }
       ],
+      "label": "section_header",
       "orig": "References",
       "text": "References",
       "level": 1
@@ -2482,7 +2482,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "list_item",
       "prov": [
         {
           "page_no": 5,
@@ -2499,6 +2498,7 @@
           ]
         }
       ],
+      "label": "list_item",
       "orig": "[1] J. AI. Easyocr: Ready-to-use ocr with 80+ supported languages. https://github.com/ JaidedAI/EasyOCR , 2024. Version: 1.7.0.",
       "text": "[1] J. AI. Easyocr: Ready-to-use ocr with 80+ supported languages. https://github.com/ JaidedAI/EasyOCR , 2024. Version: 1.7.0.",
       "enumerated": false,
@@ -2511,7 +2511,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "list_item",
       "prov": [
         {
           "page_no": 5,
@@ -2528,6 +2527,7 @@
           ]
         }
       ],
+      "label": "list_item",
       "orig": "[2] J. Ansel, E. Yang, H. He, N. Gimelshein, A. Jain, M. Voznesensky, B. Bao, P. Bell, D. Berard, E. Burovski, G. Chauhan, A. Chourdia, W. Constable, A. Desmaison, Z. DeVito, E. Ellison, W. Feng, J. Gong, M. Gschwind, B. Hirsh, S. Huang, K. Kalambarkar, L. Kirsch, M. Lazos, M. Lezcano, Y. Liang, J. Liang, Y. Lu, C. Luk, B. Maher, Y. Pan, C. Puhrsch, M. Reso, M. Saroufim, M. Y. Siraichi, H. Suk, M. Suo, P. Tillet, E. Wang, X. Wang, W. Wen, S. Zhang, X. Zhao, K. Zhou, R. Zou, A. Mathews, G. Chanan, P. Wu, and S. Chintala. Pytorch 2: Faster",
       "text": "[2] J. Ansel, E. Yang, H. He, N. Gimelshein, A. Jain, M. Voznesensky, B. Bao, P. Bell, D. Berard, E. Burovski, G. Chauhan, A. Chourdia, W. Constable, A. Desmaison, Z. DeVito, E. Ellison, W. Feng, J. Gong, M. Gschwind, B. Hirsh, S. Huang, K. Kalambarkar, L. Kirsch, M. Lazos, M. Lezcano, Y. Liang, J. Liang, Y. Lu, C. Luk, B. Maher, Y. Pan, C. Puhrsch, M. Reso, M. Saroufim, M. Y. Siraichi, H. Suk, M. Suo, P. Tillet, E. Wang, X. Wang, W. Wen, S. Zhang, X. Zhao, K. Zhou, R. Zou, A. Mathews, G. Chanan, P. Wu, and S. Chintala. Pytorch 2: Faster",
       "enumerated": false,
@@ -2540,7 +2540,6 @@
       },
       "children": [],
       "content_layer": "furniture",
-      "label": "page_footer",
       "prov": [
         {
           "page_no": 5,
@@ -2557,6 +2556,7 @@
           ]
         }
       ],
+      "label": "page_footer",
       "orig": "5",
       "text": "5"
     },
@@ -2567,7 +2567,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 6,
@@ -2584,6 +2583,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "machine learning through dynamic python bytecode transformation and graph compilation. In Proceedings of the 29th ACM International Conference on Architectural Support for Programming Languages and Operating Systems, Volume 2 (ASPLOS '24) . ACM, 4 2024. doi: 10.1145/3620665.3640366. URL https://pytorch.org/assets/pytorch2-2.pdf .",
       "text": "machine learning through dynamic python bytecode transformation and graph compilation. In Proceedings of the 29th ACM International Conference on Architectural Support for Programming Languages and Operating Systems, Volume 2 (ASPLOS '24) . ACM, 4 2024. doi: 10.1145/3620665.3640366. URL https://pytorch.org/assets/pytorch2-2.pdf ."
     },
@@ -2594,7 +2594,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "list_item",
       "prov": [
         {
           "page_no": 6,
@@ -2611,6 +2610,7 @@
           ]
         }
       ],
+      "label": "list_item",
       "orig": "[3] C. Auer, M. Dolfi, A. Carvalho, C. B. Ramis, and P. W. Staar. Delivering document conversion as a cloud service with high throughput and responsiveness. In 2022 IEEE 15th International Conference on Cloud Computing (CLOUD) , pages 363-373. IEEE, 2022.",
       "text": "[3] C. Auer, M. Dolfi, A. Carvalho, C. B. Ramis, and P. W. Staar. Delivering document conversion as a cloud service with high throughput and responsiveness. In 2022 IEEE 15th International Conference on Cloud Computing (CLOUD) , pages 363-373. IEEE, 2022.",
       "enumerated": false,
@@ -2623,7 +2623,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "list_item",
       "prov": [
         {
           "page_no": 6,
@@ -2640,6 +2639,7 @@
           ]
         }
       ],
+      "label": "list_item",
       "orig": "[4] J. Berkenbilt. Qpdf: A content-preserving pdf document transformer, 2024. URL https: //github.com/qpdf/qpdf .",
       "text": "[4] J. Berkenbilt. Qpdf: A content-preserving pdf document transformer, 2024. URL https: //github.com/qpdf/qpdf .",
       "enumerated": false,
@@ -2652,7 +2652,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "list_item",
       "prov": [
         {
           "page_no": 6,
@@ -2669,6 +2668,7 @@
           ]
         }
       ],
+      "label": "list_item",
       "orig": "[5] O. R. developers. Onnx runtime. https://onnxruntime.ai/ , 2024. Version: 1.18.1.",
       "text": "[5] O. R. developers. Onnx runtime. https://onnxruntime.ai/ , 2024. Version: 1.18.1.",
       "enumerated": false,
@@ -2681,7 +2681,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "list_item",
       "prov": [
         {
           "page_no": 6,
@@ -2698,6 +2697,7 @@
           ]
         }
       ],
+      "label": "list_item",
       "orig": "[6] IBM. Data Prep Kit: a community project to democratize and accelerate unstructured data preparation for LLM app developers, 2024. URL https://github.com/IBM/ data-prep-kit .",
       "text": "[6] IBM. Data Prep Kit: a community project to democratize and accelerate unstructured data preparation for LLM app developers, 2024. URL https://github.com/IBM/ data-prep-kit .",
       "enumerated": false,
@@ -2710,7 +2710,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "list_item",
       "prov": [
         {
           "page_no": 6,
@@ -2727,6 +2726,7 @@
           ]
         }
       ],
+      "label": "list_item",
       "orig": "[7] A. S. Inc. PyMuPDF, 2024. URL https://github.com/pymupdf/PyMuPDF .",
       "text": "[7] A. S. Inc. PyMuPDF, 2024. URL https://github.com/pymupdf/PyMuPDF .",
       "enumerated": false,
@@ -2739,7 +2739,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "list_item",
       "prov": [
         {
           "page_no": 6,
@@ -2756,6 +2755,7 @@
           ]
         }
       ],
+      "label": "list_item",
       "orig": "[8] J. Liu. LlamaIndex, 11 2022. URL https://github.com/jerryjliu/llama_index .",
       "text": "[8] J. Liu. LlamaIndex, 11 2022. URL https://github.com/jerryjliu/llama_index .",
       "enumerated": false,
@@ -2768,7 +2768,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "list_item",
       "prov": [
         {
           "page_no": 6,
@@ -2785,6 +2784,7 @@
           ]
         }
       ],
+      "label": "list_item",
       "orig": "[9] M. Lysak, A. Nassar, N. Livathinos, C. Auer, and P. Staar. Optimized Table Tokenization for Table Structure Recognition. In Document Analysis and Recognition - ICDAR 2023: 17th International Conference, San Jos\u00b4 e, CA, USA, August 21-26, 2023, Proceedings, Part II , pages 37-50, Berlin, Heidelberg, Aug. 2023. Springer-Verlag. ISBN 978-3-031-41678-1. doi: 10. 1007/978-3-031-41679-8 3. URL https://doi.org/10.1007/978-3-031-41679-8_3 .",
       "text": "[9] M. Lysak, A. Nassar, N. Livathinos, C. Auer, and P. Staar. Optimized Table Tokenization for Table Structure Recognition. In Document Analysis and Recognition - ICDAR 2023: 17th International Conference, San Jos\u00b4 e, CA, USA, August 21-26, 2023, Proceedings, Part II , pages 37-50, Berlin, Heidelberg, Aug. 2023. Springer-Verlag. ISBN 978-3-031-41678-1. doi: 10. 1007/978-3-031-41679-8 3. URL https://doi.org/10.1007/978-3-031-41679-8_3 .",
       "enumerated": false,
@@ -2797,7 +2797,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "list_item",
       "prov": [
         {
           "page_no": 6,
@@ -2814,6 +2813,7 @@
           ]
         }
       ],
+      "label": "list_item",
       "orig": "[10] L. Mishra, S. Dhibi, Y. Kim, C. Berrospi Ramis, S. Gupta, M. Dolfi, and P. Staar. Statements: Universal information extraction from tables with large language models for ESG KPIs. In D. Stammbach, J. Ni, T. Schimanski, K. Dutia, A. Singh, J. Bingler, C. Christiaen, N. Kushwaha, V. Muccione, S. A. Vaghefi, and M. Leippold, editors, Proceedings of the 1st Workshop on Natural Language Processing Meets Climate Change (ClimateNLP 2024) , pages 193-214, Bangkok, Thailand, Aug. 2024. Association for Computational Linguistics. URL https://aclanthology.org/2024.climatenlp-1.15 .",
       "text": "[10] L. Mishra, S. Dhibi, Y. Kim, C. Berrospi Ramis, S. Gupta, M. Dolfi, and P. Staar. Statements: Universal information extraction from tables with large language models for ESG KPIs. In D. Stammbach, J. Ni, T. Schimanski, K. Dutia, A. Singh, J. Bingler, C. Christiaen, N. Kushwaha, V. Muccione, S. A. Vaghefi, and M. Leippold, editors, Proceedings of the 1st Workshop on Natural Language Processing Meets Climate Change (ClimateNLP 2024) , pages 193-214, Bangkok, Thailand, Aug. 2024. Association for Computational Linguistics. URL https://aclanthology.org/2024.climatenlp-1.15 .",
       "enumerated": false,
@@ -2826,7 +2826,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "list_item",
       "prov": [
         {
           "page_no": 6,
@@ -2843,6 +2842,7 @@
           ]
         }
       ],
+      "label": "list_item",
       "orig": "[11] L. Morin, V. Weber, G. I. Meijer, F. Yu, and P. W. J. Staar. Patcid: an open-access dataset of chemical structures in patent documents. Nature Communications , 15(1):6532, August 2024. ISSN 2041-1723. doi: 10.1038/s41467-024-50779-y. URL https://doi.org/10.1038/ s41467-024-50779-y .",
       "text": "[11] L. Morin, V. Weber, G. I. Meijer, F. Yu, and P. W. J. Staar. Patcid: an open-access dataset of chemical structures in patent documents. Nature Communications , 15(1):6532, August 2024. ISSN 2041-1723. doi: 10.1038/s41467-024-50779-y. URL https://doi.org/10.1038/ s41467-024-50779-y .",
       "enumerated": false,
@@ -2855,7 +2855,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "list_item",
       "prov": [
         {
           "page_no": 6,
@@ -2872,6 +2871,7 @@
           ]
         }
       ],
+      "label": "list_item",
       "orig": "[12] A. Nassar, N. Livathinos, M. Lysak, and P. Staar. Tableformer: Table structure understanding with transformers. In Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition , pages 4614-4623, 2022.",
       "text": "[12] A. Nassar, N. Livathinos, M. Lysak, and P. Staar. Tableformer: Table structure understanding with transformers. In Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition , pages 4614-4623, 2022.",
       "enumerated": false,
@@ -2884,7 +2884,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "list_item",
       "prov": [
         {
           "page_no": 6,
@@ -2901,6 +2900,7 @@
           ]
         }
       ],
+      "label": "list_item",
       "orig": "[13] B. Pfitzmann, C. Auer, M. Dolfi, A. S. Nassar, and P. Staar. Doclaynet: a large humanannotated dataset for document-layout segmentation. pages 3743-3751, 2022.",
       "text": "[13] B. Pfitzmann, C. Auer, M. Dolfi, A. S. Nassar, and P. Staar. Doclaynet: a large humanannotated dataset for document-layout segmentation. pages 3743-3751, 2022.",
       "enumerated": false,
@@ -2913,7 +2913,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "list_item",
       "prov": [
         {
           "page_no": 6,
@@ -2930,6 +2929,7 @@
           ]
         }
       ],
+      "label": "list_item",
       "orig": "[14] pypdf Maintainers. pypdf: A Pure-Python PDF Library, 2024. URL https://github.com/ py-pdf/pypdf .",
       "text": "[14] pypdf Maintainers. pypdf: A Pure-Python PDF Library, 2024. URL https://github.com/ py-pdf/pypdf .",
       "enumerated": false,
@@ -2942,7 +2942,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "list_item",
       "prov": [
         {
           "page_no": 6,
@@ -2959,6 +2958,7 @@
           ]
         }
       ],
+      "label": "list_item",
       "orig": "[15] P. Team. PyPDFium2: Python bindings for PDFium, 2024. URL https://github.com/ pypdfium2-team/pypdfium2 .",
       "text": "[15] P. Team. PyPDFium2: Python bindings for PDFium, 2024. URL https://github.com/ pypdfium2-team/pypdfium2 .",
       "enumerated": false,
@@ -2971,7 +2971,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "list_item",
       "prov": [
         {
           "page_no": 6,
@@ -2988,6 +2987,7 @@
           ]
         }
       ],
+      "label": "list_item",
       "orig": "[16] Y. Zhao, W. Lv, S. Xu, J. Wei, G. Wang, Q. Dang, Y. Liu, and J. Chen. Detrs beat yolos on real-time object detection, 2023.",
       "text": "[16] Y. Zhao, W. Lv, S. Xu, J. Wei, G. Wang, Q. Dang, Y. Liu, and J. Chen. Detrs beat yolos on real-time object detection, 2023.",
       "enumerated": false,
@@ -3000,7 +3000,6 @@
       },
       "children": [],
       "content_layer": "furniture",
-      "label": "page_footer",
       "prov": [
         {
           "page_no": 6,
@@ -3017,6 +3016,7 @@
           ]
         }
       ],
+      "label": "page_footer",
       "orig": "6",
       "text": "6"
     },
@@ -3027,7 +3027,6 @@
       },
       "children": [],
       "content_layer": "furniture",
-      "label": "page_header",
       "prov": [
         {
           "page_no": 7,
@@ -3044,6 +3043,7 @@
           ]
         }
       ],
+      "label": "page_header",
       "orig": "arXiv:2206.01062v1  [cs.CV]  2 Jun 2022",
       "text": "arXiv:2206.01062v1  [cs.CV]  2 Jun 2022"
     },
@@ -3054,7 +3054,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "section_header",
       "prov": [
         {
           "page_no": 7,
@@ -3071,6 +3070,7 @@
           ]
         }
       ],
+      "label": "section_header",
       "orig": "Appendix",
       "text": "Appendix",
       "level": 1
@@ -3082,7 +3082,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 7,
@@ -3099,6 +3098,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "In this section, we illustrate a few examples of Docling's output in Markdown and JSON.",
       "text": "In this section, we illustrate a few examples of Docling's output in Markdown and JSON."
     },
@@ -3109,7 +3109,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "section_header",
       "prov": [
         {
           "page_no": 7,
@@ -3126,6 +3125,7 @@
           ]
         }
       ],
+      "label": "section_header",
       "orig": "DocLayNet: A Large Human-Annotated Dataset for Document-Layout Analysis",
       "text": "DocLayNet: A Large Human-Annotated Dataset for Document-Layout Analysis",
       "level": 1
@@ -3137,7 +3137,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "section_header",
       "prov": [
         {
           "page_no": 7,
@@ -3154,6 +3153,7 @@
           ]
         }
       ],
+      "label": "section_header",
       "orig": "DocLayNet: A Large Human-Annotated Dataset for Document-Layout Analysis",
       "text": "DocLayNet: A Large Human-Annotated Dataset for Document-Layout Analysis",
       "level": 1
@@ -3165,7 +3165,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 7,
@@ -3182,6 +3181,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "Birgit Pfitzmann IBM Research Rueschlikon, Switzerland bpf@zurich.ibm.com",
       "text": "Birgit Pfitzmann IBM Research Rueschlikon, Switzerland bpf@zurich.ibm.com"
     },
@@ -3192,7 +3192,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 7,
@@ -3209,6 +3208,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "Christoph Auer IBM Research Rueschlikon, Switzerland cau@zurich.ibm.com",
       "text": "Christoph Auer IBM Research Rueschlikon, Switzerland cau@zurich.ibm.com"
     },
@@ -3219,7 +3219,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 7,
@@ -3236,6 +3235,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "Michele Dolfi IBM Research Rueschlikon, Switzerland dol@zurich.ibm.com",
       "text": "Michele Dolfi IBM Research Rueschlikon, Switzerland dol@zurich.ibm.com"
     },
@@ -3246,7 +3246,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 7,
@@ -3263,6 +3262,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "Ahmed S. Nassar IBM Research Rueschlikon, Switzerland ahn@zurich.ibm.com",
       "text": "Ahmed S. Nassar IBM Research Rueschlikon, Switzerland ahn@zurich.ibm.com"
     },
@@ -3273,7 +3273,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 7,
@@ -3290,6 +3289,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "Peter Staar IBM Research Rueschlikon, Switzerland taa@zurich.ibm.com",
       "text": "Peter Staar IBM Research Rueschlikon, Switzerland taa@zurich.ibm.com"
     },
@@ -3300,7 +3300,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "section_header",
       "prov": [
         {
           "page_no": 7,
@@ -3317,6 +3316,7 @@
           ]
         }
       ],
+      "label": "section_header",
       "orig": "ABSTRACT",
       "text": "ABSTRACT",
       "level": 1
@@ -3328,7 +3328,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 7,
@@ -3345,6 +3344,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "Accurate document layout analysis is a key requirement for highquality PDF document conversion. With the recent availability of public, large ground-truth datasets such as PubLayNet and DocBank, deep-learning models have proven to be very effective at layout detection and segmentation. While these datasets are of adequate size to train such models, they severely lack in layout variability since they are sourced from scientific article repositories such as PubMed and arXiv only. Consequently, the accuracy of the layout segmentation drops significantly when these models are applied on more challenging and diverse layouts. In this paper, we present DocLayNet , a new, publicly available, document-layout annotation dataset in COCO format. It contains 80863 manually annotated pages from diverse data sources to represent a wide variability in layouts. For each PDF page, the layout annotations provide labelled bounding-boxes with a choice of 11 distinct classes. DocLayNet also provides a subset of double- and triple-annotated pages to determine the inter-annotator agreement. In multiple experiments, we provide baseline accuracy scores (in mAP) for a set of popular object detection models. We also demonstrate that these models fall approximately 10% behind the inter-annotator agreement. Furthermore, we provide evidence that DocLayNet is of sufficient size. Lastly, we compare models trained on PubLayNet, DocBank and DocLayNet, showing that layout predictions of the DocLayNettrained models are more robust and thus the preferred choice for general-purpose document-layout analysis.",
       "text": "Accurate document layout analysis is a key requirement for highquality PDF document conversion. With the recent availability of public, large ground-truth datasets such as PubLayNet and DocBank, deep-learning models have proven to be very effective at layout detection and segmentation. While these datasets are of adequate size to train such models, they severely lack in layout variability since they are sourced from scientific article repositories such as PubMed and arXiv only. Consequently, the accuracy of the layout segmentation drops significantly when these models are applied on more challenging and diverse layouts. In this paper, we present DocLayNet , a new, publicly available, document-layout annotation dataset in COCO format. It contains 80863 manually annotated pages from diverse data sources to represent a wide variability in layouts. For each PDF page, the layout annotations provide labelled bounding-boxes with a choice of 11 distinct classes. DocLayNet also provides a subset of double- and triple-annotated pages to determine the inter-annotator agreement. In multiple experiments, we provide baseline accuracy scores (in mAP) for a set of popular object detection models. We also demonstrate that these models fall approximately 10% behind the inter-annotator agreement. Furthermore, we provide evidence that DocLayNet is of sufficient size. Lastly, we compare models trained on PubLayNet, DocBank and DocLayNet, showing that layout predictions of the DocLayNettrained models are more robust and thus the preferred choice for general-purpose document-layout analysis."
     },
@@ -3355,7 +3355,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "section_header",
       "prov": [
         {
           "page_no": 7,
@@ -3372,6 +3371,7 @@
           ]
         }
       ],
+      "label": "section_header",
       "orig": "CCS CONCEPTS",
       "text": "CCS CONCEPTS",
       "level": 1
@@ -3383,7 +3383,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 7,
@@ -3400,6 +3399,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "\u00b7 Informationsystems \u2192 Documentstructure ; \u00b7 Appliedcomputing \u2192 Document analysis ; \u00b7 Computing methodologies \u2192 Machine learning Computer vision ; ; Object detection ;",
       "text": "\u00b7 Informationsystems \u2192 Documentstructure ; \u00b7 Appliedcomputing \u2192 Document analysis ; \u00b7 Computing methodologies \u2192 Machine learning Computer vision ; ; Object detection ;"
     },
@@ -3410,7 +3410,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 7,
@@ -3427,6 +3426,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "Permission to make digital or hard copies of part or all of this work for personal or classroom use is granted without fee provided that copies are not made or distributed for profit or commercial advantage and that copies bear this notice and the full citation on the first page. Copyrights for third-party components of this work must be honored. For all other uses, contact the owner/author(s). KDD '22, August 14-18, 2022, Washington, DC, USA \u00a9 2022 Copyright held by the owner/author(s). ACM ISBN 978-1-4503-9385-0/22/08. https://doi.org/10.1145/3534678.3539043",
       "text": "Permission to make digital or hard copies of part or all of this work for personal or classroom use is granted without fee provided that copies are not made or distributed for profit or commercial advantage and that copies bear this notice and the full citation on the first page. Copyrights for third-party components of this work must be honored. For all other uses, contact the owner/author(s). KDD '22, August 14-18, 2022, Washington, DC, USA \u00a9 2022 Copyright held by the owner/author(s). ACM ISBN 978-1-4503-9385-0/22/08. https://doi.org/10.1145/3534678.3539043"
     },
@@ -3437,7 +3437,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 7,
@@ -3454,6 +3453,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "Birgit Pfitzmann IBM Research Rueschlikon, Switzerland bpf@zurich.ibm.com",
       "text": "Birgit Pfitzmann IBM Research Rueschlikon, Switzerland bpf@zurich.ibm.com"
     },
@@ -3464,7 +3464,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 7,
@@ -3481,6 +3480,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "Christoph Auer IBM Research Rueschlikon, Switzerland cau@zurich.ibm.com",
       "text": "Christoph Auer IBM Research Rueschlikon, Switzerland cau@zurich.ibm.com"
     },
@@ -3491,7 +3491,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 7,
@@ -3508,6 +3507,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "Michele Dolfi IBM Research Rueschlikon, Switzerland dol@zurich.ibm.com",
       "text": "Michele Dolfi IBM Research Rueschlikon, Switzerland dol@zurich.ibm.com"
     },
@@ -3518,7 +3518,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 7,
@@ -3535,6 +3534,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "Ahmed S. Nassar IBM Research Rueschlikon, Switzerland ahn@zurich.ibm.com",
       "text": "Ahmed S. Nassar IBM Research Rueschlikon, Switzerland ahn@zurich.ibm.com"
     },
@@ -3545,7 +3545,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 7,
@@ -3562,6 +3561,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "Peter Staar IBM Research Rueschlikon, Switzerland taa@zurich.ibm.com",
       "text": "Peter Staar IBM Research Rueschlikon, Switzerland taa@zurich.ibm.com"
     },
@@ -3572,7 +3572,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "section_header",
       "prov": [
         {
           "page_no": 7,
@@ -3589,6 +3588,7 @@
           ]
         }
       ],
+      "label": "section_header",
       "orig": "ABSTRACT",
       "text": "ABSTRACT",
       "level": 1
@@ -3600,7 +3600,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 7,
@@ -3617,6 +3616,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "Accurate document layout analysis is a key requirement for highquality PDF document conversion. With the recent availability of public, large groundtruth datasets such as PubLayNet and DocBank, deep-learning models have proven to be very effective at layout detection and segmentation. While these datasets are of adequate size to train such models, they severely lack in layout variability since they are sourced from scientific article repositories such as PubMed and arXiv only. Consequently, the accuracy of the layout segmentation drops significantly when these models are applied on more challenging and diverse layouts. In this paper, we present DocLayNet , a new, publicly available, document-layout annotation dataset in COCO format. It contains 80863 manually annotated pages from diverse data sources to represent a wide variability in layouts. For each PDF page, the layout annotations provide labelled bounding-boxes with a choice of 11 distinct classes. DocLayNet also provides a subset of double- and triple-annotated pages to determine the inter-annotator agreement. In multiple experiments, we provide baseline accuracy scores (in mAP) for a set of popular object detection models. We also demonstrate that these models fall approximately 10% behind the inter-annotator agreement. Furthermore, we provide evidence that DocLayNet is of sufficient size. Lastly, we compare models trained on PubLayNet, DocBank and DocLayNet, showing that layout predictions of the DocLayNettrained models are more robust and thus the preferred choice for general-purpose document-layout analysis.",
       "text": "Accurate document layout analysis is a key requirement for highquality PDF document conversion. With the recent availability of public, large groundtruth datasets such as PubLayNet and DocBank, deep-learning models have proven to be very effective at layout detection and segmentation. While these datasets are of adequate size to train such models, they severely lack in layout variability since they are sourced from scientific article repositories such as PubMed and arXiv only. Consequently, the accuracy of the layout segmentation drops significantly when these models are applied on more challenging and diverse layouts. In this paper, we present DocLayNet , a new, publicly available, document-layout annotation dataset in COCO format. It contains 80863 manually annotated pages from diverse data sources to represent a wide variability in layouts. For each PDF page, the layout annotations provide labelled bounding-boxes with a choice of 11 distinct classes. DocLayNet also provides a subset of double- and triple-annotated pages to determine the inter-annotator agreement. In multiple experiments, we provide baseline accuracy scores (in mAP) for a set of popular object detection models. We also demonstrate that these models fall approximately 10% behind the inter-annotator agreement. Furthermore, we provide evidence that DocLayNet is of sufficient size. Lastly, we compare models trained on PubLayNet, DocBank and DocLayNet, showing that layout predictions of the DocLayNettrained models are more robust and thus the preferred choice for general-purpose document-layout analysis."
     },
@@ -3627,7 +3627,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "section_header",
       "prov": [
         {
           "page_no": 7,
@@ -3644,6 +3643,7 @@
           ]
         }
       ],
+      "label": "section_header",
       "orig": "CCS CONCEPTS",
       "text": "CCS CONCEPTS",
       "level": 1
@@ -3655,7 +3655,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 7,
@@ -3672,6 +3671,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "\u00c6 Information systems \u2192 Document structure ; \u00c6 Applied computing \u2192 Document analysis ; \u00c6 Computing methodologies \u2192 Machine learning ; Computer vision ; Object detection ;",
       "text": "\u00c6 Information systems \u2192 Document structure ; \u00c6 Applied computing \u2192 Document analysis ; \u00c6 Computing methodologies \u2192 Machine learning ; Computer vision ; Object detection ;"
     },
@@ -3682,7 +3682,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 7,
@@ -3699,6 +3698,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "Permission to make digital or hard copies of part or all of this work for personal or classroom use is granted without fee provided that copies are not made or distributed for profit or commercial advantage and that copies bear this notice and the full citation on the first page. Copyrights for third-party components of this work must be honored. For all other uses, contact the owner/author(s).",
       "text": "Permission to make digital or hard copies of part or all of this work for personal or classroom use is granted without fee provided that copies are not made or distributed for profit or commercial advantage and that copies bear this notice and the full citation on the first page. Copyrights for third-party components of this work must be honored. For all other uses, contact the owner/author(s)."
     },
@@ -3709,7 +3709,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 7,
@@ -3726,6 +3725,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "KDD '22, August 14-18, 2022, Washington, DC, USA ' 2022 Copyright held by the owner/author(s). ACM ISBN 978-1-4503-9385-0/22/08. https://doi.org/10.1145/3534678.3539043",
       "text": "KDD '22, August 14-18, 2022, Washington, DC, USA ' 2022 Copyright held by the owner/author(s). ACM ISBN 978-1-4503-9385-0/22/08. https://doi.org/10.1145/3534678.3539043"
     },
@@ -3736,7 +3736,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 7,
@@ -3753,6 +3752,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "Figure 1: Four examples of complex page layouts across different document categories",
       "text": "Figure 1: Four examples of complex page layouts across different document categories"
     },
@@ -3763,7 +3763,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "section_header",
       "prov": [
         {
           "page_no": 7,
@@ -3780,6 +3779,7 @@
           ]
         }
       ],
+      "label": "section_header",
       "orig": "KEYWORDS",
       "text": "KEYWORDS",
       "level": 1
@@ -3791,7 +3791,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 7,
@@ -3808,6 +3807,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "PDF document conversion, layout segmentation, object-detection, data set, Machine Learning",
       "text": "PDF document conversion, layout segmentation, object-detection, data set, Machine Learning"
     },
@@ -3818,7 +3818,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "section_header",
       "prov": [
         {
           "page_no": 7,
@@ -3835,6 +3834,7 @@
           ]
         }
       ],
+      "label": "section_header",
       "orig": "ACM Reference Format:",
       "text": "ACM Reference Format:",
       "level": 1
@@ -3846,7 +3846,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 7,
@@ -3863,6 +3862,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "Birgit Pfitzmann, Christoph Auer, Michele Dolfi, Ahmed S. Nassar, and Peter Staar. 2022. DocLayNet: A Large Human-Annotated Dataset for DocumentLayout Analysis. In Proceedings of the 28th ACM SIGKDD Conference on Knowledge Discovery and Data Mining (KDD '22), August 14-18, 2022, Washington, DC, USA. ACM, New York, NY, USA, 9 pages. https://doi.org/10.1145/ 3534678.3539043",
       "text": "Birgit Pfitzmann, Christoph Auer, Michele Dolfi, Ahmed S. Nassar, and Peter Staar. 2022. DocLayNet: A Large Human-Annotated Dataset for DocumentLayout Analysis. In Proceedings of the 28th ACM SIGKDD Conference on Knowledge Discovery and Data Mining (KDD '22), August 14-18, 2022, Washington, DC, USA. ACM, New York, NY, USA, 9 pages. https://doi.org/10.1145/ 3534678.3539043"
     },
@@ -3873,7 +3873,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 7,
@@ -3890,6 +3889,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "AGL Energy Limited  ABN 74 1",
       "text": "AGL Energy Limited  ABN 74 1"
     },
@@ -3900,7 +3900,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 7,
@@ -3917,6 +3916,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "5 061 375",
       "text": "5 061 375"
     },
@@ -3927,7 +3927,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 7,
@@ -3944,6 +3943,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "Figure 1: Four examples of complex page layouts across different document categories",
       "text": "Figure 1: Four examples of complex page layouts across different document categories"
     },
@@ -3954,7 +3954,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "section_header",
       "prov": [
         {
           "page_no": 7,
@@ -3971,6 +3970,7 @@
           ]
         }
       ],
+      "label": "section_header",
       "orig": "KEYWORDS",
       "text": "KEYWORDS",
       "level": 1
@@ -3982,7 +3982,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 7,
@@ -3999,6 +3998,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "PDF document conversion, layout segmentation, object-detection, data set, Machine Learning",
       "text": "PDF document conversion, layout segmentation, object-detection, data set, Machine Learning"
     },
@@ -4009,7 +4009,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "section_header",
       "prov": [
         {
           "page_no": 7,
@@ -4026,6 +4025,7 @@
           ]
         }
       ],
+      "label": "section_header",
       "orig": "ACMReference Format:",
       "text": "ACMReference Format:",
       "level": 1
@@ -4037,7 +4037,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 7,
@@ -4054,6 +4053,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "Birgit Pfitzmann, Christoph Auer, Michele Dolfi, Ahmed S. Nassar, and Peter Staar. 2022. DocLayNet: A Large Human-Annotated Dataset for DocumentLayout Analysis. In Proceedings of the 28th ACM SIGKDD Conference on Knowledge Discovery and Data Mining (KDD '22), August 14-18, 2022, Washington, DC, USA. ACM, New York, NY, USA, 9 pages. https://doi.org/10.1145/ 3534678.3539043",
       "text": "Birgit Pfitzmann, Christoph Auer, Michele Dolfi, Ahmed S. Nassar, and Peter Staar. 2022. DocLayNet: A Large Human-Annotated Dataset for DocumentLayout Analysis. In Proceedings of the 28th ACM SIGKDD Conference on Knowledge Discovery and Data Mining (KDD '22), August 14-18, 2022, Washington, DC, USA. ACM, New York, NY, USA, 9 pages. https://doi.org/10.1145/ 3534678.3539043"
     },
@@ -4064,7 +4064,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 7,
@@ -4081,6 +4080,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "1 INTRODUCTION",
       "text": "1 INTRODUCTION"
     },
@@ -4091,7 +4091,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 7,
@@ -4108,6 +4107,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "Despite the substantial improvements achieved with machine-learning (ML) approaches and deep neural networks in recent years, document conversion remains a challenging problem, as demonstrated by the numerous public competitions held on this topic [1-4]. The challenge originates from the huge variability in PDF documents regarding layout, language and formats (scanned, programmatic or a combination of both). Engineering a single ML model that can be applied on all types of documents and provides high-quality layout segmentation remains to this day extremely challenging [5]. To highlight the variability in document layouts, we show a few example documents from the DocLayNet dataset in Figure 1. Figure 2: Title page of the DocLayNet paper (arxiv.org/pdf/2206.01062) - left PDF, right rendered Markdown. If recognized, metadata such as authors are appearing first under the title. Text content inside figures is currently dropped, the caption is retained and linked to the figure in the JSON representation (not shown).",
       "text": "Despite the substantial improvements achieved with machine-learning (ML) approaches and deep neural networks in recent years, document conversion remains a challenging problem, as demonstrated by the numerous public competitions held on this topic [1-4]. The challenge originates from the huge variability in PDF documents regarding layout, language and formats (scanned, programmatic or a combination of both). Engineering a single ML model that can be applied on all types of documents and provides high-quality layout segmentation remains to this day extremely challenging [5]. To highlight the variability in document layouts, we show a few example documents from the DocLayNet dataset in Figure 1. Figure 2: Title page of the DocLayNet paper (arxiv.org/pdf/2206.01062) - left PDF, right rendered Markdown. If recognized, metadata such as authors are appearing first under the title. Text content inside figures is currently dropped, the caption is retained and linked to the figure in the JSON representation (not shown)."
     },
@@ -4118,7 +4118,6 @@
       },
       "children": [],
       "content_layer": "furniture",
-      "label": "page_footer",
       "prov": [
         {
           "page_no": 7,
@@ -4135,6 +4134,7 @@
           ]
         }
       ],
+      "label": "page_footer",
       "orig": "7",
       "text": "7"
     },
@@ -4145,7 +4145,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 8,
@@ -4162,6 +4161,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "KDD '22, August 14-18, 2022, Washington, DC, USA Birgit Pfitzmann, Christoph Auer, Michele Dolfi, Ahmed S. Nassar, and Peter Staar",
       "text": "KDD '22, August 14-18, 2022, Washington, DC, USA Birgit Pfitzmann, Christoph Auer, Michele Dolfi, Ahmed S. Nassar, and Peter Staar"
     },
@@ -4172,7 +4172,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 8,
@@ -4189,6 +4188,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "Table 2: Prediction performance (mAP@0.5-0.95) of object detection networks on DocLayNet test set. The MRCNN (Mask R-CNN) and FRCNN (Faster R-CNN) models with ResNet-50 or ResNet-101 backbone were trained based on the network architectures from the detectron2 model zoo (Mask R-CNN R50, R101-FPN 3x, Faster R-CNN R101-FPN 3x), with default configurations. The YOLO implementation utilized was YOLOv5x6 [13]. All models were initialised using pre-trained weights from the COCO 2017 dataset.",
       "text": "Table 2: Prediction performance (mAP@0.5-0.95) of object detection networks on DocLayNet test set. The MRCNN (Mask R-CNN) and FRCNN (Faster R-CNN) models with ResNet-50 or ResNet-101 backbone were trained based on the network architectures from the detectron2 model zoo (Mask R-CNN R50, R101-FPN 3x, Faster R-CNN R101-FPN 3x), with default configurations. The YOLO implementation utilized was YOLOv5x6 [13]. All models were initialised using pre-trained weights from the COCO 2017 dataset."
     },
@@ -4199,7 +4199,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 8,
@@ -4216,6 +4215,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "to avoid this at any cost in order to have clear, unbiased baseline numbers for human document-layout annotation. Third, we introduced the feature of snapping boxes around text segments to obtain a pixel-accurate annotation and again reduce time and effort. The CCS annotation tool automatically shrinks every user-drawn box to the minimum bounding-box around the enclosed text-cells for all purely text-based segments, which excludes only Table and Picture . For the latter, we instructed annotation staff to minimise inclusion of surrounding whitespace while including all graphical lines. A downside of snapping boxes to enclosed text cells is that some wrongly parsed PDF pages cannot be annotated correctly and need to be skipped. Fourth, we established a way to flag pages as rejected for cases where no valid annotation according to the label guidelines could be achieved. Example cases for this would be PDF pages that render incorrectly or contain layouts that are impossible to capture with non-overlapping rectangles. Such rejected pages are not contained in the final dataset. With all these measures in place, experienced annotation staff managed to annotate a single page in a typical timeframe of 20s to 60s, depending on its complexity.",
       "text": "to avoid this at any cost in order to have clear, unbiased baseline numbers for human document-layout annotation. Third, we introduced the feature of snapping boxes around text segments to obtain a pixel-accurate annotation and again reduce time and effort. The CCS annotation tool automatically shrinks every user-drawn box to the minimum bounding-box around the enclosed text-cells for all purely text-based segments, which excludes only Table and Picture . For the latter, we instructed annotation staff to minimise inclusion of surrounding whitespace while including all graphical lines. A downside of snapping boxes to enclosed text cells is that some wrongly parsed PDF pages cannot be annotated correctly and need to be skipped. Fourth, we established a way to flag pages as rejected for cases where no valid annotation according to the label guidelines could be achieved. Example cases for this would be PDF pages that render incorrectly or contain layouts that are impossible to capture with non-overlapping rectangles. Such rejected pages are not contained in the final dataset. With all these measures in place, experienced annotation staff managed to annotate a single page in a typical timeframe of 20s to 60s, depending on its complexity."
     },
@@ -4226,7 +4226,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "section_header",
       "prov": [
         {
           "page_no": 8,
@@ -4243,6 +4242,7 @@
           ]
         }
       ],
+      "label": "section_header",
       "orig": "5 EXPERIMENTS",
       "text": "5 EXPERIMENTS",
       "level": 1
@@ -4254,7 +4254,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 8,
@@ -4271,6 +4270,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "The primary goal of DocLayNet is to obtain high-quality ML models capable of accurate document-layout analysis on a wide variety of challenging layouts. As discussed in Section 2, object detection models are currently the easiest to use, due to the standardisation of ground-truth data in COCO format [16] and the availability of general frameworks such as detectron2 [17]. Furthermore, baseline numbers in PubLayNet and DocBank were obtained using standard object detection models such as Mask R-CNN and Faster R-CNN. As such, we will relate to these object detection methods in this",
       "text": "The primary goal of DocLayNet is to obtain high-quality ML models capable of accurate document-layout analysis on a wide variety of challenging layouts. As discussed in Section 2, object detection models are currently the easiest to use, due to the standardisation of ground-truth data in COCO format [16] and the availability of general frameworks such as detectron2 [17]. Furthermore, baseline numbers in PubLayNet and DocBank were obtained using standard object detection models such as Mask R-CNN and Faster R-CNN. As such, we will relate to these object detection methods in this"
     },
@@ -4281,7 +4281,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 8,
@@ -4298,6 +4297,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "Third, achienec",
       "text": "Third, achienec"
     },
@@ -4308,7 +4308,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "section_header",
       "prov": [
         {
           "page_no": 8,
@@ -4325,6 +4324,7 @@
           ]
         }
       ],
+      "label": "section_header",
       "orig": "EXPERIMENTS",
       "text": "EXPERIMENTS",
       "level": 1
@@ -4336,7 +4336,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 8,
@@ -4353,6 +4352,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "chalenongayouls ground-vuth dawa such WC",
       "text": "chalenongayouls ground-vuth dawa such WC"
     },
@@ -4363,7 +4363,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 8,
@@ -4380,6 +4379,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "Figure 5: Prediction performance (mAP@0.5-0.95) of a Mask R-CNNnetworkwithResNet50backbonetrainedonincreasing fractions of the DocLayNet dataset. The learning curve flattens around the 80% mark, indicating that increasing the size of the DocLayNet dataset with similar data will not yield significantly better predictions.",
       "text": "Figure 5: Prediction performance (mAP@0.5-0.95) of a Mask R-CNNnetworkwithResNet50backbonetrainedonincreasing fractions of the DocLayNet dataset. The learning curve flattens around the 80% mark, indicating that increasing the size of the DocLayNet dataset with similar data will not yield significantly better predictions."
     },
@@ -4390,7 +4390,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 8,
@@ -4407,6 +4406,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "paper and leave the detailed evaluation of more recent methods mentioned in Section 2 for future work.",
       "text": "paper and leave the detailed evaluation of more recent methods mentioned in Section 2 for future work."
     },
@@ -4417,7 +4417,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 8,
@@ -4434,6 +4433,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "In this section, we will present several aspects related to the performance of object detection models on DocLayNet. Similarly as in PubLayNet, we will evaluate the quality of their predictions using mean average precision (mAP) with 10 overlaps that range from 0.5 to 0.95 in steps of 0.05 (mAP@0.5-0.95). These scores are computed by leveraging the evaluation code provided by the COCO API [16].",
       "text": "In this section, we will present several aspects related to the performance of object detection models on DocLayNet. Similarly as in PubLayNet, we will evaluate the quality of their predictions using mean average precision (mAP) with 10 overlaps that range from 0.5 to 0.95 in steps of 0.05 (mAP@0.5-0.95). These scores are computed by leveraging the evaluation code provided by the COCO API [16]."
     },
@@ -4444,7 +4444,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "section_header",
       "prov": [
         {
           "page_no": 8,
@@ -4461,6 +4460,7 @@
           ]
         }
       ],
+      "label": "section_header",
       "orig": "Baselines for Object Detection",
       "text": "Baselines for Object Detection",
       "level": 1
@@ -4472,7 +4472,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 8,
@@ -4489,6 +4488,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "In Table 2, we present baseline experiments (given in mAP) on Mask R-CNN [12], Faster R-CNN [11], and YOLOv5 [13]. Both training and evaluation were performed on RGB images with dimensions of 1025 \u00d7 1025 pixels. For training, we only used one annotation in case of redundantly annotated pages. As one can observe, the variation in mAP between the models is rather low, but overall between 6 and 10% lower than the mAP computed from the pairwise human annotations on triple-annotated pages. This gives a good indication that the DocLayNet dataset poses a worthwhile challenge for the research community to close the gap between human recognition and ML approaches. It is interesting to see that Mask R-CNN and Faster R-CNN produce very comparable mAP scores, indicating that pixel-based image segmentation derived from bounding-boxes does not help to obtain better predictions. On the other hand, the more recent Yolov5x model does very well and even out-performs humans on selected labels such as Text , Table and Picture . This is not entirely surprising, as Text , Table and Picture are abundant and the most visually distinctive in a document.",
       "text": "In Table 2, we present baseline experiments (given in mAP) on Mask R-CNN [12], Faster R-CNN [11], and YOLOv5 [13]. Both training and evaluation were performed on RGB images with dimensions of 1025 \u00d7 1025 pixels. For training, we only used one annotation in case of redundantly annotated pages. As one can observe, the variation in mAP between the models is rather low, but overall between 6 and 10% lower than the mAP computed from the pairwise human annotations on triple-annotated pages. This gives a good indication that the DocLayNet dataset poses a worthwhile challenge for the research community to close the gap between human recognition and ML approaches. It is interesting to see that Mask R-CNN and Faster R-CNN produce very comparable mAP scores, indicating that pixel-based image segmentation derived from bounding-boxes does not help to obtain better predictions. On the other hand, the more recent Yolov5x model does very well and even out-performs humans on selected labels such as Text , Table and Picture . This is not entirely surprising, as Text , Table and Picture are abundant and the most visually distinctive in a document."
     },
@@ -4499,7 +4499,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 8,
@@ -4516,6 +4515,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "coioct dcochon modols",
       "text": "coioct dcochon modols"
     },
@@ -4526,7 +4526,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "section_header",
       "prov": [
         {
           "page_no": 8,
@@ -4543,6 +4542,7 @@
           ]
         }
       ],
+      "label": "section_header",
       "orig": "Baselines for Object Detection",
       "text": "Baselines for Object Detection",
       "level": 1
@@ -4554,7 +4554,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 8,
@@ -4571,6 +4570,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "mak enbrel",
       "text": "mak enbrel"
     },
@@ -4581,7 +4581,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 8,
@@ -4598,6 +4597,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "Figure 3: Page 6 of the DocLayNet paper. If recognized, metadata such as authors are appearing first under the title. Elements recognized as page headers or footers are suppressed in Markdown to deliver uninterrupted content in reading order. Tables are inserted in reading order. The paragraph in '5. Experiments' wrapping over the column end is broken up in two and interrupted by the table.",
       "text": "Figure 3: Page 6 of the DocLayNet paper. If recognized, metadata such as authors are appearing first under the title. Elements recognized as page headers or footers are suppressed in Markdown to deliver uninterrupted content in reading order. Tables are inserted in reading order. The paragraph in '5. Experiments' wrapping over the column end is broken up in two and interrupted by the table."
     },
@@ -4608,7 +4608,6 @@
       },
       "children": [],
       "content_layer": "furniture",
-      "label": "page_footer",
       "prov": [
         {
           "page_no": 8,
@@ -4625,6 +4624,7 @@
           ]
         }
       ],
+      "label": "page_footer",
       "orig": "8",
       "text": "8"
     },
@@ -4635,7 +4635,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 9,
@@ -4652,6 +4651,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "KDD '22, August 14-18, 2022, Washington, DC, USA",
       "text": "KDD '22, August 14-18, 2022, Washington, DC, USA"
     },
@@ -4662,7 +4662,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 9,
@@ -4679,6 +4678,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "Birgit Pfitzmann, Christoph Auer, Michele Dolfi, Ahmed S. Nassar, and Peter Staar",
       "text": "Birgit Pfitzmann, Christoph Auer, Michele Dolfi, Ahmed S. Nassar, and Peter Staar"
     },
@@ -4689,7 +4689,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 9,
@@ -4706,6 +4705,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "Table 1: DocLayNet dataset overview. Along with the frequency of each class label, we present the relative occurrence (as %",
       "text": "Table 1: DocLayNet dataset overview. Along with the frequency of each class label, we present the relative occurrence (as %"
     },
@@ -4716,7 +4716,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 9,
@@ -4733,6 +4732,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "between pairwise annotations from the triple-annotated pages, from which we obtain accuracy ranges.",
       "text": "between pairwise annotations from the triple-annotated pages, from which we obtain accuracy ranges."
     },
@@ -4743,7 +4743,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 9,
@@ -4760,6 +4759,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "of row 'Total') in the train, test and validation sets. The inter-annotator agreement is computed as the mAP@0.5-0.95 metric",
       "text": "of row 'Total') in the train, test and validation sets. The inter-annotator agreement is computed as the mAP@0.5-0.95 metric"
     },
@@ -4770,7 +4770,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 9,
@@ -4787,6 +4786,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "include publication repositories such as arXiv",
       "text": "include publication repositories such as arXiv"
     },
@@ -4797,7 +4797,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 9,
@@ -4814,6 +4813,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "Table 1: DocLayNet dataset overview. Along with the frequency of each class label, we present the relative occurrence (as % of row \"Total\") in the train, test and validation sets. The inter-annotator agreement is computed as the mAP@0.5-0.95 metric between pairwise annotations from the triple-",
       "text": "Table 1: DocLayNet dataset overview. Along with the frequency of each class label, we present the relative occurrence (as % of row \"Total\") in the train, test and validation sets. The inter-annotator agreement is computed as the mAP@0.5-0.95 metric between pairwise annotations from the triple-"
     },
@@ -4824,7 +4824,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 9,
@@ -4841,6 +4840,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "annotated pages, from which we obtain accuracy ranges.",
       "text": "annotated pages, from which we obtain accuracy ranges."
     },
@@ -4851,7 +4851,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 9,
@@ -4868,6 +4867,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "3",
       "text": "3"
     },
@@ -4878,7 +4878,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 9,
@@ -4895,6 +4894,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": ",",
       "text": ","
     },
@@ -4905,7 +4905,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 9,
@@ -4922,6 +4921,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "government offices,",
       "text": "government offices,"
     },
@@ -4932,7 +4932,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 9,
@@ -4949,6 +4948,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "We reviewed the col-",
       "text": "We reviewed the col-"
     },
@@ -4959,7 +4959,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 9,
@@ -4976,6 +4975,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": ",",
       "text": ","
     },
@@ -4986,7 +4986,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 9,
@@ -5003,6 +5002,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "Page-",
       "text": "Page-"
     },
@@ -5013,7 +5013,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 9,
@@ -5030,6 +5029,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "Title and",
       "text": "Title and"
     },
@@ -5040,7 +5040,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 9,
@@ -5057,6 +5056,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": ".",
       "text": "."
     },
@@ -5067,7 +5067,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 9,
@@ -5084,6 +5083,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "page. Specificity ensures that the choice of label is not ambiguous,",
       "text": "page. Specificity ensures that the choice of label is not ambiguous,"
     },
@@ -5094,7 +5094,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 9,
@@ -5111,6 +5110,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "we distributed the annotation workload and performed continuous be annotated. We refrained from class labels that are very specific",
       "text": "we distributed the annotation workload and performed continuous be annotated. We refrained from class labels that are very specific"
     },
@@ -5121,7 +5121,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 9,
@@ -5138,6 +5137,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "only. For phases three and four, a group of 40 dedicated annotators while coverage ensures that all meaningful items on a page can",
       "text": "only. For phases three and four, a group of 40 dedicated annotators while coverage ensures that all meaningful items on a page can"
     },
@@ -5148,7 +5148,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 9,
@@ -5165,6 +5164,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "quality controls. Phase one and two required a small team of experts to a document category, such as",
       "text": "quality controls. Phase one and two required a small team of experts to a document category, such as"
     },
@@ -5175,7 +5175,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 9,
@@ -5192,6 +5191,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "Abstract in the",
       "text": "Abstract in the"
     },
@@ -5202,7 +5202,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 9,
@@ -5219,6 +5218,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "Scientific Articles were assembled and supervised.",
       "text": "Scientific Articles were assembled and supervised."
     },
@@ -5229,7 +5229,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 9,
@@ -5246,6 +5245,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "category. We also avoided class labels that are tightly linked to the",
       "text": "category. We also avoided class labels that are tightly linked to the"
     },
@@ -5256,7 +5256,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 9,
@@ -5273,6 +5272,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "Phase 1: Data selection and preparation.",
       "text": "Phase 1: Data selection and preparation."
     },
@@ -5283,7 +5283,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 9,
@@ -5300,6 +5299,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "Our inclusion cri-",
       "text": "Our inclusion cri-"
     },
@@ -5310,7 +5310,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 9,
@@ -5327,6 +5326,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "Author",
       "text": "Author"
     },
@@ -5337,7 +5337,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 9,
@@ -5354,6 +5353,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "Affiliation",
       "text": "Affiliation"
     },
@@ -5364,7 +5364,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "caption",
       "prov": [
         {
           "page_no": 9,
@@ -5381,6 +5380,7 @@
           ]
         }
       ],
+      "label": "caption",
       "orig": "teria for documents were described in Section 3. A large effort went into ensuring that all documents are free to use. The data sources in DocBank, are often only distinguishable by discriminating on 3 https://arxiv.org/ Figure 4: Table 1 from the DocLayNet paper in the original PDF (A), as rendered Markdown (B) and in JSON representation (C). Spanning table cells, such as the multi-column header 'triple interannotator mAP@0.5-0.95 (%)', is repeated for each column in the Markdown representation (B), which guarantees that every data point can be traced back to row and column headings only by its grid coordinates in the table. In the JSON representation, the span information is reflected in the fields of each table cell (C).",
       "text": "teria for documents were described in Section 3. A large effort went into ensuring that all documents are free to use. The data sources in DocBank, are often only distinguishable by discriminating on 3 https://arxiv.org/ Figure 4: Table 1 from the DocLayNet paper in the original PDF (A), as rendered Markdown (B) and in JSON representation (C). Spanning table cells, such as the multi-column header 'triple interannotator mAP@0.5-0.95 (%)', is repeated for each column in the Markdown representation (B), which guarantees that every data point can be traced back to row and column headings only by its grid coordinates in the table. In the JSON representation, the span information is reflected in the fields of each table cell (C)."
     },
@@ -5391,7 +5391,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 9,
@@ -5408,6 +5407,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "semantics of the text. Labels such as and",
       "text": "semantics of the text. Labels such as and"
     },
@@ -5418,7 +5418,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 9,
@@ -5435,6 +5434,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": ",",
       "text": ","
     },
@@ -5445,7 +5445,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [
         {
           "page_no": 9,
@@ -5462,6 +5461,7 @@
           ]
         }
       ],
+      "label": "text",
       "orig": "as seen",
       "text": "as seen"
     },
@@ -5472,7 +5472,6 @@
       },
       "children": [],
       "content_layer": "furniture",
-      "label": "page_footer",
       "prov": [
         {
           "page_no": 9,
@@ -5489,6 +5488,7 @@
           ]
         }
       ],
+      "label": "page_footer",
       "orig": "9",
       "text": "9"
     }
@@ -5501,7 +5501,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "picture",
       "prov": [
         {
           "page_no": 1,
@@ -5518,6 +5517,7 @@
           ]
         }
       ],
+      "label": "picture",
       "captions": [],
       "references": [],
       "footnotes": [],
@@ -5539,7 +5539,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "picture",
       "prov": [
         {
           "page_no": 3,
@@ -5556,6 +5555,7 @@
           ]
         }
       ],
+      "label": "picture",
       "captions": [
         {
           "$ref": "#/texts/33"
@@ -5581,7 +5581,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "picture",
       "prov": [
         {
           "page_no": 7,
@@ -5598,6 +5597,7 @@
           ]
         }
       ],
+      "label": "picture",
       "captions": [],
       "references": [],
       "footnotes": [],
@@ -5619,7 +5619,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "picture",
       "prov": [
         {
           "page_no": 7,
@@ -5636,6 +5635,7 @@
           ]
         }
       ],
+      "label": "picture",
       "captions": [],
       "references": [],
       "footnotes": [],
@@ -5657,7 +5657,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "picture",
       "prov": [
         {
           "page_no": 7,
@@ -5674,6 +5673,7 @@
           ]
         }
       ],
+      "label": "picture",
       "captions": [],
       "references": [],
       "footnotes": [],
@@ -5695,7 +5695,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "picture",
       "prov": [
         {
           "page_no": 7,
@@ -5712,6 +5711,7 @@
           ]
         }
       ],
+      "label": "picture",
       "captions": [],
       "references": [],
       "footnotes": [],
@@ -5733,7 +5733,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "picture",
       "prov": [
         {
           "page_no": 8,
@@ -5750,6 +5749,7 @@
           ]
         }
       ],
+      "label": "picture",
       "captions": [],
       "references": [],
       "footnotes": [],
@@ -5771,7 +5771,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "picture",
       "prov": [
         {
           "page_no": 8,
@@ -5788,6 +5787,7 @@
           ]
         }
       ],
+      "label": "picture",
       "captions": [],
       "references": [],
       "footnotes": [],
@@ -5809,7 +5809,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "picture",
       "prov": [
         {
           "page_no": 9,
@@ -5826,6 +5825,7 @@
           ]
         }
       ],
+      "label": "picture",
       "captions": [],
       "references": [],
       "footnotes": [],
@@ -5847,7 +5847,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "picture",
       "prov": [
         {
           "page_no": 9,
@@ -5864,6 +5863,7 @@
           ]
         }
       ],
+      "label": "picture",
       "captions": [],
       "references": [],
       "footnotes": [],
@@ -5885,7 +5885,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "picture",
       "prov": [
         {
           "page_no": 9,
@@ -5902,6 +5901,7 @@
           ]
         }
       ],
+      "label": "picture",
       "captions": [],
       "references": [],
       "footnotes": [],
@@ -5923,7 +5923,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "picture",
       "prov": [
         {
           "page_no": 9,
@@ -5940,6 +5939,7 @@
           ]
         }
       ],
+      "label": "picture",
       "captions": [],
       "references": [],
       "footnotes": [],
@@ -5961,7 +5961,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "picture",
       "prov": [
         {
           "page_no": 9,
@@ -5978,6 +5977,7 @@
           ]
         }
       ],
+      "label": "picture",
       "captions": [],
       "references": [],
       "footnotes": [],
@@ -6001,7 +6001,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "table",
       "prov": [
         {
           "page_no": 5,
@@ -6018,6 +6017,7 @@
           ]
         }
       ],
+      "label": "table",
       "captions": [
         {
           "$ref": "#/texts/59"
@@ -6831,7 +6831,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "table",
       "prov": [
         {
           "page_no": 8,
@@ -6848,6 +6847,7 @@
           ]
         }
       ],
+      "label": "table",
       "captions": [],
       "references": [],
       "footnotes": [],
@@ -7133,7 +7133,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "table",
       "prov": [
         {
           "page_no": 8,
@@ -7150,6 +7149,7 @@
           ]
         }
       ],
+      "label": "table",
       "captions": [],
       "references": [],
       "footnotes": [],
@@ -7169,7 +7169,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "table",
       "prov": [
         {
           "page_no": 9,
@@ -7186,6 +7185,7 @@
           ]
         }
       ],
+      "label": "table",
       "captions": [],
       "references": [],
       "footnotes": [],
@@ -11473,7 +11473,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "table",
       "prov": [
         {
           "page_no": 9,
@@ -11490,6 +11489,7 @@
           ]
         }
       ],
+      "label": "table",
       "captions": [],
       "references": [],
       "footnotes": [],

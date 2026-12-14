@@ -1,6 +1,6 @@
 {
   "schema_name": "DoclingDocument",
-  "version": "1.13.0",
+  "version": "1.14.0",
   "name": "",
   "furniture": {
     "self_ref": "#/furniture",
@@ -41,8 +41,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [],
+      "label": "text",
       "orig": "Hello, world!",
       "text": "Hello, world!"
     },
@@ -53,8 +53,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [],
+      "label": "text",
       "orig": "Some more text...",
       "text": "Some more text..."
     },
@@ -65,8 +65,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [],
+      "label": "text",
       "orig": "The end.",
       "text": "The end."
     }
@@ -81,8 +81,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "key_value_region",
       "prov": [],
+      "label": "key_value_region",
       "captions": [],
       "references": [],
       "footnotes": [],
@@ -188,7 +188,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "form",
       "prov": [
         {
           "page_no": 1,
@@ -205,6 +204,7 @@
           ]
         }
       ],
+      "label": "form",
       "captions": [],
       "references": [],
       "footnotes": [],

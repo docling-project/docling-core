@@ -284,12 +284,12 @@ class TestSchemaSnapshotRendering:
         assert set(schema["$defs"]["FieldItem"]["properties"]) == set(FieldItem.model_fields)
 
 
-class TestProjector_1_13_to_1_12:
+class TestProjector_1_14_to_1_13:
     """Group geometry is dropped for old clients without changing content."""
 
     def test_strips_group_provenance_and_preserves_content(self):
-        from docling_core.compat import _project_1_13_to_1_12
-        from docling_core.types.doc import BoundingBox, DocItemLabel, ProvenanceItem, Size
+        from docling_core.compat import _project_1_14_to_1_13
+        from docling_core.types.doc import BoundingBox, ProvenanceItem, Size
 
         doc = DoclingDocument(name="located groups")
         doc.add_page(page_no=1, size=Size(width=100, height=100))
@@ -300,26 +300,52 @@ class TestProjector_1_13_to_1_12:
         doc.add_inline_group(parent=group, prov=prov)
         doc.add_text(label=DocItemLabel.TEXT, text="Content", parent=group, prov=prov)
         data = doc.model_dump(mode="json", by_alias=True)
-        data["furniture"] = {**_minimal_doc_dict()["furniture"], "prov": [prov.model_dump(mode="json")]}
 
-        result = _project_1_13_to_1_12(data)
-        assert result["version"] == "1.12.0"
+        result = _project_1_14_to_1_13(data)
+        assert result["version"] == "1.13.0"
         assert "prov" not in result["body"]
-        assert "prov" not in result["furniture"]
         assert all("prov" not in item for item in result["groups"])
         assert result["texts"] == data["texts"]
         assert result["body"]["children"] == data["body"]["children"]
         assert all(result["groups"][i]["children"] == item["children"] for i, item in enumerate(data["groups"]))
         assert data["body"]["prov"]
-        assert data["furniture"]["prov"]
         assert all(item["prov"] for item in data["groups"])
-        schema = json.loads((_SCHEMAS_DIR / "DoclingDocument_1_12.json").read_text())
+        schema = json.loads((_SCHEMAS_DIR / "DoclingDocument_1_13.json").read_text())
         jsonschema.validate(instance=result, schema=schema)
-        projected = project_to(doc, target_version="1.12.0")
+        projected = project_to(doc, target_version="1.13.0")
         jsonschema.validate(instance=projected.model_dump(mode="json", by_alias=True), schema=schema)
-        assert projected.version == "1.12.0"
+        assert projected.version == "1.13.0"
         assert all(not item.prov for item in projected.groups)
         assert projected.texts[0].prov == doc.texts[0].prov
+
+
+class TestProjector_1_13_to_1_12:
+    """Tests for the 1.13 → 1.12 downgrade projector."""
+
+    def _apply(self, data: dict) -> dict:
+        from docling_core.compat import _project_1_13_to_1_12
+
+        return _project_1_13_to_1_12(data)
+
+    def test_version_set_to_1_12(self):
+        result = self._apply(_minimal_doc_dict("1.13.0"))
+        assert result["version"] == "1.12.0"
+
+    def test_untimed_sources_are_dropped(self):
+        """A 1.12 client has no untimed cue: the item stays, without its untimed source."""
+        from docling_core.types.doc import TrackSource
+
+        doc = DoclingDocument(name="doc")
+        track = doc.add_track()
+        untimed = TrackSource(start_time=None, end_time=None, voice="user")
+        doc.add_text(label=DocItemLabel.TEXT, text="a", parent=track, source=untimed)
+        doc.add_text(label=DocItemLabel.TEXT, text="b", parent=track, source=TrackSource(start_time=1, end_time=2))
+
+        result = self._apply(doc.model_dump(mode="python"))
+
+        assert [[s["kind"] for s in t["source"]] for t in result["texts"]] == [[], ["track"]]
+        assert [t["text"] for t in result["texts"]] == ["a", "b"]
+        DoclingDocument.model_validate(result)
 
 
 class TestProjector_1_12_to_1_11:
@@ -462,6 +488,8 @@ class TestProjector_1_11_to_1_10:
         self._apply(data)
         assert data["version"] == "1.11.0"
 
+    # Reloading a 1.10 document triggers the (once-per-process) legacy separator warning by design.
+    @pytest.mark.filterwarnings("ignore:Document uses schema version 1.10.0:UserWarning")
     @pytest.mark.parametrize(
         "runs",
         [
@@ -493,6 +521,7 @@ class TestProjector_1_11_to_1_10:
             again = round_trip(again)
         assert again.export_to_dict() == first.export_to_dict()
 
+    @pytest.mark.filterwarnings("ignore:Document uses schema version 1.10.0:UserWarning")
     def test_project_to_does_not_run_the_legacy_migration(self):
         """project_to keeps the old-shape runs; reloading them on this core restores the spacing."""
         doc = DoclingDocument(name="projected")

@@ -1,6 +1,6 @@
 {
   "schema_name": "DoclingDocument",
-  "version": "1.13.0",
+  "version": "1.14.0",
   "name": "",
   "furniture": {
     "self_ref": "#/furniture",
@@ -62,8 +62,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [],
+      "label": "text",
       "orig": "This certificate applies to ",
       "text": "This certificate applies to "
     },
@@ -74,8 +74,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "field_value",
       "prov": [],
+      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "fillable"
@@ -87,8 +87,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [],
+      "label": "text",
       "orig": " percent of Buyer's purchases from ",
       "text": " percent of Buyer's purchases from "
     },
@@ -99,8 +99,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "field_value",
       "prov": [],
+      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "fillable"
@@ -112,8 +112,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [],
+      "label": "text",
       "orig": " (name, address, and employer idenficiation number of seller) as follows (complete as applicable): ",
       "text": " (name, address, and employer idenficiation number of seller) as follows (complete as applicable): "
     },
@@ -124,8 +124,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "field_value",
       "prov": [],
+      "label": "field_value",
       "orig": "",
       "text": "",
       "kind": "fillable"
@@ -137,8 +137,8 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "text",
       "prov": [],
+      "label": "text",
       "orig": ".",
       "text": "."
     }
@@ -159,8 +159,8 @@
         }
       ],
       "content_layer": "body",
-      "label": "field_region",
-      "prov": []
+      "prov": [],
+      "label": "field_region"
     }
   ],
   "field_items": [
@@ -175,8 +175,8 @@
         }
       ],
       "content_layer": "body",
-      "label": "field_item",
-      "prov": []
+      "prov": [],
+      "label": "field_item"
     },
     {
       "self_ref": "#/field_items/1",
@@ -189,8 +189,8 @@
         }
       ],
       "content_layer": "body",
-      "label": "field_item",
-      "prov": []
+      "prov": [],
+      "label": "field_item"
     },
     {
       "self_ref": "#/field_items/2",
@@ -203,8 +203,8 @@
         }
       ],
       "content_layer": "body",
-      "label": "field_item",
-      "prov": []
+      "prov": [],
+      "label": "field_item"
     }
   ],
   "pages": {

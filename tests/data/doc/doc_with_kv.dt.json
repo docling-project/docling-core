@@ -1,6 +1,6 @@
 {
   "schema_name": "DoclingDocument",
-  "version": "1.13.0",
+  "version": "1.14.0",
   "name": "Document",
   "furniture": {
     "self_ref": "#/furniture",
@@ -32,7 +32,6 @@
       },
       "children": [],
       "content_layer": "body",
-      "label": "key_value_region",
       "prov": [
         {
           "page_no": 1,
@@ -49,6 +48,7 @@
           ]
         }
       ],
+      "label": "key_value_region",
       "captions": [],
       "references": [],
       "footnotes": [],
