@@ -3497,7 +3497,7 @@
       "type": "object"
     },
     "ProvenanceItem": {
-      "description": "Provenance information for elements extracted from a textual document.\n\nA `ProvenanceItem` object acts as a lightweight pointer back into the original\ndocument for an extracted element. It applies to documents with an explicit\nor implicit layout, such as PDF, HTML, docx, or pptx.\n\nGroups have no own text buffer and use ``charspan=(0, 0)``. Their provenance\ndescribes the group itself and is not inherited by its descendants.",
+      "description": "Provenance information for elements extracted from a textual document.\n\nA `ProvenanceItem` object acts as a lightweight pointer back into the original\ndocument for an extracted element. It applies to documents with an explicit\nor implicit layout, such as PDF, HTML, docx, or pptx.\n\nGroups have no own text buffer and use ``charspan=(0, 0)``. Their provenance\ndescribes the group itself: its bounding box is not inherited, but in page\nselection a descendant without provenance is on the group's pages.",
       "properties": {
         "page_no": {
           "description": "Page number",

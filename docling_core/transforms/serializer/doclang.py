@@ -403,6 +403,25 @@ def _meta_field_serialization_allowed(name: str, params: DocLangParams) -> bool:
     )
 
 
+def _group_location(*, item: GroupItem, doc: DoclingDocument, params: DocLangParams, page_no: int | None = None) -> str:
+    """Location tokens for a group's own provenance: its first one, or the one on ``page_no``.
+
+    An element head holds a single location.
+    """
+    # shortcut: a <group> on several pages keeps its first location only; split it into threaded blocks if needed.
+    prov = next((p for p in item.prov if page_no is None or p.page_no == page_no), None)
+    if prov is None or not params.add_location:
+        return ""
+    page_w, page_h = doc.pages[prov.page_no].size.as_tuple()
+    return _create_location_tokens_for_bbox(
+        bbox=prov.bbox.to_top_left_origin(page_h).as_tuple(),
+        page_w=page_w,
+        page_h=page_h,
+        xres=params.xsize,
+        yres=params.ysize,
+    )
+
+
 def _element_head_prefix(
     *,
     item: DocItem,
@@ -957,12 +976,10 @@ class DocLangListSerializer(BaseModel, BaseListSerializer):
             child_texts = [text for text, _ in child_segments if text]
             text_res = delim.join(child_texts)
             text_res = f"{text_res}{delim}"
-            open_token = (
-                DocLangVocabulary._create_list_token(ordered=True)
-                if ordered
-                else DocLangVocabulary._create_list_token(ordered=False)
+            open_token = DocLangVocabulary._create_list_token(ordered=ordered)
+            text_res = _wrap_token(
+                text=_group_location(item=item, doc=doc, params=params) + text_res, open_token=open_token
             )
-            text_res = _wrap_token(text=text_res, open_token=open_token)
             return create_ser_result(text=text_res, span_source=item_results)
 
         thread_id = _allocate_thread_id(doc_serializer, item)
@@ -974,6 +991,7 @@ class DocLangListSerializer(BaseModel, BaseListSerializer):
                 list_open = DocLangVocabulary._create_list_token(
                     ordered=ordered
                 ) + DocLangVocabulary._create_threading_token(thread_id=thread_id)
+                list_open += _group_location(item=item, doc=doc, params=params, page_no=current_page)
                 block_text = delim.join(current_block)
                 out_parts.append(f"{list_open}{block_text}{delim}{list_close}")
                 pb = _PageBreakNode(
@@ -997,6 +1015,7 @@ class DocLangListSerializer(BaseModel, BaseListSerializer):
             list_open = DocLangVocabulary._create_list_token(
                 ordered=ordered
             ) + DocLangVocabulary._create_threading_token(thread_id=thread_id)
+            list_open += _group_location(item=item, doc=doc, params=params, page_no=current_page)
             block_text = delim.join(current_block)
             out_parts.append(f"{list_open}{block_text}{delim}{list_close}")
 
@@ -2501,12 +2520,15 @@ class DocLangFallbackSerializer(BaseFallbackSerializer):
             text_res = delim.join([p.text for p in parts if p.text])
             # ListGroup and InlineGroup have their own serializers and never reach
             # the fallback; guard anyway so they can never be double-wrapped.
-            if params.add_named_groups and not isinstance(item, (ListGroup, InlineGroup)):
+            # A located group keeps its element, so that its location survives a round trip.
+            location = _group_location(item=item, doc=doc, params=params)
+            if (params.add_named_groups or location) and not isinstance(item, (ListGroup, InlineGroup)):
                 head = ""
                 if item.label and item.label != GroupLabel.UNSPECIFIED:
                     head = _create_label_token(value=item.label.value)
+                head += location
                 text_res = (
-                    f"{DocLangVocabulary._create_group_token(name=item.name)}"
+                    f"{DocLangVocabulary._create_group_token(name=item.name if params.add_named_groups else None)}"
                     f"{head}{text_res}"
                     f"{DocLangVocabulary._create_group_token(closing=True)}"
                 )

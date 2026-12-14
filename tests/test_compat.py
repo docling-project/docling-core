@@ -297,7 +297,6 @@ class TestProjector_1_14_to_1_13:
         doc.body.prov.append(prov)
         group = doc.add_group(prov=prov)
         doc.add_list_group(parent=group, prov=prov)
-        doc.add_inline_group(parent=group, prov=prov)
         doc.add_text(label=DocItemLabel.TEXT, text="Content", parent=group, prov=prov)
         data = doc.model_dump(mode="json", by_alias=True)
 

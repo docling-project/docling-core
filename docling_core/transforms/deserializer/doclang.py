@@ -403,7 +403,11 @@ class DocLangDocDeserializer(BaseDocDeserializer, BaseModel):
             # never carries a name, so it must be checked first: an article group
             # holding a picture or a table is not a float.
             if group_name := el.getAttribute(DocLangAttributeKey.NAME.value):
-                self._parse_named_group(doc=doc, el=el, parent=parent, name=group_name)
+                self._parse_group_item(doc=doc, el=el, parent=parent, name=group_name)
+            # A located group: its location is in its own element head. In a list item, a located
+            # <group> wraps the content of an empty-text item and keeps its old reading.
+            elif not isinstance(parent, ListItem) and self._extract_provenance(doc=doc, el=el):
+                self._parse_group_item(doc=doc, el=el, parent=parent, name=None)
             # Float + satellites (extra captions, footnotes): parse as one unit (not a Docling GroupItem).
             elif (host_el := self._float_group_host(el)) is not None:
                 if host_el.tagName == DocLangToken.PICTURE.value:
@@ -421,8 +425,10 @@ class DocLangDocDeserializer(BaseDocDeserializer, BaseModel):
         else:
             self._walk_children(doc=doc, el=el, parent=parent)
 
-    def _parse_named_group(self, *, doc: DoclingDocument, el: Element, parent: NodeItem | None, name: str) -> None:
-        r"""Rebuild a GroupItem from <group name="..."> and nest its children in it."""
+    def _parse_group_item(
+        self, *, doc: DoclingDocument, el: Element, parent: NodeItem | None, name: str | None
+    ) -> None:
+        r"""Rebuild a GroupItem from a named or located <group> and nest its children in it."""
         head_nodes = [node for node in el.childNodes if isinstance(node, Element) and self._is_element_head_tag(node)]
         label = GroupLabel.UNSPECIFIED
         if label_value := self._label_value_from_nodes(head_nodes):
@@ -431,6 +437,8 @@ class DocLangDocDeserializer(BaseDocDeserializer, BaseModel):
             except ValueError:
                 pass
         group = doc.add_group(label=label, name=name, parent=parent)
+        if not isinstance(group, InlineGroup):  # an inline group has no location of its own
+            group.prov = self._provenance_from_location_nodes(doc=doc, nodes=head_nodes)
         self._source_recorder.bind_item(el, group)
         self._walk_children(doc=doc, el=el, parent=group)
 
@@ -1331,6 +1339,8 @@ class DocLangDocDeserializer(BaseDocDeserializer, BaseModel):
             li_group = doc.add_list_group(parent=parent)
             if thread_id:
                 self._register_thread(thread_id=thread_id, host=DocLangToken.LIST.value, item=li_group)
+        # each threaded block of a list adds the location of its page
+        li_group.prov.extend(self._extract_provenance(doc=doc, el=el))
         self._source_recorder.bind_item(el, li_group)
         actual_children = [
             ch for ch in el.childNodes if isinstance(ch, Element) and ch.tagName not in {DocLangToken.LOCATION.value}

@@ -3,8 +3,8 @@
 import typing
 from typing import TYPE_CHECKING
 
-from pydantic import SerializerFunctionWrapHandler, field_validator, model_serializer
-from typing_extensions import deprecated
+from pydantic import SerializerFunctionWrapHandler, field_validator, model_serializer, model_validator
+from typing_extensions import Self, deprecated
 
 from docling_core.types.doc.items.node import NodeItem
 from docling_core.types.doc.items.text import ListItem
@@ -23,6 +23,13 @@ class GroupItem(NodeItem):  # Container type, can't be a leaf node
     )
     # TODO narrow down to allowed values, i.e. excluding those used for subtypes
     label: GroupLabel = GroupLabel.UNSPECIFIED
+
+    @model_validator(mode="after")
+    def _inline_group_has_no_location(self) -> Self:
+        # DocLang writes a located paragraph of runs as a located text item that holds the inline group.
+        if self.label == GroupLabel.INLINE and self.prov:
+            raise ValueError("An inline group has no location of its own; locate the text item that holds it.")
+        return self
 
     @model_serializer(mode="wrap")
     def _custom_pydantic_serialize(self, handler: SerializerFunctionWrapHandler) -> dict:

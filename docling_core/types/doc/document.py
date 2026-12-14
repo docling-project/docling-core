@@ -1585,8 +1585,6 @@ class DoclingDocument(BaseModel):
         name: str | None = None,
         parent: NodeItem | None = None,
         content_layer: ContentLayer | None = None,
-        *,
-        prov: ProvenanceItem | None = None,
     ) -> InlineGroup:
         """Add an inline group, whose children are runs of one visual line of text.
 
@@ -1608,8 +1606,6 @@ class DoclingDocument(BaseModel):
             group.name = name
         if content_layer:
             group.content_layer = content_layer
-        if prov is not None:
-            group.prov.append(prov)
 
         self.groups.append(group)
         _parent.children.append(RefItem(cref=cref))
@@ -1640,11 +1636,12 @@ class DoclingDocument(BaseModel):
                 prov=prov,
             )
         elif label == GroupLabel.INLINE:
+            if prov is not None:
+                raise ValueError("An inline group has no location of its own; locate the text item that holds it.")
             return self.add_inline_group(
                 name=name,
                 parent=parent,
                 content_layer=content_layer,
-                prov=prov,
             )
 
         if not parent:
@@ -3684,8 +3681,14 @@ class DoclingDocument(BaseModel):
         page_nrs: set[int] | None = None,
         included_content_layers: set[ContentLayer] | None = None,
         _stack: list[int] | None = None,
+        _group_page_nrs: set[int] | None = None,
     ) -> typing.Iterable[tuple[NodeItem, list[int]]]:  # tuple of node and level
-        """Iterate elements with stack."""
+        """Iterate elements with stack.
+
+        Inside a located group, a content item without provenance is on the pages
+        of its nearest located ancestor (``_group_page_nrs``, passed down by the
+        recursion). The body root does not pass its pages down.
+        """
         my_layers = included_content_layers if included_content_layers is not None else DEFAULT_CONTENT_LAYERS
         my_stack: list[int] = _stack if _stack is not None else []
 
@@ -3695,9 +3698,10 @@ class DoclingDocument(BaseModel):
         # Yield non-group items or group items when with_groups=True
 
         # Combine conditions to have a single yield point
-        on_page = (
-            not isinstance(root, DocItem) or page_nrs is None or any(prov.page_no in page_nrs for prov in root.prov)
-        )
+        item_page_nrs = {prov.page_no for prov in root.prov} if root.prov else _group_page_nrs
+        on_page = not isinstance(root, DocItem) or page_nrs is None or bool(item_page_nrs and item_page_nrs & page_nrs)
+        if root.prov and (_group_page_nrs is not None or (isinstance(root, GroupItem) and root is not self.body)):
+            _group_page_nrs = item_page_nrs
         should_yield = (not isinstance(root, GroupItem) or with_groups) and on_page and root.content_layer in my_layers
         # the cues of a track have no location of their own: they are on the pages of the track
         child_page_nrs = None if isinstance(root, TrackItem) and on_page else page_nrs
@@ -3731,6 +3735,7 @@ class DoclingDocument(BaseModel):
                     page_nrs=child_page_nrs,
                     _stack=my_stack,
                     included_content_layers=my_layers,
+                    _group_page_nrs=_group_page_nrs,
                 )
 
         my_stack.pop()
