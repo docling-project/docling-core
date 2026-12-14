@@ -361,11 +361,12 @@ class DoclingDocument(BaseModel):
         key-value/form graph cell provenances. `holder` is the object whose
         `bbox` attribute holds the yielded bbox.
         """
+        for node in self._iterate_all_nodes():
+            if isinstance(node, DocItem | GroupItem):
+                for prov in node.prov:
+                    yield prov.page_no, prov.bbox, prov
         for item_list in self._doc_item_lists():
             for item in item_list:
-                if isinstance(item, DocItem):
-                    for prov in item.prov:
-                        yield prov.page_no, prov.bbox, prov
                 if isinstance(item, TableItem):
                     # cell bboxes belong to a page only for single-page tables
                     page_nos = {prov.page_no for prov in item.prov}
@@ -1528,6 +1529,8 @@ class DoclingDocument(BaseModel):
         name: str | None = None,
         parent: NodeItem | None = None,
         content_layer: ContentLayer | None = None,
+        *,
+        prov: ProvenanceItem | None = None,
     ) -> ListGroup:
         """add_list_group."""
         _parent = parent or self.body
@@ -1537,6 +1540,8 @@ class DoclingDocument(BaseModel):
             group.name = name
         if content_layer:
             group.content_layer = content_layer
+        if prov is not None:
+            group.prov.append(prov)
 
         self.groups.append(group)
         _parent.children.append(RefItem(cref=cref))
@@ -1548,12 +1553,15 @@ class DoclingDocument(BaseModel):
         name: str | None = None,
         parent: NodeItem | None = None,
         content_layer: ContentLayer | None = None,
+        *,
+        prov: ProvenanceItem | None = None,
     ) -> GroupItem:
         """add_ordered_list."""
         return self.add_list_group(
             name=name,
             parent=parent,
             content_layer=content_layer,
+            prov=prov,
         )
 
     @deprecated("Use add_list_group() instead.")
@@ -1562,12 +1570,15 @@ class DoclingDocument(BaseModel):
         name: str | None = None,
         parent: NodeItem | None = None,
         content_layer: ContentLayer | None = None,
+        *,
+        prov: ProvenanceItem | None = None,
     ) -> GroupItem:
         """add_unordered_list."""
         return self.add_list_group(
             name=name,
             parent=parent,
             content_layer=content_layer,
+            prov=prov,
         )
 
     def add_inline_group(
@@ -1607,12 +1618,15 @@ class DoclingDocument(BaseModel):
         name: str | None = None,
         parent: NodeItem | None = None,
         content_layer: ContentLayer | None = None,
+        *,
+        prov: ProvenanceItem | None = None,
     ) -> GroupItem:
         """add_group.
 
         :param label: Optional[GroupLabel]:  (Default value = None)
         :param name: Optional[str]:  (Default value = None)
         :param parent: Optional[NodeItem]:  (Default value = None)
+        :param prov: Optional explicit provenance for the group itself.
 
         """
         if label in [GroupLabel.LIST, GroupLabel.ORDERED_LIST]:
@@ -1620,8 +1634,11 @@ class DoclingDocument(BaseModel):
                 name=name,
                 parent=parent,
                 content_layer=content_layer,
+                prov=prov,
             )
         elif label == GroupLabel.INLINE:
+            if prov is not None:
+                raise ValueError("An inline group has no location of its own; locate the text item that holds it.")
             return self.add_inline_group(
                 name=name,
                 parent=parent,
@@ -1641,6 +1658,8 @@ class DoclingDocument(BaseModel):
             group.label = label
         if content_layer:
             group.content_layer = content_layer
+        if prov is not None:
+            group.prov.append(prov)
 
         self.groups.append(group)
         parent.children.append(RefItem(cref=cref))
@@ -3663,8 +3682,14 @@ class DoclingDocument(BaseModel):
         page_nrs: set[int] | None = None,
         included_content_layers: set[ContentLayer] | None = None,
         _stack: list[int] | None = None,
+        _group_page_nrs: set[int] | None = None,
     ) -> typing.Iterable[tuple[NodeItem, list[int]]]:  # tuple of node and level
-        """Iterate elements with stack."""
+        """Iterate elements with stack.
+
+        Inside a located group, a content item without provenance is on the pages
+        of its nearest located ancestor (``_group_page_nrs``, passed down by the
+        recursion). The body root does not pass its pages down.
+        """
         my_layers = included_content_layers if included_content_layers is not None else DEFAULT_CONTENT_LAYERS
         my_stack: list[int] = _stack if _stack is not None else []
 
@@ -3674,9 +3699,11 @@ class DoclingDocument(BaseModel):
         # Yield non-group items or group items when with_groups=True
 
         # Combine conditions to have a single yield point
-        on_page = (
-            not isinstance(root, DocItem) or page_nrs is None or any(prov.page_no in page_nrs for prov in root.prov)
-        )
+        root_prov = root.prov if isinstance(root, DocItem | GroupItem) else []
+        item_page_nrs = {prov.page_no for prov in root_prov} if root_prov else _group_page_nrs
+        on_page = not isinstance(root, DocItem) or page_nrs is None or bool(item_page_nrs and item_page_nrs & page_nrs)
+        if root_prov and (_group_page_nrs is not None or (isinstance(root, GroupItem) and root is not self.body)):
+            _group_page_nrs = item_page_nrs
         should_yield = (not isinstance(root, GroupItem) or with_groups) and on_page and root.content_layer in my_layers
         # the cues of a track have no location of their own: they are on the pages of the track
         child_page_nrs = None if isinstance(root, TrackItem) and on_page else page_nrs
@@ -3710,6 +3737,7 @@ class DoclingDocument(BaseModel):
                     page_nrs=child_page_nrs,
                     _stack=my_stack,
                     included_content_layers=my_layers,
+                    _group_page_nrs=_group_page_nrs,
                 )
 
         my_stack.pop()
@@ -6322,7 +6350,7 @@ class DoclingDocument(BaseModel):
             page_delta = self._max_page - min(doc.pages.keys()) + 1 if doc.pages else 0
 
             if self._body is None:
-                self._body = GroupItem(**doc.body.model_dump(exclude={"children"}))
+                self._body = GroupItem(**doc.body.model_dump(exclude={"children", "prov"}))
 
             self._names.append(doc.name)
 
@@ -6353,8 +6381,16 @@ class DoclingDocument(BaseModel):
                 # register cref mapping:
                 orig_ref_to_new_ref[item.self_ref] = new_cref
 
-                if not is_body:
-                    new_item = copy.deepcopy(item)
+                new_item = copy.deepcopy(item)
+                if isinstance(new_item, DocItem | GroupItem):
+                    if page_nrs is not None and isinstance(new_item, GroupItem):
+                        new_item.prov = [prov for prov in new_item.prov if prov.page_no in page_nrs]
+                    for prov in new_item.prov:
+                        prov.page_no += page_delta
+
+                if is_body:
+                    self._body.prov.extend(new_item.prov if isinstance(new_item, GroupItem) else [])
+                else:
                     new_item.children = []
 
                     # put item in the right list
@@ -6363,14 +6399,10 @@ class DoclingDocument(BaseModel):
                     # update item's self reference
                     new_item.self_ref = new_cref
 
-                    if isinstance(new_item, DocItem):
-                        # update page numbers
-                        for prov in new_item.prov:
-                            prov.page_no += page_delta
-                        if isinstance(new_item, KeyValueItem | FormItem):
-                            for graph_cell in new_item.graph.cells:
-                                if graph_cell.prov is not None:
-                                    graph_cell.prov.page_no += page_delta
+                    if isinstance(new_item, KeyValueItem | FormItem):
+                        for graph_cell in new_item.graph.cells:
+                            if graph_cell.prov is not None:
+                                graph_cell.prov.page_no += page_delta
 
                     if item.parent:
                         # set item's parent

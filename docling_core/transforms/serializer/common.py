@@ -45,6 +45,7 @@ from docling_core.types.doc import (
     FloatingItem,
     Formatting,
     FormItem,
+    GroupItem,
     InlineGroup,
     KeyValueItem,
     ListGroup,
@@ -189,7 +190,7 @@ def _iterate_items(
         traverse_pictures=traverse_pictures,
     ):
         if add_page_breaks:
-            if isinstance(item, ListGroup | InlineGroup) and item.self_ref not in my_visited:
+            if isinstance(item, ListGroup | InlineGroup) and not item.prov and item.self_ref not in my_visited:
                 # if group starts with new page, yield page break before group node
                 my_visited.add(item.self_ref)
                 for it, _ in _iterate_items(
@@ -212,7 +213,8 @@ def _iterate_items(
                                 lvl,
                             )
                         break
-            elif isinstance(item, DocItem) and item.prov:
+            # a located group opens on its own page: its location is read there
+            elif isinstance(item, DocItem | GroupItem) and item.prov and item is not doc.body:
                 page_no = item.prov[0].page_no
                 if prev_page_nr is None or page_no > prev_page_nr:
                     if prev_page_nr is not None:  # close previous range
@@ -479,6 +481,7 @@ class DocSerializer(BaseModel, BaseDocSerializer):
         refs = self._excluded_refs_cache.get(params_json)
         if refs is None:
             track_pages = self._track_pages() if params.pages is not None else {}
+            group_pages = self._group_pages() if params.pages is not None else {}
             refs = {
                 item.self_ref
                 for ix, (item, _) in enumerate(
@@ -497,7 +500,11 @@ class DocSerializer(BaseModel, BaseDocSerializer):
                             or item.content_layer not in params.layers
                             or (
                                 params.pages is not None
-                                and (item.prov[0].page_no if item.prov else track_pages.get(item.self_ref))
+                                and (
+                                    item.prov[0].page_no
+                                    if item.prov
+                                    else track_pages.get(item.self_ref, group_pages.get(item.self_ref))
+                                )
                                 not in params.pages
                             )
                         )
@@ -534,6 +541,27 @@ class DocSerializer(BaseModel, BaseDocSerializer):
             ):
                 if node is not track:
                     pages.setdefault(node.self_ref, track.prov[0].page_no)
+        return pages
+
+    def _group_pages(self) -> dict[str, int]:
+        """The page of each node inside a located group, from its nearest located ancestor.
+
+        The parts of a located layout block often have no location of their own.
+        Same rule as ``DoclingDocument._iterate_items_with_stack``.
+        """
+        pages: dict[str, int] = {}
+        passed_down: list[int | None] = []  # per level: the page that the node gives to its children
+        for node, level in self.doc.iterate_items(
+            with_groups=True, traverse_pictures=True, included_content_layers=set(ContentLayer)
+        ):
+            del passed_down[level:]
+            page = passed_down[-1] if passed_down else None
+            if page is not None:
+                pages[node.self_ref] = page
+            node_prov = node.prov if isinstance(node, DocItem | GroupItem) else []
+            if node_prov and (page is not None or (isinstance(node, GroupItem) and node is not self.doc.body)):
+                page = node_prov[0].page_no
+            passed_down.append(page)
         return pages
 
     @abstractmethod

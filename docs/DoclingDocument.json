@@ -1895,6 +1895,14 @@
         "label": {
           "$ref": "#/$defs/GroupLabel",
           "default": "unspecified"
+        },
+        "prov": {
+          "description": "Explicit layout provenance for this group; empty when its location is unknown.",
+          "items": {
+            "$ref": "#/$defs/ProvenanceItem"
+          },
+          "title": "Prov",
+          "type": "array"
         }
       },
       "required": [
@@ -2205,6 +2213,14 @@
           "default": "inline",
           "title": "Label",
           "type": "string"
+        },
+        "prov": {
+          "description": "Explicit layout provenance for this group; empty when its location is unknown.",
+          "items": {
+            "$ref": "#/$defs/ProvenanceItem"
+          },
+          "title": "Prov",
+          "type": "array"
         }
       },
       "required": [
@@ -2465,6 +2481,14 @@
           "default": "list",
           "title": "Label",
           "type": "string"
+        },
+        "prov": {
+          "description": "Explicit layout provenance for this group; empty when its location is unknown.",
+          "items": {
+            "$ref": "#/$defs/ProvenanceItem"
+          },
+          "title": "Prov",
+          "type": "array"
         }
       },
       "required": [
@@ -3473,7 +3497,7 @@
       "type": "object"
     },
     "ProvenanceItem": {
-      "description": "Provenance information for elements extracted from a textual document.\n\nA `ProvenanceItem` object acts as a lightweight pointer back into the original\ndocument for an extracted element. It applies to documents with an explicit\nor implicit layout, such as PDF, HTML, docx, or pptx.",
+      "description": "Provenance information for elements extracted from a textual document.\n\nA `ProvenanceItem` object acts as a lightweight pointer back into the original\ndocument for an extracted element. It applies to documents with an explicit\nor implicit layout, such as PDF, HTML, docx, or pptx.\n\nGroups have no own text buffer and use ``charspan=(0, 0)``. Their provenance\ndescribes the group itself: its bounding box is not inherited, but in page\nselection a descendant without provenance is on the group's pages.",
       "properties": {
         "page_no": {
           "description": "Page number",
@@ -4719,7 +4743,7 @@
       "type": "string"
     },
     "version": {
-      "default": "1.13.0",
+      "default": "1.14.0",
       "pattern": "^(?P<major>0|[1-9]\\d*)\\.(?P<minor>0|[1-9]\\d*)\\.(?P<patch>0|[1-9]\\d*)(?:-(?P<prerelease>(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\\+(?P<buildmetadata>[0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*))?$",
       "title": "Version",
       "type": "string"

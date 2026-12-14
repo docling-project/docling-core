@@ -194,11 +194,30 @@ def list_projectors() -> list[tuple[int, int]]:
 # ---------------------------------------------------------------------------
 # Projectors — one per schema minor bump within docling-core v2.x
 # ---------------------------------------------------------------------------
-# These cover every schema version step from the current schema (1.13) down
+# These cover every schema version step from the current schema (1.14) down
 # to the oldest v2.x schema (1.5).  Each projector represents the *minimal*
 # structural downgrade that allows an old client's Pydantic model to parse
 # the serialised dict without error.  Full semantic fidelity is not always
 # possible; the goal is a document that validates rather than crashes.
+
+# --- 1.14 → 1.13 ----------------------------------------------------------
+# Schema 1.14: optional layout provenance on groups and the body root.
+# Downgrade strategy: drop "prov" from the body and every group; content
+# provenance and hierarchy are untouched.
+# ---------------------------------------------------------------------------
+
+
+@register_projector(from_minor=14, to_minor=13)
+def _project_1_14_to_1_13(data: dict) -> dict:
+    """Strip group provenance while preserving content provenance and hierarchy."""
+    data = dict(data)
+    if "body" in data:
+        data["body"] = {k: v for k, v in data["body"].items() if k != "prov"}
+    if "groups" in data:
+        data["groups"] = [{k: v for k, v in group.items() if k != "prov"} for group in data["groups"]]
+    data["version"] = "1.13.0"
+    return data
+
 
 # --- 1.13 → 1.12 ----------------------------------------------------------
 # Schema 1.13 (docling-core v2.110.0):
