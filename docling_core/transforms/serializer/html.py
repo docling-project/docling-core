@@ -1169,6 +1169,7 @@ class HTMLDocSerializer(DocSerializer):
     params: HTMLParams = HTMLParams()
 
     hoist_decoration_whitespace: ClassVar[bool] = True
+    footnotes_are_satellites: ClassVar[bool] = True
 
     @override
     def _item_wraps_meta(self, item: NodeItem) -> bool:
@@ -1387,13 +1388,15 @@ class HTMLDocSerializer(DocSerializer):
         if DocItemLabel.FOOTNOTE in params.labels:
             for ftn in item.footnotes:
                 if isinstance(it := ftn.resolve(self.doc), TextItem) and it.self_ref not in excluded_refs:
-                    text_ftn = it.text
+                    parts = [create_ser_result(text=html.escape(it.text), span_source=it)]
+                    parts.extend(self.get_parts(item=it, is_inline_scope=True, **kwargs))
+                    text_ftn = " ".join(p.text for p in parts if p.text)
                     text_dir = get_text_direction(text_ftn)
                     dir_str = f' dir="{text_dir}"' if text_dir == "rtl" else ""
                     results.append(
                         create_ser_result(
-                            text=(f'<div class="footnote"{dir_str}>{html.escape(text_ftn)}</div>'),
-                            span_source=it,
+                            text=(f'<div class="footnote"{dir_str}>{text_ftn}</div>'),
+                            span_source=parts,
                         )
                     )
 
