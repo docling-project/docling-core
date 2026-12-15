@@ -2722,6 +2722,19 @@
           "title": "Engine",
           "type": "string"
         },
+        "engine_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Version of the OCR engine, e.g. the Tesseract version; None if unknown",
+          "title": "Engine Version"
+        },
         "region": {
           "$ref": "#/$defs/BoundingBox",
           "description": "OCR region in page coordinates"
@@ -2764,7 +2777,7 @@
         },
         "outcome": {
           "$ref": "#/$defs/OcrOrientationOutcome",
-          "description": "Why applied_angle was chosen"
+          "description": "Why applied_angle was chosen. read_once means no second reading was taken; it does not confirm the region is upright"
         }
       },
       "required": [

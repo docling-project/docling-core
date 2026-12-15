@@ -338,7 +338,10 @@ class ProvenanceItem(BaseModel):
 class OcrOrientationOutcome(str, Enum):
     """Why an OCR engine applied the orientation it did to a region."""
 
-    READ_ONCE = "read_once"  # detection said upright, or failed; read as it is
+    # No second reading was taken: detection reported upright, or failed. This
+    # does not confirm the region is upright: a turn that detection missed is
+    # also recorded as read_once.
+    READ_ONCE = "read_once"
     TURNED_WON = "turned_won"  # read both ways; the turned reading scored higher
     UPRIGHT_WON = "upright_won"  # read both ways; the upright reading scored higher
     TIE = "tie"  # read both ways; equal scores, so the region was kept as it is
@@ -360,6 +363,10 @@ class OcrOrientationDecision(BaseModel):
     """
 
     engine: Annotated[str, Field(description="OCR engine that made the decision, e.g. 'tesserocr'")]
+    engine_version: Annotated[
+        str | None,
+        Field(description="Version of the OCR engine, e.g. the Tesseract version; None if unknown"),
+    ] = None
     region: Annotated[BoundingBox, Field(description="OCR region in page coordinates")]
     reported_angle: Annotated[
         Orientation | None,
@@ -374,7 +381,15 @@ class OcrOrientationDecision(BaseModel):
         Field(description="Score of each orientation read; empty if the region was read once"),
     ] = []
     applied_angle: Annotated[Orientation, Field(description="Orientation the region was read at for the output")]
-    outcome: Annotated[OcrOrientationOutcome, Field(description="Why applied_angle was chosen")]
+    outcome: Annotated[
+        OcrOrientationOutcome,
+        Field(
+            description=(
+                "Why applied_angle was chosen. read_once means no second reading was taken; "
+                "it does not confirm the region is upright"
+            )
+        ),
+    ]
 
 
 class PageItem(BaseModel):
