@@ -438,6 +438,9 @@ class DocSerializer(BaseModel, BaseDocSerializer):
     # Off for formats whose own whitespace channel must keep it inside the markup
     # (DocLang wraps it in `<content>`), on where adjacency breaks the markup (Markdown).
     hoist_decoration_whitespace: ClassVar[bool] = False
+    # Whether serialize_footnotes emits the content of a footnote, so that the
+    # content must not appear again in the outer walk.
+    footnotes_are_satellites: ClassVar[bool] = False
 
     _excluded_refs_cache: dict[str, set[str]] = {}
 
@@ -728,8 +731,30 @@ class DocSerializer(BaseModel, BaseDocSerializer):
 
     @cached_property
     def _satellites_of_some_item(self) -> set[str]:
-        """The captions emitted by their floating item."""
-        return self._captions_of_some_item
+        """The captions and footnotes emitted by their floating item."""
+        satellites = set(self._captions_of_some_item)
+        if self.footnotes_are_satellites:
+            # Only the text, table and picture serializers emit footnotes (in
+            # Markdown and HTML). A footnote of any other floating item
+            # (key-value, form, track) is not emitted by its holder and keeps
+            # rendering in the outer walk, so its descendants must not be
+            # treated as satellites. The text serializer emits footnotes for
+            # floating text items (e.g. code), hence the second clause.
+            satellites |= {
+                ftn.cref
+                for (item, _) in self.doc.iterate_items(
+                    with_groups=True,
+                    traverse_pictures=True,
+                    included_content_layers=set(ContentLayer),
+                )
+                for ftn in (
+                    item.footnotes
+                    if isinstance(item, TableItem | PictureItem)
+                    or (isinstance(item, FloatingItem) and isinstance(item, TextItem))
+                    else []
+                )
+            }
+        return satellites
 
     @cached_property
     def _satellite_descendants(self) -> set[str]:
@@ -914,15 +939,25 @@ class DocSerializer(BaseModel, BaseDocSerializer):
         params = self.params.merge_with_patch(patch=kwargs)
         results: list[SerializationResult] = []
         if DocItemLabel.FOOTNOTE in params.labels:
-            results = [
-                create_ser_result(text=it.text, span_source=it)
-                for ftn in item.footnotes
-                if isinstance(it := ftn.resolve(self.doc), TextItem)
-                and it.self_ref not in self.get_excluded_refs(**kwargs)
-            ]
+            for ref in item.footnotes:
+                footnote = ref.resolve(self.doc)
+                if not isinstance(footnote, TextItem) or footnote.self_ref in self.get_excluded_refs(**kwargs):
+                    continue
+                parts = [
+                    create_ser_result(
+                        text=self.post_process(text=footnote.text, **kwargs),
+                        span_source=footnote,
+                    )
+                ]
+                parts.extend(self.get_parts(item=footnote, is_inline_scope=True, **kwargs))
+                results.append(
+                    create_ser_result(
+                        text=" ".join(p.text for p in parts if p.text),
+                        span_source=parts,
+                    )
+                )
             # FIXME: using the caption_delimiter for now ...
             text_res = params.caption_delim.join([r.text for r in results])
-            text_res = self.post_process(text=text_res, **kwargs)
         else:
             text_res = ""
         return create_ser_result(text=text_res, span_source=results)

@@ -1346,6 +1346,7 @@ class MarkdownDocSerializer(DocSerializer):
 
     # `**bold ** tail` renders as literal asterisks in CommonMark.
     hoist_decoration_whitespace: ClassVar[bool] = True
+    footnotes_are_satellites: ClassVar[bool] = True
 
     @override
     def serialize_bold(self, text: str, **kwargs: Any):
