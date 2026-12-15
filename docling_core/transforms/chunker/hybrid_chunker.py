@@ -213,11 +213,15 @@ class HybridChunker(BaseChunker):
             )
             return [DocChunk(text=doc_chunk.text, meta=meta)]
 
+        # A heading-only chunk (empty text) already carries its headings in meta.headings, so its
+        # heading items add no text. A heading nested in a group (e.g. under a list) is body content.
+        skip_headings = not doc_chunk.text
         item_texts: list[str] = []
         item_token_counts: list[int] = []
         for doc_item in doc_items:
             res_text = doc_serializer.serialize(item=doc_item).text
-            text = res_text if (res_text and not isinstance(doc_item, TitleItem | SectionHeaderItem)) else ""
+            is_heading = isinstance(doc_item, TitleItem | SectionHeaderItem)
+            text = res_text if (res_text and not (skip_headings and is_heading)) else ""
             item_texts.append(text)
             item_token_counts.append(self.tokenizer.count_tokens(text=text))
 
