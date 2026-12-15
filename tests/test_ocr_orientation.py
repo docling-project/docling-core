@@ -134,3 +134,14 @@ def test_record_round_trips_through_json():
     assert exported["applied_angle"] == "rot_180"
     assert exported["outcome"] == "turned_won"
     assert [s["angle"] for s in exported["scores"]] == ["rot_0", "rot_180"]
+
+
+@pytest.mark.xfail(strict=True, reason="engine_version not implemented yet")
+def test_decision_records_the_engine_version():
+    """A margin shift after an engine upgrade is attributable only if the version is recorded."""
+    decision = _turned_decision().model_copy(update={"engine_version": "5.3.4"})
+    restored = OcrOrientationDecision.model_validate_json(decision.model_dump_json())
+    assert restored.engine_version == "5.3.4"
+
+    assert _turned_decision().engine_version is None
+    assert "engine_version" not in _turned_decision().model_dump(exclude_none=True)

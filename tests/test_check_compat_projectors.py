@@ -1,6 +1,7 @@
 """Tests for the breaking-change detector in ``scripts/check_compat_projectors.py``."""
 
 import importlib.util
+import json
 from pathlib import Path
 
 
@@ -12,6 +13,25 @@ def _breaking_changes(old: dict, new: dict) -> list[str]:
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module._breaking_changes(old, new)
+
+
+_SCHEMAS = Path(__file__).parent.parent / "docs" / "schemas"
+
+
+def test_1_11_to_1_12_passes_because_its_break_is_not_in_the_schema():
+    """Pinned: the check reports nothing for 1.11 -> 1.12, and that is not a weakening.
+
+    Before unions inside new models were skipped, this step was reported only
+    through unions inside the new ``TrackItem``.  Its real break -- body items
+    referring into the new top-level ``tracks`` list -- was never visible in the
+    schema: ``DoclingDocument`` ignores unknown keys, so the schema alone allows
+    an old client to read the document.  The bump to 1.12 was the contributor's
+    announcement of that semantic break, as the check's docstring requires.
+    """
+    old = json.loads((_SCHEMAS / "DoclingDocument_1_11.json").read_text())
+    new = json.loads((_SCHEMAS / "DoclingDocument_1_12.json").read_text())
+
+    assert _breaking_changes(old, new) == []
 
 
 def _schema(defs: dict) -> dict:
