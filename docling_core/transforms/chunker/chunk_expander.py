@@ -7,7 +7,7 @@ from typing_extensions import override
 from docling_core.transforms.chunker.base import BaseChunk, BaseChunkExpander, BaseMeta
 from docling_core.transforms.chunker.doc_chunk import DocChunk, DocMeta
 from docling_core.transforms.serializer.base import BaseDocSerializer
-from docling_core.transforms.serializer.common import DocSerializer
+from docling_core.transforms.serializer.common import DocSerializer, create_ser_result
 from docling_core.types.doc.document import DocItem, DoclingDocument, InlineGroup, ListGroup, RefItem
 
 _logger = logging.getLogger(__name__)
@@ -85,7 +85,9 @@ class TreeChunkExpander(BaseChunkExpander):
         for top_item in top_items:
             if isinstance(top_item, ListGroup | InlineGroup | DocItem):
                 try:
-                    ser_res = serializer.serialize(item=top_item)
+                    # serialize(item=...) covers only the item itself, not the section content nested under a heading
+                    parts = serializer.get_parts(item=top_item)
+                    ser_res = create_ser_result(text="\n".join(p.text for p in parts if p.text), span_source=parts)
                     content += ser_res.text + "\n"
                     # Extract doc_items from serialization result
                     all_doc_items.extend(ser_res.get_unique_doc_items())
