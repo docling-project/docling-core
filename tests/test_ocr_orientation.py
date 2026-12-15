@@ -5,6 +5,9 @@ region both ways before choosing.  ``PageItem.ocr_orientation`` records, for
 each OCR region, what the engine reported, how each reading scored, and which
 orientation was applied, so a reviewer can find a wrong choice without
 re-running the conversion.
+
+The field is optional on a model that ignores unknown keys, so older
+clients read documents carrying it and drop it; no schema bump is needed.
 """
 
 import pytest
@@ -19,7 +22,6 @@ from docling_core.types.doc import (
     PageItem,
     Size,
 )
-from docling_core.types.doc.common.constants import CURRENT_VERSION, SCHEMA_VERSION_HISTORY
 
 pytestmark = pytest.mark.xfail(strict=True, reason="OCR orientation record not implemented yet")
 
@@ -36,6 +38,7 @@ def _turned_decision() -> OcrOrientationDecision:
             OcrOrientationScore(angle=Orientation.ROT_180, score=930.5),
         ],
         applied_angle=Orientation.ROT_180,
+        outcome="turned_won",
     )
 
 
@@ -57,6 +60,7 @@ def test_decision_for_upright_region_read_once():
         reported_angle=Orientation.ROT_0,
         reported_confidence=12.3,
         applied_angle=Orientation.ROT_0,
+        outcome="read_once",
     )
     assert decision.scores == []
 
@@ -69,6 +73,7 @@ def test_decision_when_orientation_detection_failed():
         reported_angle=None,
         reported_confidence=None,
         applied_angle=Orientation.ROT_0,
+        outcome="read_once",
     )
     assert decision.reported_angle is None
     assert decision.reported_confidence is None
@@ -82,7 +87,40 @@ def test_decision_rejects_an_angle_that_is_not_a_right_angle():
             reported_angle=45,
             reported_confidence=1.0,
             applied_angle=Orientation.ROT_0,
+            outcome="read_once",
         )
+
+
+def _kept_upright(upright_score: float, outcome: str) -> OcrOrientationDecision:
+    """A region OSD reported as turned 270 degrees, read both ways, kept as it is."""
+    return OcrOrientationDecision(
+        engine="tesserocr",
+        region=BoundingBox(l=0, t=0, r=612, b=792),
+        reported_angle=Orientation.ROT_270,
+        reported_confidence=2.1,
+        scores=[
+            OcrOrientationScore(angle=Orientation.ROT_0, score=upright_score),
+            OcrOrientationScore(angle=Orientation.ROT_270, score=400.0),
+        ],
+        applied_angle=Orientation.ROT_0,
+        outcome=outcome,
+    )
+
+
+def test_tie_is_recorded_apart_from_an_upright_win():
+    """Both keep the region as it is, for different reasons a corpus run must tell apart."""
+    tie = _kept_upright(400.0, "tie")
+    upright = _kept_upright(800.0, "upright_won")
+
+    assert tie.applied_angle == upright.applied_angle == Orientation.ROT_0
+    assert tie.outcome != upright.outcome
+    assert tie.model_dump(mode="json")["outcome"] == "tie"
+    assert upright.model_dump(mode="json")["outcome"] == "upright_won"
+
+
+def test_decision_rejects_an_unknown_outcome():
+    with pytest.raises(ValidationError):
+        _kept_upright(400.0, "close_enough")
 
 
 def test_record_round_trips_through_json():
@@ -96,9 +134,5 @@ def test_record_round_trips_through_json():
     exported = doc.export_to_dict()["pages"]["1"]["ocr_orientation"][0]
     assert exported["reported_angle"] == "rot_180"
     assert exported["applied_angle"] == "rot_180"
+    assert exported["outcome"] == "turned_won"
     assert [s["angle"] for s in exported["scores"]] == ["rot_0", "rot_180"]
-
-
-def test_schema_version_is_1_14():
-    assert CURRENT_VERSION == "1.14.0"
-    assert SCHEMA_VERSION_HISTORY[-1]["schema"] == "1.14.0"
