@@ -20,7 +20,9 @@ from docling_core.types.doc import (
     DocItemLabel,
     DoclingDocument,
     DocumentOrigin,
+    GroupLabel,
     PictureItem,
+    RichTableCell,
     TableData,
     TextItem,
 )
@@ -105,6 +107,30 @@ def test_rich_heading_is_emitted_before_a_sibling_heading() -> None:
     chunks = [DocChunk.model_validate(chunk) for chunk in HierarchicalChunker(always_emit_headings=True).chunk(doc)]
     assert [chunk.text for chunk in chunks] == ["", "Body."]
     assert [chunk.meta.headings for chunk in chunks] == [["Energy $E=mc^2$"], ["Next"]]
+
+
+def test_heading_in_rich_table_cell_does_not_scope_following_content() -> None:
+    doc = DoclingDocument(name="heading-in-cell")
+    section = doc.add_heading(text="Pricing", level=1)
+    table = doc.add_table(data=TableData(num_rows=1, num_cols=1), parent=section)
+    cell = doc.add_group(parent=table, label=GroupLabel.UNSPECIFIED)
+    doc.add_heading(text="Basic plan", level=1, parent=cell)
+    doc.add_text(label=DocItemLabel.TEXT, text="Ten dollars per month.", parent=cell)
+    doc.add_table_cell(
+        table_item=table,
+        cell=RichTableCell(
+            start_row_offset_idx=0,
+            end_row_offset_idx=1,
+            start_col_offset_idx=0,
+            end_col_offset_idx=1,
+            ref=cell.get_ref(),
+            text="",
+        ),
+    )
+    doc.add_text(label=DocItemLabel.TEXT, text="All prices exclude tax.", parent=section)
+
+    chunks = [DocChunk.model_validate(chunk) for chunk in HierarchicalChunker().chunk(doc)]
+    assert [chunk.meta.headings for chunk in chunks] == [["Pricing"], ["Pricing"]]
 
 
 def test_heading_only_chunks_keep_origin() -> None:

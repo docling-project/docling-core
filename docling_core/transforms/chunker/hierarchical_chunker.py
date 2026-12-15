@@ -243,7 +243,8 @@ class HierarchicalChunker(BaseChunker):
             traverse_pictures=traverse_pictures,
             included_content_layers=included_content_layers,
         ):
-            if item.self_ref in excluded_refs:
+            # skip items already serialized within an earlier one, such as a heading in a rich table cell
+            if item.self_ref in excluded_refs or item.self_ref in visited:
                 continue
             if isinstance(my_doc_ser, DocSerializer) and my_doc_ser._skip_in_walk(node=item, root=None):
                 continue
