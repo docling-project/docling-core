@@ -4,7 +4,11 @@ import pytest
 
 from docling_core.transforms.chunker.chunk_expander import PageChunkExpander, TreeChunkExpander
 from docling_core.transforms.chunker.doc_chunk import DocChunk, DocMeta
-from docling_core.transforms.chunker.hierarchical_chunker import ChunkingDocSerializer, ChunkingSerializerProvider
+from docling_core.transforms.chunker.hierarchical_chunker import (
+    ChunkingDocSerializer,
+    ChunkingSerializerProvider,
+    HierarchicalChunker,
+)
 from docling_core.transforms.chunker.hybrid_chunker import HybridChunker
 from docling_core.transforms.chunker.tokenizer.huggingface import HuggingFaceTokenizer
 from docling_core.transforms.serializer.markdown import MarkdownTableSerializer
@@ -289,12 +293,38 @@ class TestTreeChunkExpander:
             )
             assert expanded.meta.origin == chunk.meta.origin, "Origin should be preserved"
 
+    def test_expand_includes_content_nested_under_top_item(self, tree_expander):
+        """Expansion keeps the section content nested under a top-level heading.
+
+        Docling's HTML backend nests a section's content under its heading, and the headings under
+        the title, so the top-level item is the title.
+        """
+        doc = DoclingDocument(name="nested_doc")
+        title = doc.add_title("Guide")
+        install = doc.add_heading("Install", level=1, parent=title)
+        step = doc.add_text(label=DocItemLabel.TEXT, text="Run the installer.", parent=install)
+        usage = doc.add_heading("Usage", level=1, parent=title)
+        hint = doc.add_text(label=DocItemLabel.TEXT, text="Open the app.", parent=usage)
+        serializer = ChunkingSerializerProvider().get_serializer(doc=doc)
+
+        for chunk in HierarchicalChunker().chunk(dl_doc=doc):
+            expanded = tree_expander.expand(chunk=chunk, dl_doc=doc, serializer=serializer)
+
+            assert expanded.text.splitlines() == [
+                "# Guide",
+                "## Install",
+                "Run the installer.",
+                "## Usage",
+                "Open the app.",
+            ]
+            assert expanded.meta.doc_items == [title, install, step, usage, hint]
+
     def test_expand_error_handling(self, sample_doc, tree_expander):
         """Test error handling in expand when serialization fails."""
 
         # Create a mock serializer that raises an exception
         class FailingSerializer:
-            def serialize(self, item):
+            def get_parts(self, item):
                 raise RuntimeError("Serialization failed")
 
         # Create a chunk with valid doc items
