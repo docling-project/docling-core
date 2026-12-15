@@ -334,6 +334,14 @@ class ProvenanceItem(BaseModel):
     charspan: CharSpan
 
 
+class OcrOrientationScore(BaseModel):
+    """How well OCR read a region at one orientation (skeleton)."""
+
+
+class OcrOrientationDecision(BaseModel):
+    """The orientation an OCR engine chose for one region of a page (skeleton)."""
+
+
 class PageItem(BaseModel):
     """PageItem."""
 
