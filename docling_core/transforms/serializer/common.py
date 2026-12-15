@@ -734,7 +734,26 @@ class DocSerializer(BaseModel, BaseDocSerializer):
         """The captions and footnotes emitted by their floating item."""
         satellites = set(self._captions_of_some_item)
         if self.footnotes_are_satellites:
-            satellites |= self._footnotes_of_some_item
+            # Only the text, table and picture serializers emit footnotes (in
+            # Markdown and HTML). A footnote of any other floating item
+            # (key-value, form, track) is not emitted by its holder and keeps
+            # rendering in the outer walk, so its descendants must not be
+            # treated as satellites. The text serializer emits footnotes for
+            # floating text items (e.g. code), hence the second clause.
+            satellites |= {
+                ftn.cref
+                for (item, _) in self.doc.iterate_items(
+                    with_groups=True,
+                    traverse_pictures=True,
+                    included_content_layers=set(ContentLayer),
+                )
+                for ftn in (
+                    item.footnotes
+                    if isinstance(item, TableItem | PictureItem)
+                    or (isinstance(item, FloatingItem) and isinstance(item, TextItem))
+                    else []
+                )
+            }
         return satellites
 
     @cached_property

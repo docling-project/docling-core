@@ -24,6 +24,8 @@ from docling_core.types.doc import (
     TableData,
 )
 from docling_core.types.doc.document import Formatting, Script
+from docling_core.types.doc.items.key_value import GraphCell, GraphData, GraphLink
+from docling_core.types.doc.labels import GraphCellLabel, GraphLinkLabel
 
 
 def _provenance(page_no: int = 1) -> ProvenanceItem:
@@ -308,3 +310,50 @@ def test_table_footnote_with_inline_content_is_rendered_once(serializer_cls, exp
     if serializer_cls is MarkdownDocSerializer:
         # No empty paragraph for the footnote
         assert "\n\n\n" not in text
+
+
+@pytest.mark.parametrize("serializer_cls", [MarkdownDocSerializer, HTMLDocSerializer])
+def test_key_value_footnote_inline_content_is_not_dropped(serializer_cls):
+    """A key-value item's serializer never emits footnotes, so the footnote's
+    inline content must keep rendering in the outer walk instead of being
+    treated as a satellite of its holder."""
+    doc = DoclingDocument(name="kv footnote")
+    item = doc.add_key_values(
+        graph=GraphData(
+            cells=[
+                GraphCell(label=GraphCellLabel.KEY, cell_id=0, text="k", orig="k"),
+                GraphCell(label=GraphCellLabel.VALUE, cell_id=1, text="v", orig="v"),
+            ],
+            links=[GraphLink(label=GraphLinkLabel.TO_VALUE, source_cell_id=0, target_cell_id=1)],
+        )
+    )
+    note = doc.add_text(label=DocItemLabel.FOOTNOTE, text="", parent=item)
+    group = doc.add_inline_group(parent=note)
+    doc.add_text(label=DocItemLabel.FOOTNOTE, text="kv note", parent=group)
+    item.footnotes.append(note.get_ref())
+
+    text = serializer_cls(doc=doc).serialize().text
+
+    assert text.count("kv note") == 1
+
+
+def test_html_footnote_text_direction_uses_plain_text():
+    """Direction comes from the plain text, not the HTML markup: a footnote
+    whose first inline run is a superscript Hebrew marker is RTL."""
+    doc = DoclingDocument(name="rtl footnote")
+    table = doc.add_table(data=TableData(num_rows=0, num_cols=0))
+    note = doc.add_text(label=DocItemLabel.FOOTNOTE, text="", parent=table)
+    group = doc.add_inline_group(parent=note)
+    doc.add_text(
+        label=DocItemLabel.FOOTNOTE,
+        text="שלום",
+        parent=group,
+        formatting=Formatting(script=Script.SUPER),
+    )
+    doc.add_text(label=DocItemLabel.FOOTNOTE, text=" הערה", parent=group)
+    table.footnotes.append(note.get_ref())
+
+    text = HTMLDocSerializer(doc=doc).serialize().text
+
+    assert '<div class="footnote" dir="rtl">' in text
+    assert text.count("שלום") == 1

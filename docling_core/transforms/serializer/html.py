@@ -1391,7 +1391,11 @@ class HTMLDocSerializer(DocSerializer):
                     parts = [create_ser_result(text=html.escape(it.text), span_source=it)]
                     parts.extend(self.get_parts(item=it, is_inline_scope=True, **kwargs))
                     text_ftn = " ".join(p.text for p in parts if p.text)
-                    text_dir = get_text_direction(text_ftn)
+                    # Direction is computed on the plain text, as for captions:
+                    # text_ftn holds markup (e.g. a leading <sup>), which would
+                    # otherwise make an RTL footnote starting with a marker
+                    # count as LTR.
+                    text_dir = get_text_direction(it._get_plain_text(self.doc))
                     dir_str = f' dir="{text_dir}"' if text_dir == "rtl" else ""
                     results.append(
                         create_ser_result(
