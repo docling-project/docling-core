@@ -3,8 +3,6 @@
 import importlib.util
 from pathlib import Path
 
-import pytest
-
 
 def _breaking_changes(old: dict, new: dict) -> list[str]:
     """Call ``_breaking_changes`` from the check script (``scripts/`` is not a package)."""
@@ -24,7 +22,6 @@ _ANGLE = {"enum": ["rot_0", "rot_90"], "type": "string"}
 _PAGE = {"properties": {"page_no": {"type": "integer"}}, "required": ["page_no"]}
 
 
-@pytest.mark.xfail(strict=True, reason="unions inside a new model are reported as breaking")
 def test_union_inside_a_new_model_on_a_lenient_model_is_not_breaking():
     """An old client ignores the new key, so it never sees the new model or its unions."""
     old = _schema({"Angle": _ANGLE, "Page": _PAGE})
