@@ -122,7 +122,8 @@ def _breaking_changes(old: dict, new: dict) -> list[str]:
        item types the old client's union does not recognise, causing a
        discriminator-lookup failure.
        Detected as: a new ``$ref`` entry in an ``anyOf`` array at any path
-       in ``new`` that is absent in ``old``.
+       in ``new`` that is absent in ``old``, except inside a ``$defs`` entry
+       or under a property that ``old`` does not have.
 
     Changes that are NOT breaking (and are therefore not reported):
 
@@ -207,7 +208,29 @@ def _breaking_changes(old: dict, new: dict) -> list[str]:
     old_unions = _collect_any_of_refs(old)
     new_unions = _collect_any_of_refs(new)
 
+    def _is_new_to_old_clients(path: str) -> bool:
+        """True if *path* lies in a model or under a field the old schema lacks.
+
+        An old client never validates such a union: a new model is reachable
+        only through a new field or a changed one, and the site that uses it
+        is checked on its own path; a new field on a lenient model is ignored,
+        and on a strict model it is reported by check 2.
+        """
+        parts = path.split(".")
+        if len(parts) >= 3 and parts[1] == "$defs":
+            old_def = old_defs.get(parts[2])
+            if old_def is None:
+                return True
+            container, rest = old_def, parts[3:]
+        else:
+            container, rest = old, parts[1:]
+        if len(rest) >= 2 and rest[0] == "properties":
+            return rest[1] not in container.get("properties", {})
+        return False
+
     for path, new_refs in new_unions.items():
+        if _is_new_to_old_clients(path):
+            continue
         old_refs = old_unions.get(path, set())
         added_refs = new_refs - old_refs
         if added_refs:

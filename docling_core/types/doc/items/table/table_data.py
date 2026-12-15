@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, Annotated, Any, Optional, Union, cast
 from pydantic import BaseModel, Field, computed_field, model_validator
 from typing_extensions import Self, override
 
-from docling_core.types.doc.base import BoundingBox, CoordOrigin
+from docling_core.types.doc.base import BoundingBox, CoordOrigin, Orientation
 from docling_core.types.doc.common.reference import RefItem
 from docling_core.utils.settings import settings
 
@@ -134,21 +134,6 @@ AnyTableCell = Annotated[
     RichTableCell | TableCell,
     Field(union_mode="left_to_right"),
 ]
-
-
-class Orientation(str, Enum):
-    """Counter-clockwise rotation of a table on the page, in degrees.
-
-    Follows the convention used by PIL/Pillow's ``Image.rotate``: positive
-    angles rotate the table counter-clockwise. ``ROT_0`` / ``ROT_180`` keep
-    rows running horizontally on the page; ``ROT_90`` / ``ROT_270`` turn
-    rows into vertical stripes.
-    """
-
-    ROT_0 = "rot_0"  # no rotation; row 0 at top, rows horizontal
-    ROT_90 = "rot_90"  # 90° CCW; row 0 on the left, rows are vertical stripes
-    ROT_180 = "rot_180"  # 180°; row 0 at bottom (upside-down), rows horizontal
-    ROT_270 = "rot_270"  # 270° CCW (= 90° CW); row 0 on the right, rows are vertical stripes
 
 
 class TableData(BaseModel):  # TBD
