@@ -23,8 +23,6 @@ from docling_core.types.doc import (
     Size,
 )
 
-pytestmark = pytest.mark.xfail(strict=True, reason="OCR orientation record not implemented yet")
-
 
 def _turned_decision() -> OcrOrientationDecision:
     """A region OSD reported as upside down, read both ways, turned reading won."""

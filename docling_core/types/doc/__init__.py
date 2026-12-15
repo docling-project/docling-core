@@ -42,6 +42,7 @@ from docling_core.types.doc.common.reference import (
     ImageRef,
     MediaRef,
     OcrOrientationDecision,
+    OcrOrientationOutcome,
     OcrOrientationScore,
     PageItem,
     ProvenanceItem,

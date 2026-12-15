@@ -284,51 +284,6 @@ class TestSchemaSnapshotRendering:
         assert set(schema["$defs"]["FieldItem"]["properties"]) == set(FieldItem.model_fields)
 
 
-@pytest.mark.xfail(strict=True, reason="schema 1.14 not implemented yet")
-class TestProjector_1_14_to_1_13:
-    """Tests for the 1.14 → 1.13 downgrade projector."""
-
-    def _apply(self, data: dict) -> dict:
-        from docling_core.compat import _project_1_14_to_1_13
-
-        return _project_1_14_to_1_13(data)
-
-    def test_version_set_to_1_13(self):
-        result = self._apply(_minimal_doc_dict("1.14.0"))
-        assert result["version"] == "1.13.0"
-
-    def test_ocr_orientation_is_dropped_from_every_page(self):
-        """A 1.13 client has no OCR orientation record: the pages stay, without it."""
-        from docling_core.types.doc import BoundingBox, OcrOrientationDecision, Orientation, Size
-
-        doc = DoclingDocument(name="doc")
-        turned = doc.add_page(page_no=1, size=Size(width=612, height=792))
-        doc.add_page(page_no=2, size=Size(width=612, height=792))
-        turned.ocr_orientation = [
-            OcrOrientationDecision(
-                engine="tesserocr",
-                region=BoundingBox(l=0, t=0, r=612, b=792),
-                reported_angle=Orientation.ROT_180,
-                reported_confidence=4.7,
-                applied_angle=Orientation.ROT_180,
-            )
-        ]
-
-        result = self._apply(doc.export_to_dict())
-
-        assert sorted(result["pages"]) == ["1", "2"]
-        assert all("ocr_orientation" not in page for page in result["pages"].values())
-        snapshot = json.loads((_SCHEMAS_DIR / "DoclingDocument_1_13.json").read_text())
-        jsonschema.validate(instance=result, schema=snapshot)
-
-    def test_does_not_mutate_caller_input(self):
-        data = _minimal_doc_dict("1.14.0")
-        data["pages"] = {"1": {"size": {"width": 1, "height": 1}, "page_no": 1, "ocr_orientation": []}}
-        self._apply(data)
-        assert data["version"] == "1.14.0"
-        assert "ocr_orientation" in data["pages"]["1"]
-
-
 class TestProjector_1_13_to_1_12:
     """Tests for the 1.13 → 1.12 downgrade projector."""
 

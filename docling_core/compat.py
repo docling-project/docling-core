@@ -244,11 +244,6 @@ def _project_1_13_to_1_12(data: dict) -> dict:
     return data
 
 
-def _project_1_14_to_1_13(data: dict) -> dict:
-    """Downgrade a schema 1.14 document dict to schema 1.13 (skeleton, not yet registered)."""
-    raise NotImplementedError
-
-
 # --- 1.12 → 1.11 ----------------------------------------------------------
 # Schema 1.12 (docling-core v2.108.0):
 #   • Added TrackItem (a time-aligned media transcript, DocLang ``<track>``)

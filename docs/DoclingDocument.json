@@ -2714,8 +2714,103 @@
       "title": "MoleculeMetaField",
       "type": "object"
     },
+    "OcrOrientationDecision": {
+      "description": "The orientation an OCR engine chose for one region of a page.\n\nAn engine may report that a region is turned and read it both ways before\nchoosing; this records what it reported, how each reading scored, and what\nit applied, so that a wrong choice can be found without converting again.",
+      "properties": {
+        "engine": {
+          "description": "OCR engine that made the decision, e.g. 'tesserocr'",
+          "title": "Engine",
+          "type": "string"
+        },
+        "region": {
+          "$ref": "#/$defs/BoundingBox",
+          "description": "OCR region in page coordinates"
+        },
+        "reported_angle": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Orientation"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Orientation the engine's detection reported; None if detection failed"
+        },
+        "reported_confidence": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Confidence the engine gave for reported_angle, on its own scale; None if not given",
+          "title": "Reported Confidence"
+        },
+        "scores": {
+          "default": [],
+          "description": "Score of each orientation read; empty if the region was read once",
+          "items": {
+            "$ref": "#/$defs/OcrOrientationScore"
+          },
+          "title": "Scores",
+          "type": "array"
+        },
+        "applied_angle": {
+          "$ref": "#/$defs/Orientation",
+          "description": "Orientation the region was read at for the output"
+        },
+        "outcome": {
+          "$ref": "#/$defs/OcrOrientationOutcome",
+          "description": "Why applied_angle was chosen"
+        }
+      },
+      "required": [
+        "engine",
+        "region",
+        "reported_angle",
+        "reported_confidence",
+        "applied_angle",
+        "outcome"
+      ],
+      "title": "OcrOrientationDecision",
+      "type": "object"
+    },
+    "OcrOrientationOutcome": {
+      "description": "Why an OCR engine applied the orientation it did to a region.",
+      "enum": [
+        "read_once",
+        "turned_won",
+        "upright_won",
+        "tie"
+      ],
+      "title": "OcrOrientationOutcome",
+      "type": "string"
+    },
+    "OcrOrientationScore": {
+      "description": "How well an OCR engine read a region at one orientation.",
+      "properties": {
+        "angle": {
+          "$ref": "#/$defs/Orientation",
+          "description": "Orientation the region was read at"
+        },
+        "score": {
+          "description": "Reading score; higher is better, comparable within one region only",
+          "title": "Score",
+          "type": "number"
+        }
+      },
+      "required": [
+        "angle",
+        "score"
+      ],
+      "title": "OcrOrientationScore",
+      "type": "object"
+    },
     "Orientation": {
-      "description": "Counter-clockwise rotation of a table on the page, in degrees.\n\nFollows the convention used by PIL/Pillow's ``Image.rotate``: positive\nangles rotate the table counter-clockwise. ``ROT_0`` / ``ROT_180`` keep\nrows running horizontally on the page; ``ROT_90`` / ``ROT_270`` turn\nrows into vertical stripes.",
+      "description": "Counter-clockwise rotation of content on the page, in degrees.\n\nFollows the convention used by PIL/Pillow's ``Image.rotate``: positive\nangles rotate counter-clockwise. For a table, ``ROT_0`` / ``ROT_180`` keep\nrows running horizontally on the page; ``ROT_90`` / ``ROT_270`` turn\nrows into vertical stripes. For an OCR region, it is the rotation that\nmakes the region's text upright.",
       "enum": [
         "rot_0",
         "rot_90",
@@ -2745,6 +2840,22 @@
         "page_no": {
           "title": "Page No",
           "type": "integer"
+        },
+        "ocr_orientation": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/OcrOrientationDecision"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Orientation decision of each OCR region of the page, if recorded",
+          "title": "Ocr Orientation"
         }
       },
       "required": [
