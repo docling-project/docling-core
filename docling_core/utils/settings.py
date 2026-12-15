@@ -9,7 +9,12 @@ from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 def _parse_str_list(value: Any) -> Any:
     """Parse a list setting given as a string: a JSON array or comma-separated values.
 
+    A value that starts with ``[`` but is not valid JSON, such as the bracketed
+    IPv6 addresses ``[::1],[fd00::1]``, is read as comma-separated values.
     Non-string values are returned unchanged for the field validation.
+
+    Raises:
+        ValueError: If the value is JSON but not an array of strings.
     """
     if not isinstance(value, str):
         return value
@@ -17,10 +22,14 @@ def _parse_str_list(value: Any) -> Any:
     if not text:
         return []
     if text.startswith("["):
-        parsed = json.loads(text)
-        if not isinstance(parsed, list):
-            raise ValueError("expected a JSON array")
-        return [str(item) for item in parsed]
+        try:
+            parsed = json.loads(text)
+        except json.JSONDecodeError:
+            pass
+        else:
+            if not isinstance(parsed, list) or not all(isinstance(item, str) for item in parsed):
+                raise ValueError("expected a JSON array of strings")
+            return parsed
     return [item.strip() for item in text.split(",") if item.strip()]
 
 
@@ -67,14 +76,9 @@ class CoreSettings(BaseSettings):
         NoDecode,
         Field(
             description=(
-                "List of hostnames, as `host` or `host:port`, whose private, loopback or "
-                "link-local addresses bypass SSRF protection, e.g. a service name on a "
-                "Docker Compose network or a Kubernetes Service. The URL hostname must "
-                "match exactly (case-insensitive, trailing dot ignored, no wildcards); "
-                "an entry with a port matches only that port, and a URL without a port "
-                "uses the scheme default. IP literals are ignored here, use "
-                "allowed_private_ips for them. Each redirect hop is checked on its own "
-                "hostname, and connections stay pinned to the validated address. "
+                "List of hostnames, as `host` or `host:port`, whose private addresses "
+                "bypass SSRF protection, e.g. a service name on a Docker Compose network "
+                "or a Kubernetes Service. See the README for the matching rules. "
                 "An entry trusts the DNS answers for that name: whoever controls them "
                 "can point it to any private address. "
                 "In the environment, give a JSON array or a comma-separated list. "
@@ -85,11 +89,6 @@ class CoreSettings(BaseSettings):
             ],
         ),
     ] = []
-
-    @field_validator("allowed_private_ips", "allowed_private_hosts", mode="before")
-    @classmethod
-    def _split_str_list(cls, value: Any) -> Any:
-        return _parse_str_list(value)
 
     max_table_cells: Annotated[
         int,
@@ -129,6 +128,11 @@ class CoreSettings(BaseSettings):
             validation_alias=AliasChoices("DOCLINGCORE_ARTIFACTS_PATH", "DOCLING_ARTIFACTS_PATH"),
         ),
     ] = None
+
+    @field_validator("allowed_private_ips", "allowed_private_hosts", mode="before")
+    @classmethod
+    def _split_str_list(cls, value: Any) -> Any:
+        return _parse_str_list(value)
 
 
 settings = CoreSettings()

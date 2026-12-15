@@ -120,14 +120,15 @@ doc.load_local_images(base_dir=...)
 `resolve_source_to_stream` and `resolve_source_to_path` refuse URLs whose host resolves to
 a private, loopback, link-local or otherwise non-public address, on the initial URL and on
 every redirect hop. The connection is pinned to the address validated by the check, so a
-later DNS answer cannot redirect it (DNS rebinding).
+later DNS answer cannot redirect it (DNS rebinding). A request sent through a proxy is the
+exception: the proxy resolves the host itself, so only the check before the request applies.
 
 To reach trusted internal services, allow them explicitly. Both settings accept a JSON array
 or a comma-separated list in the environment:
 
 ```bash
 # by address or CIDR range
-export DOCLINGCORE_ALLOWED_PRIVATE_IPS="10.0.0.5,192.168.1.0/24"
+export DOCLINGCORE_ALLOWED_PRIVATE_IPS="10.0.0.5,192.168.1.0/24,fd00::/8"
 # by hostname, optionally limited to one port
 export DOCLINGCORE_ALLOWED_PRIVATE_HOSTS="minio:9000,files.my-namespace.svc.cluster.local"
 ```
@@ -136,7 +137,9 @@ A `DOCLINGCORE_ALLOWED_PRIVATE_HOSTS` entry is `host` or `host:port`. The URL ho
 match it exactly (case-insensitive, trailing dot ignored, no wildcards); with a port, it
 matches only that port, and a URL without a port uses the default port of its scheme. A
 match lets that host's private addresses through for that request; each redirect hop is
-matched on its own hostname. IP literals belong in `DOCLINGCORE_ALLOWED_PRIVATE_IPS`.
+matched on its own hostname. IP literals, including shorthand forms such as `127.1`, are
+skipped with a warning: they belong in `DOCLINGCORE_ALLOWED_PRIVATE_IPS`, where IPv6
+addresses may be written with or without brackets.
 
 > [!WARNING]
 > A hostname entry trusts the DNS answers for that name: whoever controls them can point it
@@ -145,7 +148,8 @@ matched on its own hostname. IP literals belong in `DOCLINGCORE_ALLOWED_PRIVATE_
 
 The checks are also available as `docling_core.utils.file.is_safe_url(url)`, and
 `docling_core.utils.file.create_safe_session()` returns a `requests.Session` that pins
-connections and checks redirects.
+connections and checks redirects. The session does not check the initial URL: call
+`is_safe_url` on it first, and note that the pinning does not apply to proxied requests.
 
 ## Contributing
 

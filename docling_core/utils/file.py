@@ -9,7 +9,7 @@ from email.message import Message
 from functools import lru_cache
 from io import BytesIO
 from pathlib import Path
-from typing import Optional, Union
+from typing import Any, Optional, Union
 from urllib.parse import urljoin, urlparse
 
 import requests
@@ -25,6 +25,15 @@ from docling_core.utils.settings import settings
 _logger = logging.getLogger(__name__)
 
 _MAX_REDIRECTS = 5
+
+_DEFAULT_PORTS = {"http": 80, "https": 443}
+
+# ASCII hostnames, lowercase: labels of 1-63 characters, no leading or trailing
+# hyphen, `_` allowed for service records, no wildcards. Use with fullmatch.
+_HOSTNAME_RE = re.compile(r"(?!-)[a-z0-9_-]{1,63}(?<!-)(\.(?!-)[a-z0-9_-]{1,63}(?<!-))*")
+
+_IPAddress = ipaddress.IPv4Address | ipaddress.IPv6Address
+_IPNetwork = ipaddress.IPv4Network | ipaddress.IPv6Network
 
 # Chunk size for streaming remote downloads. Sized for document payloads (PDFs
 # and similar), which are either small or in the multi-megabyte range, so a
@@ -42,14 +51,6 @@ class FileSizeLimitExceededError(ValueError):
         super().__init__(f"Remote file exceeds the maximum allowed size ({size} > {limit} bytes).")
 
 
-_IPAddress = ipaddress.IPv4Address | ipaddress.IPv6Address
-_IPNetwork = ipaddress.IPv4Network | ipaddress.IPv6Network
-
-_DEFAULT_PORTS = {"http": 80, "https": 443}
-
-_HOSTNAME_RE = re.compile(r"^(?!-)[a-z0-9_-]{1,63}(?<!-)(\.(?!-)[a-z0-9_-]{1,63}(?<!-))*$")
-
-
 @lru_cache(maxsize=16)
 def _parse_ip_allowlist(entries: tuple[str, ...]) -> tuple[_IPNetwork, ...]:
     """Parse the IP allowlist entries into networks, warning once per malformed entry.
@@ -60,6 +61,8 @@ def _parse_ip_allowlist(entries: tuple[str, ...]) -> tuple[_IPNetwork, ...]:
     networks: list[_IPNetwork] = []
     for raw in entries:
         entry = raw.strip()
+        if entry.startswith("[") and entry.endswith("]"):
+            entry = entry[1:-1]
         if not entry:
             continue
         try:
@@ -91,6 +94,26 @@ def _normalize_hostname(hostname: str) -> str:
     return hostname
 
 
+def _is_ip_literal(host: str) -> bool:
+    """Return whether host is an IP address, including the shorthand IPv4 forms.
+
+    Besides what ``ipaddress`` accepts, this covers the forms that the system
+    resolver turns into an IPv4 address, such as ``127.1``, ``2130706433`` or
+    ``0x7f.1``.
+    """
+    try:
+        ipaddress.ip_address(host)
+    except ValueError:
+        pass
+    else:
+        return True
+    try:
+        socket.inet_aton(host)
+    except (OSError, ValueError):
+        return False
+    return True
+
+
 @lru_cache(maxsize=16)
 def _parse_host_allowlist(entries: tuple[str, ...]) -> tuple[tuple[str, int | None], ...]:
     """Parse the host allowlist entries into (hostname, port) pairs.
@@ -105,32 +128,30 @@ def _parse_host_allowlist(entries: tuple[str, ...]) -> tuple[tuple[str, int | No
         if not entry:
             continue
 
-        host_part, port = entry, None
-        if entry.startswith("[") or entry.count(":") > 1:
+        if entry.startswith("[") or _is_ip_literal(entry):
             _logger.warning(
                 f"Skipping IP literal {entry!r} in DOCLINGCORE_ALLOWED_PRIVATE_HOSTS; "
                 "list IP addresses in DOCLINGCORE_ALLOWED_PRIVATE_IPS instead."
             )
             continue
+
+        host_part, port = entry, None
         if ":" in entry:
             host_part, _, port_str = entry.partition(":")
-            if not port_str.isdigit() or not 0 < int(port_str) < 65536:
+            # isdigit() alone accepts non-ASCII digits such as "²", which int() rejects.
+            if not (port_str.isascii() and port_str.isdigit()) or not 0 < int(port_str) < 65536:
                 _logger.warning(f"Skipping malformed entry in DOCLINGCORE_ALLOWED_PRIVATE_HOSTS: {entry!r}")
                 continue
             port = int(port_str)
 
         hostname = _normalize_hostname(host_part)
-        try:
-            ipaddress.ip_address(hostname)
-        except ValueError:
-            pass
-        else:
+        if _is_ip_literal(hostname):
             _logger.warning(
                 f"Skipping IP literal {entry!r} in DOCLINGCORE_ALLOWED_PRIVATE_HOSTS; "
                 "list IP addresses in DOCLINGCORE_ALLOWED_PRIVATE_IPS instead."
             )
             continue
-        if not _HOSTNAME_RE.match(hostname):
+        if not _HOSTNAME_RE.fullmatch(hostname):
             _logger.warning(f"Skipping malformed entry in DOCLINGCORE_ALLOWED_PRIVATE_HOSTS: {entry!r}")
             continue
 
@@ -191,12 +212,14 @@ def _is_address_safe(ip: _IPAddress, allow_private: bool = False) -> bool:
     return ip.is_global and not (ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved)
 
 
-def _is_safe_url(url: str) -> bool:
-    """Check whether every address a URL's hostname resolves to may be fetched.
+def is_safe_url(url: str) -> bool:
+    """Check whether a URL may be fetched under the SSRF protection settings.
 
-    An address is accepted if it is globally routable, if it is in
-    ``allowed_private_ips``, or if the URL's hostname (and port) is in
-    ``allowed_private_hosts``.
+    Every address the hostname resolves to must be globally routable, be in
+    ``settings.allowed_private_ips``, or belong to a host (and port) in
+    ``settings.allowed_private_hosts``. This is a pre-flight check only; use
+    `create_safe_session` to also pin the connection to a validated address
+    and to check redirects.
 
     Args:
         url: The URL to validate.
@@ -240,22 +263,8 @@ def _is_safe_url(url: str) -> bool:
         return False
 
 
-def is_safe_url(url: str) -> bool:
-    """Check whether a URL may be fetched under the SSRF protection settings.
-
-    Every address the hostname resolves to must be globally routable, be in
-    ``settings.allowed_private_ips``, or belong to a host in
-    ``settings.allowed_private_hosts``. This is a pre-flight check only; use
-    :func:`create_safe_session` to also pin the connection to a validated
-    address and to check redirects.
-
-    Args:
-        url: The URL to validate.
-
-    Returns:
-        True if the URL is safe to fetch, False otherwise.
-    """
-    return _is_safe_url(url)
+# Kept for the callers that imported the private name before it was made public.
+_is_safe_url = is_safe_url
 
 
 def _sanitize_filename(filename: str) -> str | None:
@@ -384,7 +393,7 @@ def _is_hostname(host: str) -> bool:
     return False
 
 
-def _check_redirect_safety(response, *args, **kwargs):
+def _check_redirect_safety(response: requests.Response, *args: Any, **kwargs: Any) -> None:
     """Validate each redirect target before following it."""
     if response.is_redirect or response.is_permanent_redirect:
         redirect_url = response.headers.get("location")
@@ -392,7 +401,7 @@ def _check_redirect_safety(response, *args, **kwargs):
             if not redirect_url.startswith(("http://", "https://")):
                 redirect_url = urljoin(response.url, redirect_url)
 
-            if not _is_safe_url(redirect_url):
+            if not is_safe_url(redirect_url):
                 raise ValueError(f"Redirect target is not allowed: {redirect_url}")
 
 
@@ -400,9 +409,14 @@ def create_safe_session() -> requests.Session:
     """Create a ``requests.Session`` guarded by the SSRF protection settings.
 
     The session connects only to addresses validated at connect time (no DNS
-    rebinding), checks every redirect target with :func:`is_safe_url`, and
-    follows at most a few redirects. The initial URL is not checked here: call
-    :func:`is_safe_url` on it before the request.
+    rebinding), checks every redirect target with `is_safe_url`, and follows at
+    most `_MAX_REDIRECTS` (5) redirects. The initial URL is not checked here:
+    call `is_safe_url` on it before the request. If that call is forgotten, the
+    connect-time check still refuses addresses that are not allowed.
+
+    Proxied requests are the exception: the proxy resolves the target itself,
+    so the connect-time check does not apply to them and they rely on the
+    pre-flight check alone.
 
     Returns:
         A new session; close it after use.
@@ -441,7 +455,7 @@ def resolve_source_to_stream(
         http_url: AnyHttpUrl = TypeAdapter(AnyHttpUrl).validate_python(source)
         url_str = str(http_url)
 
-        if not _is_safe_url(url_str):
+        if not is_safe_url(url_str):
             raise ValueError(f"URL is not allowed: {url_str}")
 
         _headers = headers or {}

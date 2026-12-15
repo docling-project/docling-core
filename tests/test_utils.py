@@ -14,8 +14,8 @@ from docling_core.types.doc.document import GroupLabel, RichTableCell
 from docling_core.utils.alias import AliasModel
 from docling_core.utils.file import (
     _MAX_REDIRECTS,
-    _is_safe_url,
     _sanitize_filename,
+    is_safe_url,
     resolve_remote_filename,
     resolve_source_to_path,
     resolve_source_to_stream,
@@ -161,7 +161,7 @@ def test_resolve_source_to_path_url_wout_path(monkeypatch):
     expected_str = "foo"
     expected_bytes = bytes(expected_str, "utf-8")
 
-    monkeypatch.setattr("docling_core.utils.file._is_safe_url", lambda url: True)
+    monkeypatch.setattr("docling_core.utils.file.is_safe_url", lambda url: True)
     monkeypatch.setattr(Session, "get", lambda *args, **kwargs: _closeable_response(content=expected_bytes))
 
     path = resolve_source_to_path("https://pypi.org")
@@ -174,7 +174,7 @@ def test_resolve_source_to_stream_url_wout_path(monkeypatch):
     expected_str = "foo"
     expected_bytes = bytes(expected_str, "utf-8")
 
-    monkeypatch.setattr("docling_core.utils.file._is_safe_url", lambda url: True)
+    monkeypatch.setattr("docling_core.utils.file.is_safe_url", lambda url: True)
     monkeypatch.setattr(Session, "get", lambda *args, **kwargs: _closeable_response(content=expected_bytes))
 
     doc_stream = resolve_source_to_stream("https://pypi.org")
@@ -232,21 +232,21 @@ def test_is_safe_url_rejects_private_networks(monkeypatch):
         ),
     )
 
-    assert not _is_safe_url("http://10.0.0.1/file")
-    assert not _is_safe_url("http://172.16.0.1/file")
-    assert not _is_safe_url("http://192.168.1.1/file")
+    assert not is_safe_url("http://10.0.0.1/file")
+    assert not is_safe_url("http://172.16.0.1/file")
+    assert not is_safe_url("http://192.168.1.1/file")
 
-    assert not _is_safe_url("http://127.0.0.1/file")
-    assert not _is_safe_url("http://localhost/file")
+    assert not is_safe_url("http://127.0.0.1/file")
+    assert not is_safe_url("http://localhost/file")
 
-    assert not _is_safe_url("http://169.254.169.254/latest/meta-data/")
+    assert not is_safe_url("http://169.254.169.254/latest/meta-data/")
 
-    assert not _is_safe_url("http://[::1]/file")
-    assert not _is_safe_url("http://[fe80::1]/file")
+    assert not is_safe_url("http://[::1]/file")
+    assert not is_safe_url("http://[fe80::1]/file")
 
-    assert _is_safe_url("http://8.8.8.8/file")
-    assert _is_safe_url("https://example.com/file")
-    assert _is_safe_url("https://github.com/github/file")
+    assert is_safe_url("http://8.8.8.8/file")
+    assert is_safe_url("https://example.com/file")
+    assert is_safe_url("https://github.com/github/file")
 
 
 def test_is_safe_url_rejects_dual_stack_with_private_ipv6(monkeypatch):
@@ -270,8 +270,8 @@ def test_is_safe_url_rejects_dual_stack_with_private_ipv6(monkeypatch):
         ),
     )
 
-    assert not _is_safe_url("http://dual.example/file")
-    assert not _is_safe_url("http://mapped.example/file")
+    assert not is_safe_url("http://dual.example/file")
+    assert not is_safe_url("http://mapped.example/file")
 
 
 def test_is_safe_url_accepts_ipv6_only_host(monkeypatch):
@@ -286,13 +286,13 @@ def test_is_safe_url_accepts_ipv6_only_host(monkeypatch):
         ),
     )
 
-    assert _is_safe_url("https://ipv6only.example/file")
+    assert is_safe_url("https://ipv6only.example/file")
 
 
 def test_is_safe_url_rejects_ipv4_mapped_loopback_literal():
     """A literal IPv4-mapped loopback address in the URL must be rejected."""
-    assert not _is_safe_url("http://[::ffff:127.0.0.1]/file")
-    assert not _is_safe_url("http://[::ffff:10.0.0.1]/file")
+    assert not is_safe_url("http://[::ffff:127.0.0.1]/file")
+    assert not is_safe_url("http://[::ffff:10.0.0.1]/file")
 
 
 def test_is_safe_url_allowlist_applies_to_ipv6_mapped_address(monkeypatch):
@@ -310,7 +310,7 @@ def test_is_safe_url_allowlist_applies_to_ipv6_mapped_address(monkeypatch):
         ),
     )
 
-    assert _is_safe_url("http://internal.example/file")
+    assert is_safe_url("http://internal.example/file")
 
 
 def test_ip_in_allowlist():
@@ -365,7 +365,7 @@ def test_resolve_remote_filename_sanitizes_content_disposition(monkeypatch):
             headers={"Content-Disposition": 'attachment; filename="../../etc/config.txt"'},
         )
 
-    monkeypatch.setattr("docling_core.utils.file._is_safe_url", lambda url: True)
+    monkeypatch.setattr("docling_core.utils.file.is_safe_url", lambda url: True)
     monkeypatch.setattr("requests.Session.get", get_response)
 
     doc_stream = resolve_source_to_stream("https://example.com/file")
@@ -402,7 +402,7 @@ def test_resolve_source_to_path_sanitizes_filename(monkeypatch, tmp_path):
             headers={"Content-Disposition": 'attachment; filename="../../../../tmp/output.txt"'},
         )
 
-    monkeypatch.setattr("docling_core.utils.file._is_safe_url", lambda url: True)
+    monkeypatch.setattr("docling_core.utils.file.is_safe_url", lambda url: True)
     monkeypatch.setattr("requests.Session.get", get_response)
 
     cache_dir = tmp_path / "cache"
@@ -428,7 +428,7 @@ def test_redirect_limit_enforced(monkeypatch):
         session_created.append(self)
 
     monkeypatch.setattr(Session, "__init__", track_session_init)
-    monkeypatch.setattr("docling_core.utils.file._is_safe_url", lambda url: True)
+    monkeypatch.setattr("docling_core.utils.file.is_safe_url", lambda url: True)
     monkeypatch.setattr(Session, "get", lambda *args, **kwargs: _closeable_response(content=b"test"))
 
     try:
@@ -456,7 +456,7 @@ def test_redirect_to_non_public_ip_rejected(monkeypatch):
 
         return r
 
-    monkeypatch.setattr("docling_core.utils.file._is_safe_url", lambda url: url != "http://192.168.1.1/private-file")
+    monkeypatch.setattr("docling_core.utils.file.is_safe_url", lambda url: url != "http://192.168.1.1/private-file")
     monkeypatch.setattr(Session, "get", mock_get_with_redirect)
 
     with pytest.raises(ValueError, match="Redirect target is not allowed"):
@@ -467,7 +467,7 @@ def test_resolve_source_rejects_large_content_length(monkeypatch):
     def mock_get(self, *args, **kwargs):
         return _closeable_response(content=b"ignored", headers={"Content-Length": "10"})
 
-    monkeypatch.setattr("docling_core.utils.file._is_safe_url", lambda url: True)
+    monkeypatch.setattr("docling_core.utils.file.is_safe_url", lambda url: True)
     monkeypatch.setattr(Session, "get", mock_get)
 
     with pytest.raises(ValueError, match="maximum allowed size"):
@@ -485,7 +485,7 @@ def test_resolve_source_stops_when_stream_exceeds_limit(monkeypatch):
         r.iter_content = iter_content
         return r
 
-    monkeypatch.setattr("docling_core.utils.file._is_safe_url", lambda url: True)
+    monkeypatch.setattr("docling_core.utils.file.is_safe_url", lambda url: True)
     monkeypatch.setattr(Session, "get", mock_get)
 
     with pytest.raises(ValueError, match="maximum allowed size"):
@@ -495,7 +495,7 @@ def test_resolve_source_stops_when_stream_exceeds_limit(monkeypatch):
 def test_connect_time_validation_blocks_dns_rebinding(monkeypatch):
     """A DNS rebinding attempt must be rejected at connect time.
 
-    The first getaddrinfo call (made by _is_safe_url) returns a public IP so
+    The first getaddrinfo call (made by is_safe_url) returns a public IP so
     the pre-flight check passes. The second call (made by urllib3's
     create_connection) returns loopback, simulating a DNS server that gives
     different answers to successive queries.
@@ -628,49 +628,49 @@ _PRIVATE_HOSTS = {
 def test_allowed_private_hosts_default_unchanged(monkeypatch, clean_allowlists):
     monkeypatch.setattr(socket, "getaddrinfo", _make_getaddrinfo(_PRIVATE_HOSTS))
 
-    assert not _is_safe_url("http://minio:9000/bucket/file")
-    assert not _is_safe_url("http://dual/file")
-    assert _is_safe_url("https://example.com/file")
+    assert not is_safe_url("http://minio:9000/bucket/file")
+    assert not is_safe_url("http://dual/file")
+    assert is_safe_url("https://example.com/file")
 
 
 def test_allowed_private_hosts_match(monkeypatch, clean_allowlists):
     monkeypatch.setattr(socket, "getaddrinfo", _make_getaddrinfo(_PRIVATE_HOSTS))
     clean_allowlists.allowed_private_hosts = ["minio", "Dual.", "metadata"]
 
-    assert _is_safe_url("http://minio:9000/bucket/file")
-    assert _is_safe_url("https://minio/bucket/file")
+    assert is_safe_url("http://minio:9000/bucket/file")
+    assert is_safe_url("https://minio/bucket/file")
     # Case and trailing dot are normalized on both sides.
-    assert _is_safe_url("http://MINIO./file")
+    assert is_safe_url("http://MINIO./file")
     # Every address of a dual-stack name is allowed.
-    assert _is_safe_url("http://dual/file")
+    assert is_safe_url("http://dual/file")
     # Exact match only: no suffix or prefix matching.
-    assert not _is_safe_url("http://minio2:9000/file")
+    assert not is_safe_url("http://minio2:9000/file")
     # The allowance does not leak to the resolved addresses themselves.
-    assert not _is_safe_url("http://172.18.0.5:9000/file")
+    assert not is_safe_url("http://172.18.0.5:9000/file")
     # Link-local is allowed for an allowlisted name (the DNS answer is trusted).
-    assert _is_safe_url("http://metadata/file")
+    assert is_safe_url("http://metadata/file")
     # Public hosts are unaffected.
-    assert _is_safe_url("https://example.com/file")
+    assert is_safe_url("https://example.com/file")
 
 
 def test_allowed_private_hosts_refuses_multicast(monkeypatch, clean_allowlists):
     monkeypatch.setattr(socket, "getaddrinfo", _make_getaddrinfo(_PRIVATE_HOSTS))
     clean_allowlists.allowed_private_hosts = ["multicast"]
 
-    assert not _is_safe_url("http://multicast/file")
+    assert not is_safe_url("http://multicast/file")
 
 
 def test_allowed_private_hosts_port_scoped(monkeypatch, clean_allowlists):
     monkeypatch.setattr(socket, "getaddrinfo", _make_getaddrinfo(_PRIVATE_HOSTS))
     clean_allowlists.allowed_private_hosts = ["minio:9000", "minio2:443"]
 
-    assert _is_safe_url("http://minio:9000/file")
-    assert not _is_safe_url("http://minio:9001/file")
+    assert is_safe_url("http://minio:9000/file")
+    assert not is_safe_url("http://minio:9001/file")
     # No port in the URL means the default port of the scheme.
-    assert not _is_safe_url("http://minio/file")
-    assert _is_safe_url("https://minio2/file")
-    assert not _is_safe_url("http://minio2/file")
-    assert _is_safe_url("http://minio2:443/file")
+    assert not is_safe_url("http://minio/file")
+    assert is_safe_url("https://minio2/file")
+    assert not is_safe_url("http://minio2/file")
+    assert is_safe_url("http://minio2:443/file")
 
 
 def test_allowed_private_hosts_skips_bad_entries_once(monkeypatch, clean_allowlists, caplog):
@@ -683,8 +683,13 @@ def test_allowed_private_hosts_skips_bad_entries_once(monkeypatch, clean_allowli
         "[::1]:9000",
         "::1",
         "*.svc.cluster.local",
+        "127.1",
+        "2130706433",
+        "0x7f.1",
         "minio:notaport",
         "minio:0",
+        "minio:\u00b2",
+        "minio:9000:extra",
         "http://minio",
         "",
         "minio",
@@ -695,24 +700,47 @@ def test_allowed_private_hosts_skips_bad_entries_once(monkeypatch, clean_allowli
     caplog.clear()
     with caplog.at_level("WARNING", logger="docling_core.utils.file"):
         _parse_host_allowlist.cache_clear()
-        assert _is_safe_url("http://minio/file")
-        assert _is_safe_url("http://minio/file")
-        assert not _is_safe_url("http://10.0.0.5/file")
+        assert is_safe_url("http://minio/file")
+        assert is_safe_url("http://minio/file")
+        assert not is_safe_url("http://10.0.0.5/file")
 
     messages = [r.getMessage() for r in caplog.records]
-    assert len(messages) == 8
-    assert sum("DOCLINGCORE_ALLOWED_PRIVATE_IPS instead" in m for m in messages) == 4
+    assert len(messages) == 13
+    assert sum("DOCLINGCORE_ALLOWED_PRIVATE_IPS instead" in m for m in messages) == 7
+    # A typo with an extra colon is reported as malformed, not as an IP literal.
+    assert any("malformed" in m and "minio:9000:extra" in m for m in messages)
 
 
-def test_allowed_private_ips_bare_address_does_not_warn(monkeypatch, clean_allowlists, caplog):
-    clean_allowlists.allowed_private_ips = ["10.0.0.5", "fd00::5", "192.168.1.0/24"]
+def test_allowed_private_hosts_bad_port_does_not_disable_fetching(monkeypatch, clean_allowlists):
+    monkeypatch.setattr(socket, "getaddrinfo", _make_getaddrinfo(_PRIVATE_HOSTS))
+    # "²" is a Unicode digit: str.isdigit() accepts it, int() does not.
+    clean_allowlists.allowed_private_hosts = ["minio:\u00b2", "minio2"]
+
+    assert is_safe_url("https://example.com/file")
+    assert is_safe_url("http://minio2/file")
+    assert not is_safe_url("http://minio/file")
+
+
+def test_hostname_regex_is_anchored():
+    from docling_core.utils.file import _HOSTNAME_RE
+
+    assert _HOSTNAME_RE.fullmatch("minio")
+    assert _HOSTNAME_RE.fullmatch("files.my-namespace.svc.cluster.local")
+    assert not _HOSTNAME_RE.fullmatch("minio\n")
+    assert not _HOSTNAME_RE.fullmatch("-minio")
+    assert not _HOSTNAME_RE.fullmatch("*.svc")
+
+
+def test_allowed_private_ips_bare_address_does_not_warn(clean_allowlists, caplog):
+    clean_allowlists.allowed_private_ips = ["10.0.0.5", "fd00::5", "[fd00::6]", "192.168.1.0/24"]
 
     with caplog.at_level("WARNING", logger="docling_core.utils.file"):
         for _ in range(3):
-            assert _is_safe_url("http://10.0.0.5/file")
-            assert _is_safe_url("http://[fd00::5]/file")
-            assert _is_safe_url("http://192.168.1.7/file")
-            assert not _is_safe_url("http://10.0.0.6/file")
+            assert is_safe_url("http://10.0.0.5/file")
+            assert is_safe_url("http://[fd00::5]/file")
+            assert is_safe_url("http://[fd00::6]/file")
+            assert is_safe_url("http://192.168.1.7/file")
+            assert not is_safe_url("http://10.0.0.6/file")
 
     assert caplog.records == []
 
@@ -722,7 +750,7 @@ def test_allowed_private_ips_normalized_entry_warns_once(clean_allowlists, caplo
 
     with caplog.at_level("WARNING", logger="docling_core.utils.file"):
         for _ in range(3):
-            assert _is_safe_url("http://192.168.1.7/file")
+            assert is_safe_url("http://192.168.1.7/file")
 
     messages = [r.getMessage() for r in caplog.records]
     assert len(messages) == 2
@@ -756,8 +784,29 @@ def test_allowlist_settings_env_parsing_ips_csv(monkeypatch):
     monkeypatch.setenv("DOCLINGCORE_ALLOWED_PRIVATE_IPS", "10.0.0.5,192.168.1.0/24")
     assert CoreSettings().allowed_private_ips == ["10.0.0.5", "192.168.1.0/24"]
 
-    monkeypatch.setenv("DOCLINGCORE_ALLOWED_PRIVATE_IPS", '["unterminated')
-    with pytest.raises(Exception):
+
+def test_allowlist_settings_env_parsing_bracketed_ipv6(monkeypatch, clean_allowlists):
+    from docling_core.utils.settings import CoreSettings
+
+    # Starts with "[" but is not JSON: read as comma-separated values.
+    monkeypatch.setenv("DOCLINGCORE_ALLOWED_PRIVATE_IPS", "[::1],[fd00::1]")
+    loaded = CoreSettings()
+    assert loaded.allowed_private_ips == ["[::1]", "[fd00::1]"]
+
+    clean_allowlists.allowed_private_ips = loaded.allowed_private_ips
+    assert is_safe_url("http://[::1]/file")
+    assert is_safe_url("http://[fd00::1]/file")
+    assert not is_safe_url("http://[fd00::2]/file")
+
+
+@pytest.mark.parametrize("value", ["[null, 1]", '["minio", 9000]', "[[]]"])
+def test_allowlist_settings_env_parsing_rejects_non_strings(monkeypatch, value):
+    from pydantic import ValidationError
+
+    from docling_core.utils.settings import CoreSettings
+
+    monkeypatch.setenv("DOCLINGCORE_ALLOWED_PRIVATE_HOSTS", value)
+    with pytest.raises(ValidationError, match="expected a JSON array of strings"):
         CoreSettings()
 
 
@@ -769,6 +818,12 @@ def test_allowlist_settings_accept_lists():
     assert loaded.allowed_private_ips == ["10.0.0.5"]
 
 
+def test_private_is_safe_url_alias():
+    from docling_core.utils.file import _is_safe_url
+
+    assert _is_safe_url is is_safe_url
+
+
 def test_create_safe_session():
     from requests import Session as RequestsSession
 
@@ -776,7 +831,6 @@ def test_create_safe_session():
         _check_redirect_safety,
         _SafeConnectionAdapter,
         create_safe_session,
-        is_safe_url,
     )
 
     with create_safe_session() as session:
