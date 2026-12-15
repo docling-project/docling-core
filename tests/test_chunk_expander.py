@@ -296,8 +296,8 @@ class TestTreeChunkExpander:
     def test_expand_includes_content_nested_under_top_item(self, tree_expander):
         """Expansion keeps the section content nested under a top-level heading.
 
-        The HTML, DOCX and Markdown backends nest a section's content under its heading, and the
-        headings under the title, so the top-level item is the title.
+        Docling's HTML backend nests a section's content under its heading, and the headings under
+        the title, so the top-level item is the title.
         """
         doc = DoclingDocument(name="nested_doc")
         title = doc.add_title("Guide")
