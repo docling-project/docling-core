@@ -3601,14 +3601,30 @@ class DoclingDocument(BaseModel):
                 return False
             visited.add(child_ref.cref)
 
-            child = child_ref.resolve(self)
-            if child.parent.resolve(self) != root or not self.validate_tree(
-                child, raise_on_error=raise_on_error, _visited=visited
-            ):
+            try:
+                child = child_ref.resolve(self)
+            except (IndexError, AttributeError, TypeError, RuntimeError):
+                if raise_on_error:
+                    raise ValueError(
+                        f"{root.self_ref} has child {child_ref.cref}, which does not exist in the document"
+                    ) from None
+                return False
+            parent_ref = child.parent
+            if parent_ref is None:
+                if raise_on_error:
+                    raise ValueError(f"{child.self_ref} has no parent")
+                return False
+            try:
+                child_parent = parent_ref.resolve(self)
+            except (IndexError, AttributeError, TypeError, RuntimeError):
+                if raise_on_error:
+                    raise ValueError(f"{child.self_ref} has non-existent parent {parent_ref.cref}") from None
+                return False
+            if child_parent != root or not self.validate_tree(child, raise_on_error=raise_on_error, _visited=visited):
                 if raise_on_error:
                     raise ValueError(
                         f"Document hierarchy is inconsistent. {root.self_ref} has child {child.self_ref} "
-                        f"with parent {child.parent.resolve(self).self_ref}"
+                        f"with parent {child_parent.self_ref}"
                     )
                 return False
 
