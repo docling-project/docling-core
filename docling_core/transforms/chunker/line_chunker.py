@@ -255,7 +255,9 @@ class LineBasedTokenChunker(BaseChunker):
                     )
 
                 if not take:
-                    if current:
+                    # Flushing a chunk that holds nothing but the prefix would leave the loop in the
+                    # same state, so a budget that cannot fit even one character used to spin here.
+                    if current and current != self.prefix:
                         chunks.append(current)
                         if self.prefix_len > 0 and not self.omit_prefix_on_overflow:
                             current = self.prefix
