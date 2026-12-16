@@ -920,6 +920,29 @@ def test_file_uri_allowed_with_env_var():
         settings.allow_image_file_uri = orig_allow_image_file_uri
 
 
+def test_file_uri_image_does_not_hold_the_file_open(tmp_path: Path, monkeypatch):
+    """A local image is read into memory, so the file is not left open (#1096)."""
+    monkeypatch.setattr(settings, "allow_image_file_uri", True)
+    test_img_path = tmp_path / "held.png"
+    PILImage.new("RGB", (40, 30), color="blue").save(test_img_path)
+
+    image_ref = ImageRef(
+        dpi=72,
+        mimetype="image/png",
+        size=Size(width=40, height=30),
+        uri=AnyUrl(f"file://{test_img_path}"),
+    )
+
+    pil_img = image_ref.pil_image
+    assert pil_img is not None
+    assert pil_img.size == (40, 30)
+    # the pixels are loaded into memory, so the image holds no open file descriptor
+    assert getattr(pil_img, "fp", None) is None
+    # and the file can be removed while the image is still in use
+    test_img_path.unlink()
+    assert image_ref.pil_image is pil_img
+
+
 def test_file_uri_blocked_by_default():
     """Test that file:// URIs are blocked by default."""
     image_ref = ImageRef(

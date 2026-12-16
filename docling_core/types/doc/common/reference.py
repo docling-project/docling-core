@@ -253,7 +253,11 @@ class ImageRef(BaseModel):
                 max_size=settings.max_image_decoded_size,
                 label="Image file",
             )
-            self._pil = PILImage.open(local_path)
+            # Load the pixels and close the file: a lazy PILImage.open would keep one file
+            # descriptor per image until the image is collected, and on Windows the file could
+            # not be deleted or replaced in the meantime.
+            with PILImage.open(local_path) as pil:
+                self._pil = pil.copy()
         elif isinstance(self.uri, AnyUrl) and self.uri.scheme == "data":
             encoded_img = str(self.uri).split(",")[1]
             decoded_img = base64.b64decode(encoded_img)
