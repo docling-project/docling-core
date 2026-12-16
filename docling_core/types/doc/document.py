@@ -2097,6 +2097,7 @@ class DoclingDocument(BaseModel):
 
         text_index = len(self.texts)
         cref = f"#/texts/{text_index}"
+        # Pass code_language/content_layer through the constructor so pydantic validates (and coerces enum value strings) instead of storing an unvalidated plain string via attribute assignment, which later crashes serializers expecting the enum member.
         code_item = CodeItem(
             text=text,
             orig=orig,
@@ -2104,12 +2105,9 @@ class DoclingDocument(BaseModel):
             parent=parent.get_ref(),
             formatting=formatting,
             hyperlink=hyperlink,
+            code_language=code_language or CodeLanguageLabel.UNKNOWN,
+            content_layer=content_layer or ContentLayer.BODY,
         )
-
-        if code_language:
-            code_item.code_language = code_language
-        if content_layer:
-            code_item.content_layer = content_layer
         if prov:
             code_item.prov.append(prov)
         if source is not None:

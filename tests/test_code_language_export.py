@@ -4,6 +4,7 @@
 """Code block exports retain stored language labels without changing inline code."""
 
 import pytest
+from pydantic import ValidationError
 
 from docling_core.transforms.serializer.markdown import MarkdownDocSerializer, MarkdownParams
 from docling_core.types.doc import CodeLanguageLabel, DocItemLabel, DoclingDocument
@@ -49,3 +50,17 @@ def test_language_label_does_not_turn_inline_code_into_a_block() -> None:
         MarkdownDocSerializer(doc=doc, params=MarkdownParams(format_code_blocks=False)).serialize().text
         == "Run print(1)"
     )
+
+
+def test_add_code_coerces_language_value_string() -> None:
+    doc = DoclingDocument(name="code-language")
+    item = doc.add_code(text="print(1)", code_language="Python")
+    assert item.code_language is CodeLanguageLabel.PYTHON
+    assert doc.export_to_markdown() == "```python\nprint(1)\n```"
+
+
+def test_add_code_rejects_unknown_language_at_add_time() -> None:
+    doc = DoclingDocument(name="code-language")
+    with pytest.raises(ValidationError):
+        doc.add_code(text="print(1)", code_language="python")
+    assert doc.texts == []
