@@ -3,6 +3,7 @@ import tiktoken
 from transformers import AutoTokenizer
 
 from docling_core.transforms.chunker.line_chunker import LineBasedTokenChunker
+from docling_core.transforms.chunker.tokenizer.base import BaseTokenizer
 from docling_core.transforms.chunker.tokenizer.huggingface import HuggingFaceTokenizer
 from docling_core.transforms.chunker.tokenizer.openai import OpenAITokenizer
 from docling_core.types.doc import DoclingDocument as DLDocument
@@ -849,3 +850,36 @@ def test_omit_prefix_on_overflow_all_lines_overflow(default_tokenizer):
     for line in lines:
         line_found = any(line.strip() in chunk for chunk in chunks)
         assert line_found, f"Line content should be preserved: {line.strip()}"
+
+
+class _ScriptTokenizer(BaseTokenizer):
+    """Deterministic tokenizer that spends two tokens on one script's characters.
+
+    Stands in for a tokenizer that splits an unseen script into several tokens per character.
+    """
+
+    max_tokens: int = 256
+
+    def count_tokens(self, text: str) -> int:
+        return sum(2 if char == "\u0a38" else 1 for char in text)
+
+    def get_max_tokens(self) -> int:
+        return self.max_tokens
+
+    def get_tokenizer(self):
+        return self
+
+
+def test_chunk_text_raises_when_a_character_exceeds_the_budget():
+    """A budget that cannot fit a single character ends in an error instead of an endless loop.
+
+    The table splitter can hand this chunker a budget of a few tokens under a repeated header.
+    When one character costs more than that budget, no head can be produced and the loop used to
+    retry the same state for ever.
+    """
+    tokenizer = _ScriptTokenizer(max_tokens=4)
+    chunker = LineBasedTokenChunker(tokenizer=tokenizer, max_tokens_override=4, prefix="ab ")
+
+    assert chunker.prefix_len == 3
+    with pytest.raises(ValueError, match="cannot fit within the token budget of 4"):
+        chunker.chunk_text(["\u0a38\n"])
