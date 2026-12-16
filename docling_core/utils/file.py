@@ -386,11 +386,7 @@ class _SafeConnectionAdapter(HTTPAdapter):
 
 def _is_hostname(host: str) -> bool:
     """Return whether host is a name rather than an IP literal."""
-    try:
-        ipaddress.ip_address(host.strip("[]"))
-    except ValueError:
-        return True
-    return False
+    return not _is_ip_literal(host.strip("[]"))
 
 
 def _check_redirect_safety(response: requests.Response, *args: Any, **kwargs: Any) -> None:

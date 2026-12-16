@@ -721,6 +721,15 @@ def test_allowed_private_hosts_bad_port_does_not_disable_fetching(monkeypatch, c
     assert not is_safe_url("http://minio/file")
 
 
+def test_is_hostname_matches_ip_literal_parsing():
+    from docling_core.utils.file import _is_hostname
+
+    assert _is_hostname("minio")
+    assert _is_hostname("files.my-namespace.svc.cluster.local")
+    for literal in ["10.0.0.5", "::1", "[::1]", "[fd00::5]", "127.1", "2130706433", "0x7f.1"]:
+        assert not _is_hostname(literal), literal
+
+
 def test_hostname_regex_is_anchored():
     from docling_core.utils.file import _HOSTNAME_RE
 
