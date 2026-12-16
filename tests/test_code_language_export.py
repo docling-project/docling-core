@@ -58,7 +58,7 @@ def test_add_code_coerces_language_value_string() -> None:
     assert item.code_language is CodeLanguageLabel.PYTHON
     assert doc.export_to_markdown() == "```python\nprint(1)\n```"
 
-    
+
 def test_add_code_rejects_unknown_language_at_add_time() -> None:
     doc = DoclingDocument(name="code-language")
     with pytest.raises(ValidationError):
