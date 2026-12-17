@@ -2993,6 +2993,27 @@ def test_validate_dupl_refs():
         assert "Duplicate ref" in error_str
 
 
+def test_validate_dangling_ref():
+    """A reference to a missing item is a validation error, not an IndexError."""
+    doc = DoclingDocument(name="")
+    t1 = doc.add_text(label=DocItemLabel.TEXT, text="foo")
+    t1.parent = RefItem(cref="#/texts/999")
+    with pytest.raises(ValidationError) as valid_err_info:
+        DoclingDocument.model_validate(doc)
+    assert "has non-existent parent #/texts/999" in str(valid_err_info.value)
+
+
+@pytest.mark.parametrize("cref", ["#/body/0", "#/origin/0", "#"])
+def test_validate_ref_to_a_non_subscriptable_path(cref):
+    """A reference whose path cannot be resolved is a validation error, not a TypeError or a RuntimeError."""
+    doc = DoclingDocument(name="")
+    doc.add_text(label=DocItemLabel.TEXT, text="foo")
+    doc.body.children = [RefItem(cref=cref)]
+    with pytest.raises(ValidationError) as valid_err_info:
+        DoclingDocument.model_validate(doc)
+    assert f"has child {cref}, which does not exist in the document" in str(valid_err_info.value)
+
+
 def test_docitem_comments_field():
     """Test that DocItem has a comments field that can hold RefItem references."""
     doc = DoclingDocument(name="test_comments")
