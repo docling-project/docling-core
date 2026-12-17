@@ -194,3 +194,24 @@ def test_repository_processing(test_data_dir):
         assert hasattr(chunk, "text")
         assert hasattr(chunk, "meta")
         assert len(chunk.text) > 0
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        'import logging\nlogger = logging.getLogger("x")\n\n\ndef f():\n    logger.info("a")\n',
+        'from pathlib import Path\nROOT = Path(".")\n\n\ndef f():\n    return ROOT\n',
+        'import logging\nlogger = logging.getLogger("x")\n\n\nclass A:\n    def g(self):\n        logger.info("a")\n',
+    ],
+    ids=["import", "from-import", "method"],
+)
+def test_python_chunk_keeps_imports_of_its_module_variables(code):
+    """A chunk that repeats a module variable also repeats the import the variable needs."""
+    doc = DoclingDocument(name="sample")
+    item = doc.add_code(text=code, code_language=CodeLanguageLabel.PYTHON)
+
+    chunks = [chunk.text for chunk in StandardCodeChunkingStrategy().chunk_code_item(item=item, doc=doc)]
+
+    import_line = code.splitlines()[0]
+    assert len(chunks) == 1
+    assert chunks[0].startswith(import_line)

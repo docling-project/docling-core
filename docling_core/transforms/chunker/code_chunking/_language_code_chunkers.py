@@ -523,7 +523,7 @@ class _CodeChunker(BaseChunker):
     ) -> Iterator[tuple[CodeChunk, list[tuple[int, int]]]]:
         docstring = self._get_docstring(node)
         additional_context, additional_context_no_docstring = self._build_additional_context(node, root_node)
-        imports = self._build_imports(import_nodes, node, additional_context_no_docstring)
+        imports = self._build_imports(import_nodes, node, additional_context_no_docstring, module_variables)
         function_line_start, _ = node.start_point
         function_line_end, _ = node.end_point
         signature_line_end, _ = self._get_function_signature_end(node)
@@ -734,6 +734,7 @@ class _CodeChunker(BaseChunker):
         imports: dict[str, Node],
         function_node: Node,
         additional_context: str = "",
+        module_variables: dict[str, Node] | None = None,
     ) -> str:
         used, set_imports = set(), set()
 
@@ -749,6 +750,11 @@ class _CodeChunker(BaseChunker):
             for import_name in imports.keys():
                 if import_name in additional_context:
                     used.add(import_name)
+
+        if module_variables:
+            for var_name in self._find_used_variables(function_node):
+                if var_name in module_variables:
+                    find_used_imports(module_variables[var_name])
 
         for import_name, import_node in imports.items():
             if "*" in import_name:
