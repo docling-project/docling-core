@@ -4317,15 +4317,17 @@ class DoclingDocument(BaseModel):
 
         artifacts_dir, reference_path = self._get_output_paths(filename, artifacts_dir)
 
+        include_page_images = False
         if image_mode == ImageRefMode.REFERENCED:
             artifacts_dir.mkdir(parents=True, exist_ok=True)
+            include_page_images = split_page_view
 
         new_doc = self._make_copy_with_refmode(
             artifacts_dir,
             image_mode,
             page_no,
             reference_path=reference_path,
-            include_page_images=split_page_view,
+            include_page_images=include_page_images,
         )
 
         html_out = new_doc.export_to_html(

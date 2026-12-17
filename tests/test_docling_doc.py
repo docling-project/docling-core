@@ -1563,6 +1563,16 @@ def test_export_to_html_split_page_view_saves_page_images_to_image_dir(tmp_path:
     assert "data:image" not in html
 
 
+def test_export_to_html_split_page_view_without_image_dir_inlines_page_image():
+    doc = _doc_with_page_image()
+    page_uri = str(doc.pages[1].image.uri)
+    assert page_uri.startswith("data:image/png;base64,")
+
+    html = doc.export_to_html(image_mode=ImageRefMode.REFERENCED, split_page_view=True)
+
+    assert f'<figure><img src="{page_uri}"></figure>' in html
+
+
 @pytest.mark.parametrize(
     ("uri", "expected"),
     [
