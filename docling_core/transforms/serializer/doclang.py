@@ -81,8 +81,8 @@ from docling_core.transforms.serializer.common import (
     _PageBreakNode,
     _PageBreakSerResult,
     create_ser_result,
+    encode_iri_reference,
     hyperlink_uri,
-    is_valid_any_uri,
 )
 from docling_core.types.doc import (
     BaseMeta,
@@ -357,8 +357,8 @@ def _create_src_token(*, uri: str) -> str:
 def _image_src_uri(*, item: FloatingItem, doc: DoclingDocument, params: DocLangParams) -> str | None:
     """Return the ``<src>`` URI of the image of a floating item for the image mode, if any."""
     if params.image_mode in [ImageRefMode.REFERENCED, ImageRefMode.EMBEDDED] and item.image and item.image.uri:
-        uri = str(item.image.uri)
-        if is_valid_any_uri(uri):
+        uri = encode_iri_reference(str(item.image.uri))
+        if uri is not None:
             return uri
         if params.image_mode == ImageRefMode.REFERENCED:
             return None
@@ -385,10 +385,9 @@ def _create_href_token(*, uri: str) -> str:
 
 
 def _text_item_hyperlink_uri(item: DocItem) -> str | None:
-    """Return the hyperlink of a text item as an `xs:anyURI` value, or `None` when it has no writable one."""
+    """Return the hyperlink of a text item as an IRI reference, or `None` when it cannot be written as one."""
     if isinstance(item, TextItem) and item.hyperlink is not None:
-        uri = hyperlink_uri(item.hyperlink)
-        return uri if is_valid_any_uri(uri) else None
+        return encode_iri_reference(hyperlink_uri(item.hyperlink))
     return None
 
 
