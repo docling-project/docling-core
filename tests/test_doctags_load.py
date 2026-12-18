@@ -200,3 +200,27 @@ def test_doctags_code_caption_is_not_code_text(caption_text):
     reloaded_code = next(t for t in reloaded.texts if isinstance(t, CodeItem))
     assert reloaded_code.text == "print('hello')"
     assert [ref.resolve(reloaded).text for ref in reloaded_code.captions] == [caption_text]
+
+
+def test_doctags_code_keeps_every_caption_out_of_code_text():
+    doctags = (
+        "<doctag><code><loc_50><loc_150><loc_450><loc_300><_Python_>x=1"
+        "<caption>C1</caption><caption>C2</caption><caption>C3</caption></code></doctag>"
+    )
+    doc = DoclingDocument.load_from_doctags(DocTagsDocument.from_doctags_and_image_pairs([doctags], None))
+
+    code = next(t for t in doc.texts if isinstance(t, CodeItem))
+    assert code.text == "x=1"
+    assert [ref.resolve(doc).text for ref in code.captions] == ["C1", "C2", "C3"]
+
+
+def test_doctags_code_caption_between_lines_does_not_join_them():
+    doctags = (
+        "<doctag><code><loc_50><loc_150><loc_450><loc_300><_Python_>a = 1"
+        "<caption>Listing 1.</caption>b = 2</code></doctag>"
+    )
+    doc = DoclingDocument.load_from_doctags(DocTagsDocument.from_doctags_and_image_pairs([doctags], None))
+
+    code = next(t for t in doc.texts if isinstance(t, CodeItem))
+    assert code.text == "a = 1\nb = 2"
+    assert [ref.resolve(doc).text for ref in code.captions] == ["Listing 1."]

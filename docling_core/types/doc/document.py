@@ -4919,15 +4919,18 @@ class DoclingDocument(BaseModel):
             parent: NodeItem | None,
         ):
             code_footnotes: list[str] = []
-            code_caption = ""
+            code_captions: list[str] = []
             if doc_label == DocItemLabel.CODE:
                 full_chunk, code_footnotes = extract_footnotes(full_chunk)
-                # Separate the caption so its text does not end up in the code.
-                caption_match = re.search(r"<caption>.*?</caption>", full_chunk, re.DOTALL)
-                if caption_match is not None:
-                    code_caption = caption_match.group(0)
-                    full_chunk = full_chunk[: caption_match.start()] + full_chunk[caption_match.end() :]
-                if (code_footnotes or code_caption) and parent is None:
+                # Separate the captions so their text does not end up in the code.
+                # The code around a caption is rejoined with a line break, so a
+                # caption between two code lines does not merge them.
+                caption_pattern = r"<caption>.*?</caption>"
+                code_captions = re.findall(caption_pattern, full_chunk, re.DOTALL)
+                if code_captions:
+                    parts = re.split(caption_pattern, full_chunk, flags=re.DOTALL)
+                    full_chunk = "\n".join(part for part in parts if part.strip())
+                if (code_footnotes or code_captions) and parent is None:
                     bbox = extract_bounding_box(full_chunk)
             # For everything else, treat as text
             text_content = extract_inner_text(full_chunk)
@@ -4971,8 +4974,10 @@ class DoclingDocument(BaseModel):
                     parent=parent,
                     content_layer=content_layer,
                 )
-                caption, caption_bbox = extract_caption(code_caption, parent=code_item)
-                if caption is not None:
+                for code_caption in code_captions:
+                    caption, caption_bbox = extract_caption(code_caption, parent=code_item)
+                    if caption is None:
+                        continue
                     if caption_bbox is not None:
                         caption.prov.append(
                             ProvenanceItem(
