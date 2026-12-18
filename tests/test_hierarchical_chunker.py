@@ -24,6 +24,7 @@ from docling_core.types.doc import (
     TableData,
     TextItem,
 )
+from docling_core.types.doc.labels import GroupLabel
 
 from .test_utils import assert_or_generate_json_ground_truth, build_single_cell_rich_table_doc
 
@@ -491,3 +492,150 @@ def test_contextualize_excludes_fields_when_alias_differs_from_attribute_name():
     assert "drop me" not in result
     assert "keep me" in result
     assert "body" in result
+
+
+def _add_sheet(doc: DoclingDocument, name: str, layer: ContentLayer = ContentLayer.BODY):
+    return doc.add_group(label=GroupLabel.SHEET, name=name, content_layer=layer)
+
+
+def _add_text(doc: DoclingDocument, text: str, parent=None, layer: ContentLayer = ContentLayer.BODY):
+    return doc.add_text(label=DocItemLabel.TEXT, text=text, parent=parent, content_layer=layer)
+
+
+def _summaries(chunker: HierarchicalChunker, doc: DoclingDocument) -> list[tuple[str, list[str] | None]]:
+    return [(chunk.text, chunk.meta.headings) for chunk in map(DocChunk.model_validate, chunker.chunk(doc))]
+
+
+class IncludeInvisibleSerializerProvider(ChunkingSerializerProvider):
+    def get_serializer(self, doc: DoclingDocument):
+        params = MarkdownParams(layers={ContentLayer.BODY, ContentLayer.INVISIBLE})
+        return ChunkingDocSerializer(doc=doc, params=params)
+
+
+def test_sheet_name_is_first_heading_per_sheet() -> None:
+    doc = DoclingDocument(name="workbook")
+    for sheet_name, text in [("Hours 2018", "Max worked 20 hours."), ("Budget 2019", "Rent is 1200.")]:
+        _add_text(doc, text, parent=_add_sheet(doc, sheet_name))
+
+    assert _summaries(HierarchicalChunker(), doc) == [
+        ("Max worked 20 hours.", ["Hours 2018"]),
+        ("Rent is 1200.", ["Budget 2019"]),
+    ]
+
+
+def test_sheet_name_precedes_title_and_section_headers() -> None:
+    doc = DoclingDocument(name="workbook")
+    sheet = _add_sheet(doc, "Sheet A")
+    title = doc.add_title(text="Report", parent=sheet)
+    section = doc.add_heading(text="Part 1", level=1, parent=title)
+    _add_text(doc, "Body.", parent=section)
+
+    assert _summaries(HierarchicalChunker(), doc) == [("Body.", ["Sheet A", "Report", "Part 1"])]
+
+
+def test_headings_do_not_carry_across_sheets_or_past_the_last_sheet() -> None:
+    doc = DoclingDocument(name="workbook")
+    first = _add_sheet(doc, "First")
+    _add_text(doc, "One.", parent=doc.add_heading(text="Heading One", level=1, parent=first))
+    second = _add_sheet(doc, "Second")
+    _add_text(doc, "Two.", parent=second)
+    _add_text(doc, "Outside.")
+
+    assert _summaries(HierarchicalChunker(), doc) == [
+        ("One.", ["First", "Heading One"]),
+        ("Two.", ["Second"]),
+        ("Outside.", None),
+    ]
+
+
+def test_same_named_sheets_still_reset_headings() -> None:
+    doc = DoclingDocument(name="workbook")
+    first = _add_sheet(doc, "Data")
+    _add_text(doc, "One.", parent=doc.add_heading(text="Heading One", level=1, parent=first))
+    _add_text(doc, "Two.", parent=_add_sheet(doc, "Data"))
+
+    assert _summaries(HierarchicalChunker(), doc) == [
+        ("One.", ["Data", "Heading One"]),
+        ("Two.", ["Data"]),
+    ]
+
+
+def test_table_inside_sheet_gets_sheet_name() -> None:
+    doc = DoclingDocument(name="workbook")
+    sheet = _add_sheet(doc, "Tables")
+    table_data = TableData(num_rows=1, num_cols=1)
+    table_data.add_row(["cell"])
+    doc.add_table(data=table_data, parent=sheet)
+    other = _add_sheet(doc, "Other")
+    _add_text(doc, "Note.", parent=other)
+
+    summaries = _summaries(HierarchicalChunker(), doc)
+
+    assert [headings for _, headings in summaries] == [["Tables"], ["Other"]]
+    assert "cell" in summaries[0][0]
+
+
+def test_always_emit_headings_sheet_with_text_only() -> None:
+    doc = DoclingDocument(name="workbook")
+    _add_text(doc, "Text.", parent=_add_sheet(doc, "Only"))
+
+    assert _summaries(HierarchicalChunker(always_emit_headings=True), doc) == [("Text.", ["Only"])]
+
+
+def test_always_emit_headings_empty_sheet_yields_no_chunk() -> None:
+    doc = DoclingDocument(name="workbook")
+    _add_sheet(doc, "Empty")
+    _add_text(doc, "Text.", parent=_add_sheet(doc, "Full"))
+    _add_sheet(doc, "Also Empty")
+
+    assert _summaries(HierarchicalChunker(always_emit_headings=True), doc) == [("Text.", ["Full"])]
+
+
+def test_always_emit_headings_trailing_header_is_labelled_with_its_own_sheet() -> None:
+    doc = DoclingDocument(name="workbook")
+    first = _add_sheet(doc, "Sheet 1")
+    _add_text(doc, "One.", parent=first)
+    trailing = doc.add_heading(text="Trailing", level=1, parent=first)
+    _add_text(doc, "Two.", parent=_add_sheet(doc, "Sheet 2"))
+
+    chunks = [DocChunk.model_validate(chunk) for chunk in HierarchicalChunker(always_emit_headings=True).chunk(doc)]
+
+    assert [(chunk.text, chunk.meta.headings) for chunk in chunks] == [
+        ("One.", ["Sheet 1"]),
+        ("", ["Sheet 1", "Trailing"]),
+        ("Two.", ["Sheet 2"]),
+    ]
+    assert [item.self_ref for item in chunks[1].meta.doc_items] == [trailing.self_ref]
+
+
+def test_always_emit_headings_trailing_header_in_last_sheet() -> None:
+    doc = DoclingDocument(name="workbook")
+    sheet = _add_sheet(doc, "Last")
+    _add_text(doc, "One.", parent=sheet)
+    doc.add_heading(text="Trailing", level=1, parent=sheet)
+
+    assert _summaries(HierarchicalChunker(always_emit_headings=True), doc) == [
+        ("One.", ["Last"]),
+        ("", ["Last", "Trailing"]),
+    ]
+
+
+def test_hidden_sheet_is_skipped_by_default_and_named_when_included() -> None:
+    doc = DoclingDocument(name="workbook")
+    _add_text(doc, "Shown.", parent=_add_sheet(doc, "Visible"))
+    hidden = _add_sheet(doc, "Hidden", ContentLayer.INVISIBLE)
+    _add_text(doc, "Secret.", parent=hidden, layer=ContentLayer.INVISIBLE)
+
+    assert _summaries(HierarchicalChunker(), doc) == [("Shown.", ["Visible"])]
+
+    included = HierarchicalChunker(serializer_provider=IncludeInvisibleSerializerProvider())
+    assert _summaries(included, doc) == [("Shown.", ["Visible"]), ("Secret.", ["Hidden"])]
+
+
+def test_visible_text_in_hidden_sheet_does_not_take_previous_sheet_name() -> None:
+    doc = DoclingDocument(name="workbook")
+    _add_text(doc, "Shown.", parent=_add_sheet(doc, "Visible"))
+    hidden = _add_sheet(doc, "Hidden", ContentLayer.INVISIBLE)
+    _add_text(doc, "Leaked?", parent=hidden)
+
+    assert _summaries(HierarchicalChunker(), doc) == [("Shown.", ["Visible"]), ("Leaked?", ["Hidden"])]

@@ -29,6 +29,7 @@ from docling_core.transforms.serializer.markdown import (
 from docling_core.types.doc import DocItemLabel, DoclingDocument, DocumentOrigin, TableItem
 from docling_core.types.doc.common.content_layer import ContentLayer
 from docling_core.types.doc.items.table.table_data import TableCell, TableData
+from docling_core.types.doc.labels import GroupLabel
 
 from .test_utils import assert_or_generate_json_ground_truth, build_single_cell_rich_table_doc
 
@@ -1688,3 +1689,33 @@ def test_split_using_plain_text_no_headings_avoids_infinite_recursion():
         tc = tokenizer.count_tokens(chunker.contextualize(chunk))
         assert tc <= max_tokens, f"Chunk {i} exceeds token limit: {tc} > {max_tokens}"
         assert chunk.meta.headings is None
+
+
+def test_default_hybrid_chunker_separates_sheets_and_names_them() -> None:
+    doc = DoclingDocument(name="workbook")
+    for sheet_name, text in [("Hours 2018", "Max worked 20 hours."), ("Budget 2019", "Rent is 1200.")]:
+        sheet = doc.add_group(label=GroupLabel.SHEET, name=sheet_name)
+        doc.add_text(label=DocItemLabel.TEXT, text=text, parent=sheet)
+
+    chunker = HybridChunker()
+    chunks = list(chunker.chunk(dl_doc=doc))
+
+    assert [chunk.meta.headings for chunk in chunks] == [["Hours 2018"], ["Budget 2019"]]
+    assert [chunker.contextualize(chunk) for chunk in chunks] == [
+        "Hours 2018\nMax worked 20 hours.",
+        "Budget 2019\nRent is 1200.",
+    ]
+
+
+def test_single_sheet_peers_merge_with_sheet_name() -> None:
+    doc = DoclingDocument(name="workbook")
+    sheet = doc.add_group(label=GroupLabel.SHEET, name="Only Sheet")
+    doc.add_text(label=DocItemLabel.TEXT, text="First line.", parent=sheet)
+    doc.add_text(label=DocItemLabel.TEXT, text="Second line.", parent=sheet)
+
+    chunker = HybridChunker()
+    chunks = list(chunker.chunk(dl_doc=doc))
+
+    assert len(chunks) == 1
+    assert chunks[0].meta.headings == ["Only Sheet"]
+    assert chunker.contextualize(chunks[0]) == "Only Sheet\nFirst line.\nSecond line."
