@@ -570,9 +570,9 @@ class _CodeChunker(BaseChunker):
         function_content = self._build_function(node)
         function_no_docstring = function_content.replace(docstring, "") if docstring else function_content
 
-        base_content = (
-            f"{prefix}{imports}{module_variable_definitions}{additional_context_no_docstring}{function_no_docstring}"
-        )
+        # Keep Python class documentation in the text, but out of import discovery.
+        context = additional_context if self.language == CodeLanguageLabel.PYTHON else additional_context_no_docstring
+        base_content = f"{prefix}{imports}{module_variable_definitions}{context}{function_no_docstring}"
 
         yield (
             chunk_builder.build_function_chunk(
@@ -900,8 +900,12 @@ class _CodeChunker(BaseChunker):
         else:
             header_text = ""
         header = f"{' ' * class_indent}{header_text}\n"
-        docstring = self._get_docstring(class_node)
-        header_with_docstring = f"{header}{' ' * (class_indent + 4)}{docstring}\n" if docstring else header
+        if self.language == CodeLanguageLabel.PYTHON:
+            first = next((child for child in body_node.named_children if not child.is_extra), None)
+            header_with_docstring = f"{header}{_to_str(first)}\n" if first and self._is_docstring(first) else header
+        else:
+            docstring = self._get_docstring(class_node)
+            header_with_docstring = f"{header}{' ' * (class_indent + 4)}{docstring}\n" if docstring else header
 
         fields = [
             _to_str(child)
@@ -918,6 +922,9 @@ class _CodeChunker(BaseChunker):
             )
         else:
             constructor_text = constructor_text_no_doc = ""
+
+        if self.language == CodeLanguageLabel.PYTHON:
+            constructor_text = constructor_text_no_doc
 
         with_doc = f"{header_with_docstring}\n{fields_text}\n{constructor_text}".strip()
         without_doc = f"{header}\n{fields_text}\n{constructor_text_no_doc}".strip()
