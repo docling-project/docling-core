@@ -81,6 +81,7 @@ from docling_core.transforms.serializer.common import (
     _PageBreakNode,
     _PageBreakSerResult,
     create_ser_result,
+    encode_iri_reference,
     hyperlink_uri,
 )
 from docling_core.types.doc import (
@@ -356,12 +357,23 @@ def _create_src_token(*, uri: str) -> str:
 def _image_src_uri(*, item: FloatingItem, doc: DoclingDocument, params: DocLangParams) -> str | None:
     """Return the ``<src>`` URI of the image of a floating item for the image mode, if any."""
     if params.image_mode in [ImageRefMode.REFERENCED, ImageRefMode.EMBEDDED] and item.image and item.image.uri:
-        return str(item.image.uri)
-    if params.image_mode == ImageRefMode.EMBEDDED and (img := item.get_image(doc)):
-        buffer = BytesIO()
-        _normalize_image_for_png(img).save(buffer, format="PNG")
-        return f"data:image/png;base64,{base64.b64encode(buffer.getvalue()).decode('utf-8')}"
-    return None
+        uri = encode_iri_reference(str(item.image.uri))
+        if uri is not None:
+            return uri
+        if params.image_mode == ImageRefMode.REFERENCED:
+            return None
+    if params.image_mode != ImageRefMode.EMBEDDED:
+        return None
+    try:
+        img = item.get_image(doc)
+    except (OSError, ValueError):
+        # An unusable destination can leave the image unreadable; the element is left out then.
+        return None
+    if img is None:
+        return None
+    buffer = BytesIO()
+    _normalize_image_for_png(img).save(buffer, format="PNG")
+    return f"data:image/png;base64,{base64.b64encode(buffer.getvalue()).decode('utf-8')}"
 
 
 def _create_href_token(*, uri: str) -> str:
@@ -373,8 +385,9 @@ def _create_href_token(*, uri: str) -> str:
 
 
 def _text_item_hyperlink_uri(item: DocItem) -> str | None:
+    """Return the hyperlink of a text item as an IRI reference, or `None` when it cannot be written as one."""
     if isinstance(item, TextItem) and item.hyperlink is not None:
-        return hyperlink_uri(item.hyperlink)
+        return encode_iri_reference(hyperlink_uri(item.hyperlink))
     return None
 
 
