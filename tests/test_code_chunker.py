@@ -171,3 +171,22 @@ def test_function_chunkers_repo(name, local_path, repo_url, chunker_factory):
     act_data = {"root": [c.export_json_dict() for c in all_chunks]}
     out_path = DATA / name / "repo_out_chunks.json"
     _dump_or_assert(act_data, out_path)
+
+
+@pytest.mark.parametrize(
+    "code,define",
+    [
+        ("#define N 10\n\nint f(void) {\n    return N;\n}\n", "#define N 10"),
+        (
+            "#define MAX(a, b) ((a) > (b) ? (a) : (b))\n\nint f(void) {\n    return MAX(1, 2);\n}\n",
+            "#define MAX(a, b) ((a) > (b) ? (a) : (b))",
+        ),
+    ],
+)
+def test_c_define_emitted_once_in_function_chunk(code, define):
+    """Regression test for #1169: a C #define must not be duplicated."""
+    doc = DoclingDocument(name="x")
+    doc.add_code(text=code, code_language=CodeLanguageLabel.C)
+    chunker = HierarchicalChunker(code_chunking_strategy=StandardCodeChunkingStrategy(max_tokens=5000))
+    texts = [chunk.text for chunk in chunker.chunk(doc)]
+    assert sum(text.count(define) for text in texts) == 1
