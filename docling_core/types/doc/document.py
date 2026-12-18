@@ -4690,9 +4690,10 @@ class DoclingDocument(BaseModel):
 
         def extract_caption(
             text_chunk: str,
+            parent: NodeItem | None = None,
         ) -> tuple[TextItem | None, BoundingBox | None]:
             """Extract caption text from the chunk."""
-            caption = re.search(r"<caption>(.*?)</caption>", text_chunk)
+            caption = re.search(r"<caption>(.*?)</caption>", text_chunk, re.DOTALL)
             if caption is not None:
                 caption_content = caption.group(1)
                 bbox = extract_bounding_box(caption_content)
@@ -4700,7 +4701,7 @@ class DoclingDocument(BaseModel):
                 caption_item = doc.add_text(
                     label=DocItemLabel.CAPTION,
                     text=caption_text,
-                    parent=None,
+                    parent=parent,
                 )
             else:
                 caption_item = None
@@ -4918,9 +4919,18 @@ class DoclingDocument(BaseModel):
             parent: NodeItem | None,
         ):
             code_footnotes: list[str] = []
+            code_captions: list[str] = []
             if doc_label == DocItemLabel.CODE:
                 full_chunk, code_footnotes = extract_footnotes(full_chunk)
-                if code_footnotes and parent is None:
+                # Separate the captions so their text does not end up in the code.
+                # The code around a caption is rejoined with a line break, so a
+                # caption between two code lines does not merge them.
+                caption_pattern = r"<caption>.*?</caption>"
+                code_captions = re.findall(caption_pattern, full_chunk, re.DOTALL)
+                if code_captions:
+                    parts = re.split(caption_pattern, full_chunk, flags=re.DOTALL)
+                    full_chunk = "\n".join(part for part in parts if part.strip())
+                if (code_footnotes or code_captions) and parent is None:
                     bbox = extract_bounding_box(full_chunk)
             # For everything else, treat as text
             text_content = extract_inner_text(full_chunk)
@@ -4964,6 +4974,19 @@ class DoclingDocument(BaseModel):
                     parent=parent,
                     content_layer=content_layer,
                 )
+                for code_caption in code_captions:
+                    caption, caption_bbox = extract_caption(code_caption, parent=code_item)
+                    if caption is None:
+                        continue
+                    if caption_bbox is not None:
+                        caption.prov.append(
+                            ProvenanceItem(
+                                bbox=caption_bbox.resize_by_scale(pg_width, pg_height),
+                                charspan=(0, len(caption.text)),
+                                page_no=page_no,
+                            )
+                        )
+                    code_item.captions.append(caption.get_ref())
                 add_footnotes(code_item, code_footnotes, pg_width, pg_height, page_no)
 
             else:
