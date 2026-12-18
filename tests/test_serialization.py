@@ -701,6 +701,10 @@ def test_md_list_item_markers(sample_doc):
         pytest.param("①", "- ① item", id="enclosed-circle"),
         pytest.param("壹、", "- 壹、 item", id="cjk-legal"),
         pytest.param("•", "- item", id="bullet-glyph"),
+        # CommonMark only accepts ASCII digits in an ordered-list marker, so a
+        # Devanagari or full-width number needs the "-" like any other marker.
+        pytest.param("१.", "- १. item", id="devanagari-digit"),
+        pytest.param("\uff11.", "- \uff11. item", id="fullwidth-digit"),
     ],
 )
 def test_md_list_item_marker_auto_non_ascii(marker, expected):
