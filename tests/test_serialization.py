@@ -2765,6 +2765,10 @@ def test_referenced_image_data_uri_is_not_encoded():
         (Path("a%20b/x.html"), "a%20b/x.html"),
         # A URL is untouched, including its own backslash-free spelling.
         (AnyUrl("https://example.com/a/b?q=1#f"), "https://example.com/a/b?q=1#f"),
+        # pathlib drops a leading './', so a relative path whose first segment holds a
+        # colon reads as a URI scheme; it is kept relative instead of dropped.
+        (Path("./Category:Countries"), "./Category:Countries"),
+        (PurePosixPath("Category:Countries"), "./Category:Countries"),
     ],
 )
 def test_hyperlink_uri_is_portable(hyperlink: AnyUrl | PurePath, expected: str):
@@ -2846,6 +2850,15 @@ def test_html_hyperlink_cannot_break_out_of_attribute():
 
     assert "script" not in [tag for tag, _ in collector.tags]
     assert [attrs["href"] for tag, attrs in collector.tags if tag == "a"] == [_BREAKOUT.as_posix()]
+
+
+@pytest.mark.parametrize("hyperlink", [Path("./Category:Countries"), Path("Category:Countries")])
+def test_scheme_like_relative_hyperlink_stays_a_link(hyperlink: Path):
+    """A relative path that reads as a URI scheme is exported as a relative link."""
+    doc = _doc_with_hyperlink(hyperlink)
+
+    assert doc.export_to_markdown().strip() == "[c](./Category:Countries)"
+    assert 'href="./Category:Countries"' in doc.export_to_html()
 
 
 @pytest.mark.parametrize(
@@ -3325,4 +3338,4 @@ def test_code_footnotes_serialized_to_markdown_and_html():
     assert (
         '<figure><pre><code>print(1)</code></pre><div class="footnote">Code note.</div></figure>'
         in doc.export_to_html()
-    )
+)
