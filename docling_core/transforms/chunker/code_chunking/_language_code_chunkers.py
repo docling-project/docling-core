@@ -1213,7 +1213,11 @@ class _CFunctionChunker(_CodeChunker):
     chunk_suffix: str = "\n}"
     expression_types: list[str] = []
     docs_types: list[str] = ["comment", "block_comment"]
-    structs: list[str] = ["struct_specifier", "preproc_def", "preproc_function_def"]
+    # preproc_def is intentionally absent: object-like macros are collected
+    # by _get_module_variables(), so listing them here too emitted every
+    # #define twice in the function chunk (see #1169). Function-like macros
+    # (preproc_function_def) are only collected here.
+    structs: list[str] = ["struct_specifier", "preproc_function_def"]
     declaration: str = "declaration"
     declarator: str = "declarator"
     function_declaration: list[str] = ["type_definition", "function_declaration"]
