@@ -87,6 +87,9 @@ SAFE_HYPERLINK_SCHEMES: Final[frozenset[str]] = frozenset(
 )
 """URI schemes that are serialized as live hyperlinks; other schemes keep only the link text."""
 
+_UNSAFE_PATH_SCHEMES: Final[frozenset[str]] = frozenset({"javascript", "vbscript", "data"})
+"""Schemes a path spelling them never keeps as a link, not even as a relative path."""
+
 _URI_SCHEME_RE: Final[re.Pattern[str]] = re.compile(r"([A-Za-z][A-Za-z0-9+.\-]*):")
 _URI_IGNORED_CHARS_RE: Final[re.Pattern[str]] = re.compile(r"[\t\r\n]")
 _URI_LEADING_CHARS: Final[str] = "".join(chr(c) for c in range(0x21))
@@ -307,7 +310,9 @@ def hyperlink_uri(hyperlink: AnyUrl | PurePath) -> str:
     on Windows `str()` yields backslash separators and the exported destination
     stops being a portable URI. `Path.as_posix()` normalizes separators to `/`
     and leaves everything else untouched, so `?`/`#` delimiters, percent escapes
-    and spaces keep their meaning. URLs are unaffected by definition.
+    and spaces keep their meaning. A path whose first segment holds a colon is kept
+    relative with a leading `./`, since `pathlib` drops that prefix. URLs are
+    unaffected by definition.
 
     Args:
         hyperlink: The hyperlink destination. `PurePath` (rather than `Path`) is
@@ -318,8 +323,35 @@ def hyperlink_uri(hyperlink: AnyUrl | PurePath) -> str:
         A portable URI string with `/` path separators.
     """
     if isinstance(hyperlink, PurePath):
-        return hyperlink.as_posix()
+        return _keep_path_relative(hyperlink.as_posix())
     return str(hyperlink)
+
+
+def _keep_path_relative(uri: str) -> str:
+    """Keep a path whose first segment holds a colon relative, e.g. `Category:Countries`.
+
+    `pathlib` drops a leading `./`, so the relative path `./Category:Countries` of a
+    Parsoid-style HTML document comes back as `Category:Countries`. Read as a URI that
+    spells the scheme `category`, it is dropped as unsafe and the link text survives
+    alone. Prefixing `./` restores the relative reading of RFC 3986 §4.2.
+
+    A path that spells a scheme browsers execute (`javascript:`, `vbscript:`, `data:`)
+    is returned unchanged, so the safety filter still drops it. A single-letter scheme
+    is a Windows drive (`C:/...`), i.e. a path, and is returned unchanged too.
+
+    Args:
+        uri: The path, as rendered by `hyperlink_uri`.
+
+    Returns:
+        The destination, relative.
+    """
+    match = _URI_SCHEME_RE.match(uri)
+    if match is None:
+        return uri
+    scheme = match.group(1).lower()
+    if len(scheme) == 1 or scheme in _UNSAFE_PATH_SCHEMES:
+        return uri
+    return f"./{uri}"
 
 
 def is_safe_hyperlink(uri: str) -> bool:
