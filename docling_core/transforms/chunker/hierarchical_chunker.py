@@ -33,6 +33,7 @@ from docling_core.types.doc.document import (
     DocItem,
     DoclingDocument,
     FormulaItem,
+    GroupItem,
     InlineGroup,
     LevelNumber,
     ListGroup,
@@ -41,6 +42,7 @@ from docling_core.types.doc.document import (
     TableItem,
     TitleItem,
 )
+from docling_core.types.doc.labels import GroupLabel
 
 _logger = logging.getLogger(__name__)
 
@@ -63,6 +65,41 @@ def _get_heading_content(heading: TitleItem | SectionHeaderItem, doc: DoclingDoc
         if isinstance(only_child, FormulaItem | CodeItem):
             return only_child
     return None
+
+
+def _get_enclosing_sheet(item: NodeItem, doc: DoclingDocument) -> GroupItem | None:
+    node: NodeItem | None = item
+    while node is not None:
+        if isinstance(node, GroupItem) and node.label == GroupLabel.SHEET:
+            return node
+        node = node.parent.resolve(doc) if node.parent is not None else None
+    return None
+
+
+def _get_headings(sheet: GroupItem | None, heading_text_by_level: dict[LevelNumber, str]) -> list[str]:
+    sheet_headings = [sheet.name] if sheet is not None and sheet.name else []
+    return sheet_headings + [heading_text_by_level[k] for k in sorted(heading_text_by_level)]
+
+
+def _emit_pending_headings(
+    doc: DoclingDocument,
+    sheet: GroupItem | None,
+    heading_by_level: dict[LevelNumber, TitleItem | SectionHeaderItem],
+    heading_text_by_level: dict[LevelNumber, str],
+    heading_emitted: set[str],
+) -> Iterator[DocChunk]:
+    sorted_keys = sorted(heading_by_level)
+    if not sorted_keys or (leaf_ref := heading_by_level[sorted_keys[-1]].self_ref) in heading_emitted:
+        return
+    yield DocChunk(
+        text="",
+        meta=DocMeta(
+            doc_items=[heading_by_level[k] for k in sorted_keys],
+            headings=_get_headings(sheet, heading_text_by_level),
+            origin=doc.origin,
+        ),
+    )
+    heading_emitted.add(leaf_ref)
 
 
 class TripletTableSerializer(BaseTableSerializer):
@@ -232,6 +269,7 @@ class HierarchicalChunker(BaseChunker):
         heading_by_level: dict[LevelNumber, TitleItem | SectionHeaderItem] = {}
         heading_text_by_level: dict[LevelNumber, str] = {}
         heading_emitted: set[str] = set()
+        current_sheet: GroupItem | None = None
         visited: set[str] = set()
         ser_res = create_ser_result()
         excluded_refs = my_doc_ser.get_excluded_refs(**kwargs)
@@ -247,6 +285,17 @@ class HierarchicalChunker(BaseChunker):
                 continue
             if isinstance(my_doc_ser, DocSerializer) and my_doc_ser._skip_in_walk(node=item, root=None):
                 continue
+
+            sheet = _get_enclosing_sheet(item, dl_doc)
+            if (sheet and sheet.self_ref) != (current_sheet and current_sheet.self_ref):
+                if self.always_emit_headings:
+                    yield from _emit_pending_headings(
+                        dl_doc, current_sheet, heading_by_level, heading_text_by_level, heading_emitted
+                    )
+                heading_by_level.clear()
+                heading_text_by_level.clear()
+                current_sheet = sheet
+
             if isinstance(item, TitleItem | SectionHeaderItem):
                 level = item.level if isinstance(item, SectionHeaderItem) else 0
 
@@ -255,20 +304,10 @@ class HierarchicalChunker(BaseChunker):
                 keys_to_del = [k for k in sorted_keys if k >= level]
 
                 # before removing, check if headings need to be emitted
-                if (
-                    keys_to_del
-                    and self.always_emit_headings
-                    and (leaf_ref := heading_by_level[sorted_keys[-1]].self_ref) not in heading_emitted
-                ):
-                    yield DocChunk(
-                        text="",
-                        meta=DocMeta(
-                            doc_items=[heading_by_level[k] for k in sorted_keys],
-                            headings=[heading_text_by_level[k] for k in sorted_keys],
-                            origin=dl_doc.origin,
-                        ),
+                if keys_to_del and self.always_emit_headings:
+                    yield from _emit_pending_headings(
+                        dl_doc, current_sheet, heading_by_level, heading_text_by_level, heading_emitted
                     )
-                    heading_emitted.add(leaf_ref)
 
                 # actually remove shadowed headings
                 for k in keys_to_del:
@@ -304,7 +343,7 @@ class HierarchicalChunker(BaseChunker):
                 continue
             if doc_items := [u.item for u in ser_res.spans]:
                 sorted_keys = sorted(heading_by_level)
-                headings = [heading_text_by_level[k] for k in sorted_keys] or None
+                headings = _get_headings(current_sheet, heading_text_by_level) or None
                 c = DocChunk(
                     text=ser_res.text,
                     meta=DocMeta(
@@ -313,23 +352,13 @@ class HierarchicalChunker(BaseChunker):
                         origin=dl_doc.origin,
                     ),
                 )
-                if self.always_emit_headings and headings:
+                if self.always_emit_headings and sorted_keys:
                     leaf_ref = heading_by_level[sorted_keys[-1]].self_ref
                     heading_emitted.add(leaf_ref)
                 yield c
 
         # if applicable, emit any remaining headings
-        if (
-            self.always_emit_headings
-            and (sorted_keys := sorted(heading_by_level))
-            and ((leaf_ref := heading_by_level[sorted_keys[-1]].self_ref) not in heading_emitted)
-        ):
-            yield DocChunk(
-                text="",
-                meta=DocMeta(
-                    doc_items=[heading_by_level[k] for k in sorted_keys],
-                    headings=[heading_text_by_level[k] for k in sorted_keys],
-                    origin=dl_doc.origin,
-                ),
+        if self.always_emit_headings:
+            yield from _emit_pending_headings(
+                dl_doc, current_sheet, heading_by_level, heading_text_by_level, heading_emitted
             )
-            heading_emitted.add(leaf_ref)
