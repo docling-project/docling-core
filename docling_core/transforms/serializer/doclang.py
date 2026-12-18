@@ -378,6 +378,19 @@ def _text_item_hyperlink_uri(item: DocItem) -> str | None:
     return None
 
 
+def _is_heading_body(*, group: NodeItem, parent: NodeItem | None) -> bool:
+    """Whether ``group`` is an InlineGroup that is body content of a title or section header.
+
+    A heading keeps formatted content of its own only in a leading InlineGroup, and only when
+    its own text is empty (as in the Markdown and HTML exports). Any other InlineGroup under it
+    is a paragraph of its section, which the HTML and DOCX backends put under the heading, and
+    is written after the heading as its own ``<text>``.
+    """
+    if not isinstance(group, InlineGroup) or not isinstance(parent, TitleItem | SectionHeaderItem):
+        return False
+    return bool(parent.text) or parent.children[0].cref != group.self_ref
+
+
 def _shared_href(*, group: InlineGroup, doc: DoclingDocument) -> str | None:
     """Return the link shared by all runs of ``group``, if its enclosing element can carry it.
 
@@ -385,6 +398,8 @@ def _shared_href(*, group: InlineGroup, doc: DoclingDocument) -> str | None:
     element head only when every run, and the host's own text, has that link.
     """
     parent = group.parent.resolve(doc) if group.parent else None
+    if _is_heading_body(group=group, parent=parent):
+        parent = None  # a paragraph of the section: its <text> is its own element
     # A heading reads formatted-only content as flat text, so its runs must keep their links.
     # A host's own link covers only its own text: with none, there is nothing to write it on.
     if isinstance(parent, ListItem | InlineGroup | TitleItem | SectionHeaderItem):
@@ -1294,6 +1309,8 @@ class DocLangTextSerializer(BaseModel, BaseTextSerializer):
         if isinstance(parent_group, InlineGroup) and href_uri == _shared_href(group=parent_group, doc=doc):
             href_uri = None
         first_child = item.children[0].resolve(doc) if item.children else None
+        if _is_heading_body(group=first_child, parent=item):
+            first_child = None  # serialized after the heading, as a paragraph of its section
         # A host of runs carries a link only if all its content shares it.
         runs_href = _shared_href(group=first_child, doc=doc) if isinstance(first_child, InlineGroup) else None
         head_href = runs_href if isinstance(first_child, InlineGroup) else href_uri
@@ -2015,7 +2032,7 @@ class DocLangInlineSerializer(BaseInlineSerializer):
         elif isinstance(parent_item, ListItem):
             should_wrap = not params.use_virtual_text or _list_item_has_segment_siblings(item=parent_item, doc=doc)
         elif isinstance(parent_item, TextItem):
-            should_wrap = False
+            should_wrap = _is_heading_body(group=item, parent=parent_item)
         else:
             should_wrap = True
         # A link shared by all runs moves to the <text> wrapper (see _shared_href).

@@ -260,7 +260,7 @@ def test_host_text_stays_apart_from_its_inline_group() -> None:
     html = HTMLDocSerializer(doc=doc).serialize().text
     assert "<h2>Results</h2>\n<span class='inline-group'>We use <strong>bold</strong> words.</span>" in html
     assert _doclang_compact(doc).startswith(
-        '<doclang><heading level="2">Results We use <bold>bold</bold> words.</heading>'
+        '<doclang><heading level="2">Results</heading><text>We use <bold>bold</bold> words.</text>'
     )
     assert picture.caption_text(doc) == "Table 1: results"
     assert MarkdownDocSerializer(doc=doc).serialize_captions(item=picture).text == "Table **1**: results"

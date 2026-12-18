@@ -2912,8 +2912,8 @@ def test_inline_group_nested_when_parent_text_item_has_text():
     the plain-text run on deserialization.
     """
     doc = DoclingDocument(name="t")
-    heading = doc.add_heading(text="Heading text", level=2)
-    inline = doc.add_inline_group(parent=heading)
+    host = doc.add_text(label=DocItemLabel.TEXT, text="Heading text")
+    inline = doc.add_inline_group(parent=host)
     doc.add_text(
         label=DocItemLabel.TEXT,
         text="bold",
@@ -2931,10 +2931,10 @@ def test_inline_group_nested_when_parent_text_item_has_text():
     txt = serialize_doclang(doc)
 
     root = ET.fromstring(txt)
-    assert [child.tag for child in root] == ["heading"]
-    heading_el = root[0]
-    assert [child.tag for child in heading_el] == ["bold", "italic"]
-    assert "".join(heading_el.itertext()).replace("\n", " ").split() == [
+    assert [child.tag for child in root] == ["text"]
+    host_el = root[0]
+    assert [child.tag for child in host_el] == ["bold", "italic"]
+    assert "".join(host_el.itertext()).replace("\n", " ").split() == [
         "Heading",
         "text",
         "bold",
@@ -2981,16 +2981,86 @@ def test_inline_group_nested_word_boundary_when_minimized():
     the two words together with no separator.
     """
     doc = DoclingDocument(name="t")
-    heading = doc.add_heading(text="Heading text", level=2)
-    inline = doc.add_inline_group(parent=heading)
+    host = doc.add_text(label=DocItemLabel.TEXT, text="Heading text")
+    inline = doc.add_inline_group(parent=host)
     doc.add_text(label=DocItemLabel.TEXT, text="bold", parent=inline, formatting=Formatting(bold=True))
 
     txt = serialize_doclang(doc, params=DocLangParams(include_version=False, pretty_indentation=None))
     assert "Heading textbold" not in txt
 
     root = ET.fromstring(txt)
-    heading_el = root[0]
-    assert "".join(heading_el.itertext()) == "Heading text bold"
+    host_el = root[0]
+    assert "".join(host_el.itertext()) == "Heading text bold"
+
+
+def _section_paragraph(doc: DoclingDocument, parent: Any, words: str) -> None:
+    """Add a paragraph of formatted runs, as the HTML and DOCX backends do under a heading."""
+    group = doc.add_inline_group(parent=parent)
+    doc.add_text(label=DocItemLabel.TEXT, text=f"{words} ", parent=group)
+    doc.add_text(label=DocItemLabel.TEXT, text="bold", parent=group, formatting=Formatting(bold=True))
+    doc.add_text(label=DocItemLabel.TEXT, text=" end.", parent=group)
+
+
+@pytest.mark.parametrize("kind", ["title", "heading"])
+def test_inline_groups_under_a_heading_with_text_are_paragraphs(kind: str):
+    """A heading with text of its own is followed by its section: each InlineGroup under it is a <text>.
+
+    The first group used to be merged into the heading, and later ones were written as
+    bare runs in <doclang>, which is invalid and loses text when read back.
+    """
+    doc = DoclingDocument(name="t")
+    heading = doc.add_title(text="Results") if kind == "title" else doc.add_heading(text="Results", level=1)
+    _section_paragraph(doc, heading, "First")
+    doc.add_text(label=DocItemLabel.TEXT, text="Plain.", parent=heading)
+    _section_paragraph(doc, heading, "Second")
+
+    txt = serialize_doclang(doc, params=DocLangParams(include_version=False, pretty_indentation=None))
+
+    head = "<heading>" if kind == "title" else '<heading level="2">'
+    assert txt == (
+        f"<doclang>{head}Results</heading>"
+        "<text>First <bold>bold</bold> end.</text>"
+        "<text>Plain.</text>"
+        "<text>Second <bold>bold</bold> end.</text></doclang>"
+    )
+    validate_dclg_xml(serialize_doclang(doc))
+    back = DocLangDocDeserializer().deserialize_str(serialize_doclang(doc))
+    assert back.export_to_markdown() == doc.export_to_markdown()
+
+
+def test_inline_group_under_a_heading_with_text_keeps_its_shared_link():
+    """A link shared by all runs of a section paragraph goes on the paragraph's <text>."""
+    doc = DoclingDocument(name="t")
+    heading = doc.add_heading(text="Results", level=1)
+    group = doc.add_inline_group(parent=heading)
+    for text in ("See ", "the data"):
+        doc.add_text(label=DocItemLabel.TEXT, text=text, parent=group, hyperlink="https://example.org/data")
+
+    txt = serialize_doclang(doc, params=DocLangParams(include_version=False, pretty_indentation=None))
+
+    assert txt == (
+        '<doclang><heading level="2">Results</heading>'
+        '<text><href uri="https://example.org/data"/>See the data</text></doclang>'
+    )
+    validate_dclg_xml(serialize_doclang(doc))
+
+
+def test_inline_group_of_a_heading_without_text_is_its_content():
+    """A heading with empty text keeps its formatted content in its leading InlineGroup (#933)."""
+    doc = DoclingDocument(name="t")
+    heading = doc.add_heading(text="", level=1)
+    group = doc.add_inline_group(parent=heading)
+    doc.add_text(label=DocItemLabel.TEXT, text="Rich ", parent=group)
+    doc.add_text(label=DocItemLabel.TEXT, text="heading", parent=group, formatting=Formatting(italic=True))
+    _section_paragraph(doc, heading, "Body")
+
+    txt = serialize_doclang(doc, params=DocLangParams(include_version=False, pretty_indentation=None))
+
+    assert txt == (
+        '<doclang><heading level="2">Rich <italic>heading</italic></heading>'
+        "<text>Body <bold>bold</bold> end.</text></doclang>"
+    )
+    validate_dclg_xml(serialize_doclang(doc))
 
 
 def _prov(l: float, t: float, r: float, b: float) -> ProvenanceItem:
