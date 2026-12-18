@@ -3338,4 +3338,4 @@ def test_code_footnotes_serialized_to_markdown_and_html():
     assert (
         '<figure><pre><code>print(1)</code></pre><div class="footnote">Code note.</div></figure>'
         in doc.export_to_html()
-)
+    )
