@@ -2,6 +2,7 @@ import base64
 import itertools
 import os
 import re
+import tempfile
 import warnings
 from collections import deque
 from collections.abc import Callable
@@ -892,6 +893,32 @@ def test_image_ref_accepts_valid_base64():
     assert isinstance(decoded_image, PILImage.Image)
     assert decoded_image.size == (1, 1)
     assert decoded_image.mode == "RGB"
+
+
+def test_pil_image_closes_the_local_file():
+    """Reading a local image into `pil_image` leaves no open file behind."""
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        img_path = Path(tmp_dir) / "image.png"
+        PILImage.new("RGB", (10, 10), color="red").save(img_path)
+
+        orig_allow_image_file_uri = settings.allow_image_file_uri
+        try:
+            settings.allow_image_file_uri = True
+            image_ref = ImageRef(
+                dpi=72,
+                mimetype="image/png",
+                size=Size(width=10, height=10),
+                uri=AnyUrl(img_path.as_uri()),
+            )
+            pil_img = image_ref.pil_image
+            assert pil_img is not None
+            assert pil_img.size == (10, 10)
+            # The bytes are in memory, so the handle is closed and the file can go.
+            assert getattr(pil_img, "fp", None) is None
+            img_path.unlink()
+            assert pil_img.getpixel((0, 0)) == (255, 0, 0)
+        finally:
+            settings.allow_image_file_uri = orig_allow_image_file_uri
 
 
 def test_file_uri_allowed_with_env_var():
