@@ -1,7 +1,8 @@
 """Define classes for DocLang deserialization.
 
-Aligned to the DocLang specification version ``_DOCLANG_VERSION``, partially:
-``<track>`` is not supported yet and is skipped with a warning.
+Aligned to the DocLang specification version ``_DOCLANG_VERSION``. In a ``<track>``,
+``<chapter>``, per-cue ``<audio>`` and the ``<frame>`` of a cue block without a start time
+have no counterpart in ``DoclingDocument`` yet and are skipped with a warning.
 """
 
 import re
@@ -31,6 +32,7 @@ from docling_core.transforms.serializer._doclang_utils import (
     _ELEMENT_HEAD_TAGS,
     _FORMATTING_TAGS,
     _RAW_TEXT_TAGS,
+    _TIMESTAMP_UNIT_MSECS,
     _XML_WHITESPACE,
     DOCLANG_DFLT_RESOLUTION,
     DocLangAttributeKey,
@@ -42,6 +44,7 @@ from docling_core.transforms.serializer._doclang_utils import (
     _apply_whitespace_rules,
     _code_language_label_from_doclang,
     _is_virtual_text,
+    _is_virtual_text_part,
     _merge_table_data,
     _picture_classification_label_from_doclang,
     _provenance_with_charspan,
@@ -84,6 +87,8 @@ from docling_core.types.doc import (
     TableItem,
     TabularChartMetaField,
     TextItem,
+    TrackItem,
+    TrackSource,
 )
 from docling_core.types.doc.base import CoordOrigin
 from docling_core.types.doc.document import (
@@ -165,10 +170,6 @@ def _enforce_doclang_dom_budgets(
         for child in node.childNodes:
             if isinstance(child, Element):
                 stack.append((child, depth + 1))
-
-
-# Not supported yet (not in ``DocLangToken``, so as not to advertise it in the vocabulary)
-_UNSUPPORTED_TRACK = "track"
 
 
 class DocLangDocDeserializer(BaseDocDeserializer, BaseModel):
@@ -352,8 +353,8 @@ class DocLangDocDeserializer(BaseDocDeserializer, BaseModel):
 
     def _dispatch_element(self, *, doc: DoclingDocument, el: Element, parent: NodeItem | None) -> None:
         name = el.tagName
-        if name == _UNSUPPORTED_TRACK:
-            warnings.warn(f"<{name}> is not supported yet; skipped with all its content", stacklevel=2)
+        if name == DocLangToken.TRACK.value:
+            self._parse_track(doc=doc, el=el, parent=parent)
         elif name in {
             DocLangToken.TEXT.value,
             DocLangToken.CAPTION.value,
@@ -502,6 +503,10 @@ class DocLangDocDeserializer(BaseDocDeserializer, BaseModel):
                 return False
         return True
 
+    def _is_empty_item(self, element: Element, *, thread_id: str | None) -> bool:
+        """Return True when ``element`` is an unthreaded item without any content."""
+        return thread_id is None and self._is_empty_text_block(element)
+
     def _parse_text_like(self, *, doc: DoclingDocument, el: Element, parent: NodeItem | None) -> None:
         """Parse text-like tokens (text, caption, footnotes, code, formula)."""
         element_children = [
@@ -511,7 +516,7 @@ class DocLangDocDeserializer(BaseDocDeserializer, BaseModel):
         thread_id = self._extract_thread_id(el)
         simple_text = self._get_children_simple_text_block(el)
         # an element without any content is an empty item, not a (childless) inline group
-        is_empty = simple_text is None and thread_id is None and self._is_empty_text_block(el)
+        is_empty = simple_text is None and self._is_empty_item(el, thread_id=thread_id)
         checkbox_block = self._checkbox_text_block(el) if el.tagName == DocLangToken.TEXT.value else None
         if (
             checkbox_block is None
@@ -696,7 +701,9 @@ class DocLangDocDeserializer(BaseDocDeserializer, BaseModel):
         prov_list = self._extract_provenance(doc=doc, el=el)
         content_layer = self._extract_layer(el=el)
         text = self._get_text(el)
-        if text:
+        thread_id = self._extract_thread_id(el)
+        # An element without any content is an empty heading, as for text-like elements.
+        if text or self._is_empty_item(el, thread_id=thread_id):
             # Flattening a heading with linked runs discards each run's target. The runs
             # then carry the links, including the heading's own (see _extract_hyperlink).
             _, body_nodes = self._split_element_children_head_body(el)
@@ -705,7 +712,6 @@ class DocLangDocDeserializer(BaseDocDeserializer, BaseModel):
             )
             heading_text = "" if has_linked_runs else text
             heading_link = None if has_linked_runs else self._extract_hyperlink(el)
-            thread_id = self._extract_thread_id(el)
             if (
                 thread_id
                 and (existing := self._get_thread_item(thread_id, host=DocLangToken.HEADING.value)) is not None
@@ -749,8 +755,9 @@ class DocLangDocDeserializer(BaseDocDeserializer, BaseModel):
         prov_list = self._extract_provenance(doc=doc, el=el)
         content_layer = self._extract_layer(el=el)
         text = self._get_text(el)
-        if text:
-            thread_id = self._extract_thread_id(el)
+        thread_id = self._extract_thread_id(el)
+        # An element without any content is an empty field heading, as for headings.
+        if text or self._is_empty_item(el, thread_id=thread_id):
             if (
                 thread_id
                 and (existing := self._get_thread_item(thread_id, host=DocLangToken.FIELD_HEADING.value)) is not None
@@ -1840,6 +1847,300 @@ class DocLangDocDeserializer(BaseDocDeserializer, BaseModel):
             if isinstance(node, Element):
                 self._dispatch_element(doc=doc, el=node, parent=pic)
 
+    def _parse_track(self, *, doc: DoclingDocument, el: Element, parent: NodeItem | None) -> None:
+        """Parse ``<track>`` into a ``TrackItem`` with a cue item per frame and transcript turn."""
+        captions = self._extract_captions(doc=doc, el=el)
+        prov_list = self._extract_provenance(doc=doc, el=el)
+        track = doc.add_track(
+            parent=parent,
+            prov=(prov_list[0] if prov_list else None),
+            content_layer=self._extract_layer(el=el),
+        )
+        for prov in prov_list[1:]:
+            track.prov.append(prov)
+        self._attach_satellites(item=track, captions=captions, footnotes=[])
+        self._source_recorder.bind_item(el, track)
+        self._apply_custom_meta_from_element(item=track, el=el)
+
+        _, body_nodes = self._split_element_children_head_body(el)
+        block: list[Node] | None = None
+        for node in body_nodes:
+            if isinstance(node, Element) and node.tagName == DocLangToken.BDIV.value:
+                if block is not None:
+                    self._parse_track_cue_block(doc=doc, track=track, nodes=block)
+                block = [node]
+            elif block is not None:
+                block.append(node)
+            elif isinstance(node, Element) and node.tagName == DocLangToken.COVER.value:
+                track.image = self._track_media_image(node)
+        if block is not None:
+            self._parse_track_cue_block(doc=doc, track=track, nodes=block)
+
+    def _parse_track_cue_block(self, *, doc: DoclingDocument, track: TrackItem, nodes: list[Node]) -> None:
+        """Parse one cue block (``<bdiv/>`` and what follows it) into cue items of the track."""
+        runs: list[int] = []
+        run: dict[str, int] = {}
+        content: list[Node] = []
+
+        def end_run() -> None:
+            nonlocal run
+            if run:
+                runs.append(sum(_TIMESTAMP_UNIT_MSECS[k] * v for k, v in run.items()))
+                run = {}
+
+        for node in nodes[1:]:
+            if not isinstance(node, Element | Text):
+                continue  # comments and processing instructions do not count
+            name = node.tagName if isinstance(node, Element) else None
+            if not content and name in _TIMESTAMP_UNIT_MSECS:
+                # <seconds> anchors a run: a later unit than it, or a new <seconds>, starts the next one
+                if DocLangToken.SECONDS.value in run and name != DocLangToken.MSECS.value:
+                    end_run()
+                value = cast(Element, node).getAttribute(DocLangAttributeKey.VALUE.value) or "0"
+                if not value.isdecimal():
+                    warnings.warn(f"<track> cue block with an invalid <{name}> value {value!r}; skipped", stacklevel=2)
+                    return
+                run[name] = int(value)
+            elif not content and not (isinstance(node, Text) and not node.data.strip()):
+                end_run()
+                content.append(node)
+            elif content:
+                content.append(node)
+        end_run()
+        timed = bool(runs)
+        start = runs[0] if timed else 0
+        end = runs[1] if len(runs) > 1 else start  # without an end time, the block is an instant
+        if end < start:
+            warnings.warn("<track> cue block ends before it starts; read as an instant", stacklevel=2)
+            end = start
+
+        def cue_source(voice: str | None) -> TrackSource:
+            if timed:
+                return TrackSource(start_time=start / 1000, end_time=end / 1000, voice=voice)
+            return TrackSource(start_time=None, end_time=None, voice=voice)  # a cue block without timing
+
+        voice: str | None = None
+        turn: list[Node] = []
+        bound: Element = cast(Element, nodes[0])
+        in_turn = False  # a <voice> starts a turn, even one without text
+        has_items = False
+
+        def add_turn() -> None:
+            nonlocal has_items
+            if self._is_track_turn_virtual_text(turn):
+                has_items = (
+                    self._add_track_turn_virtual_text(
+                        doc=doc, track=track, nodes=turn, source=cue_source(voice), bound=bound, force=in_turn
+                    )
+                    or has_items
+                )
+            else:
+                self._add_track_turn_elements(doc=doc, track=track, nodes=turn, source=cue_source(voice))
+                has_items = True
+
+        for node in content:
+            name = node.tagName if isinstance(node, Element) else None
+            if name == DocLangToken.FRAME.value and not timed:
+                warnings.warn(
+                    "<frame> in a <track> cue block without a start time is not supported yet; skipped", stacklevel=2
+                )
+            elif name == DocLangToken.FRAME.value:
+                frame_el = cast(Element, node)
+                captions = self._extract_captions(doc=doc, el=frame_el)
+                prov_list = self._extract_provenance(doc=doc, el=frame_el)
+                frame = doc.add_picture(
+                    parent=track,
+                    image=self._track_media_image(frame_el),
+                    prov=(prov_list[0] if prov_list else None),
+                    content_layer=self._extract_layer(el=frame_el) or track.content_layer,
+                    # a frame is the still at the start of its block
+                    source=TrackSource(start_time=start / 1000, end_time=start / 1000),
+                )
+                frame.prov.extend(prov_list[1:])
+                self._attach_satellites(item=frame, captions=captions, footnotes=[])
+                self._apply_custom_meta_from_element(item=frame, el=frame_el)
+                self._source_recorder.bind_item(frame_el, frame)
+                has_items = True
+            elif name in {DocLangToken.CHAPTER.value, DocLangToken.AUDIO.value}:
+                warnings.warn(f"<{name}> in <track> is not supported yet; skipped", stacklevel=2)
+            elif name == DocLangToken.VOICE.value:
+                add_turn()
+                voice = self._get_text(cast(Element, node)).strip() or None
+                turn = []
+                bound = cast(Element, node)
+                in_turn = True
+            else:
+                turn.append(node)
+        # a block without a turn or a frame keeps its time as an empty turn
+        in_turn = in_turn or not has_items
+        add_turn()
+
+    def _is_track_turn_virtual_text(self, nodes: Sequence[Node]) -> bool:
+        """Whether the content of a transcript turn is a virtual ``<text>``, as in a list item.
+
+        A turn without content counts as an empty virtual ``<text>``.
+        """
+        return self._first_non_whitespace_node(nodes) is None or self._is_list_item_virtual_text(nodes)
+
+    def _add_track_turn_virtual_text(
+        self,
+        *,
+        doc: DoclingDocument,
+        track: TrackItem,
+        nodes: Sequence[Node],
+        source: TrackSource,
+        bound: Element,
+        force: bool,
+    ) -> bool:
+        """Add the virtual ``<text>`` of a turn as a cue, then the semantic elements the turn holds.
+
+        DocLang lets a turn mix text and semantic elements, e.g. ``see this <picture/>``: its text and
+        each element are cues of their own, with the source of the turn, in the order of the turn. The
+        element head of the turn gives the location of its text.
+
+        Return whether a cue was added: an empty turn is kept only when ``force`` is set, or when it has
+        an element head with a location.
+        """
+        head: list[Node] = []
+        for node in nodes:
+            if isinstance(node, Element) and self._is_element_head_tag(node):
+                head.append(node)
+            elif not (isinstance(node, Text) and not node.data.strip(_XML_WHITESPACE)):
+                break
+        prov_list = self._provenance_from_location_nodes(doc=doc, nodes=head)
+        cues = 0
+        bound_text = False
+        for segment in self._track_turn_segments(self._content_nodes_after_list_item_head(nodes)):
+            if isinstance(segment, Element):
+                self._add_track_turn_element(doc=doc, track=track, el=segment, source=source)
+                cues += 1
+                continue
+            if not (text := self._track_turn_text(segment)):
+                continue
+            item = self._add_track_text_cue(doc=doc, track=track, text=text, source=source, prov_list=prov_list)
+            if not bound_text:
+                self._source_recorder.bind_item(bound, item)
+                bound_text = True
+            prov_list = []
+            cues += 1
+        if not cues and (force or head):
+            # an empty turn keeps its time, and the location of its element head, as an empty cue
+            item = self._add_track_text_cue(doc=doc, track=track, text="", source=source, prov_list=prov_list)
+            self._source_recorder.bind_item(bound, item)
+            cues += 1
+        return bool(cues)
+
+    def _track_turn_segments(self, nodes: Sequence[Node]) -> list[list[Node] | Element]:
+        """Split the body of a turn into its text segments and the semantic elements between them.
+
+        A text segment holds what a virtual ``<text>`` may hold: raw text, ``<content>``, inline
+        formatting and the elements inline in it, such as ``<formula>``. Any other element, such as
+        ``<text>``, ``<list>``, ``<picture>`` or ``<table>``, is a block of its own, as in a list item.
+        """
+        segments: list[list[Node] | Element] = []
+        text: list[Node] = []
+        for node in nodes:
+            if _is_virtual_text_part(node):
+                text.append(node)
+            elif isinstance(node, Element):
+                if text:
+                    segments.append(text)
+                    text = []
+                segments.append(node)
+        if text:
+            segments.append(text)
+        return segments
+
+    def _add_track_text_cue(
+        self,
+        *,
+        doc: DoclingDocument,
+        track: TrackItem,
+        text: str,
+        source: TrackSource,
+        prov_list: list[ProvenanceItem],
+    ) -> TextItem:
+        """Add the text of a turn as a cue of the track, with the location of the turn's element head."""
+        item = doc.add_text(
+            label=DocItemLabel.TEXT,
+            text=text,
+            parent=track,
+            prov=(prov_list[0] if prov_list else None),
+            content_layer=track.content_layer,
+            source=source,
+        )
+        item.prov.extend(prov_list[1:])
+        return item
+
+    def _add_track_turn_elements(
+        self, *, doc: DoclingDocument, track: TrackItem, nodes: Sequence[Node], source: TrackSource
+    ) -> None:
+        """Add the semantic elements of a turn as cues of the track, each with the source of the turn.
+
+        A group has no source, so the members of a group (e.g. the items of a list) carry it.
+        An element without a layer of its own takes the layer of the track.
+        """
+        for node in nodes:
+            if isinstance(node, Element):
+                self._add_track_turn_element(doc=doc, track=track, el=node, source=source)
+
+    def _add_track_turn_element(
+        self, *, doc: DoclingDocument, track: TrackItem, el: Element, source: TrackSource
+    ) -> None:
+        """Add one semantic element of a turn as a cue of the track, with the source of the turn."""
+        first = len(track.children)
+        self._dispatch_element(doc=doc, el=el, parent=track)
+        inherit_layer = self._extract_layer(el=el) is None
+        for ref in track.children[first:]:
+            self._set_track_turn_source(
+                item=ref.resolve(doc), doc=doc, source=source, layer=track.content_layer if inherit_layer else None
+            )
+
+    def _set_track_turn_source(
+        self, *, item: NodeItem, doc: DoclingDocument, source: TrackSource, layer: ContentLayer | None
+    ) -> None:
+        """Give an item of a turn the source of the turn (through groups, to their members) and a layer."""
+        if layer is not None:
+            for node, _ in doc.iterate_items(
+                root=item, with_groups=True, traverse_pictures=True, included_content_layers=set(ContentLayer)
+            ):
+                node.content_layer = layer
+        if isinstance(item, DocItem):
+            item.source = [source]
+        elif isinstance(item, GroupItem):
+            for ref in item.children:
+                self._set_track_turn_source(item=ref.resolve(doc), doc=doc, source=source, layer=None)
+
+    def _track_turn_text(self, nodes: list[Node]) -> str:
+        """Return the text of a transcript turn: whitespace collapsed, except inside ``<content>``."""
+        segments: list[tuple[str, bool]] = []  # (text, preserved)
+        for node in nodes:
+            if isinstance(node, Text):
+                segments.append((re.sub(r"\s+", " ", node.data), False))
+            elif isinstance(node, Element):
+                preserved = node.tagName == DocLangToken.CONTENT.value
+                segments.append((self._get_text(node), preserved))
+        # strip the edges, but not into preserved text
+        for order in (range(len(segments)), range(len(segments) - 1, -1, -1)):
+            for i in order:
+                text, preserved = segments[i]
+                if preserved:
+                    break
+                text = text.lstrip() if order.step == 1 else text.rstrip()
+                segments[i] = (text, preserved)
+                if text:
+                    break
+        return "".join(text for text, _ in segments)
+
+    def _track_media_image(self, el: Element) -> ImageRef | None:
+        """Return the image of a ``<cover>`` or ``<frame>``, restored like the image of a picture."""
+        if self._media_root is None:
+            return None
+        src = self._first_child(el, DocLangToken.SRC.value)
+        if src is None or not (uri := src.getAttribute(DocLangAttributeKey.URI.value)):
+            return None
+        return self._image_ref_from_archive_uri(uri)
+
     def _image_ref_from_archive_uri(self, uri: str) -> ImageRef:
         """Restore a picture ``<src uri=\"...\"/>`` from a DocLang archive package."""
         import mimetypes
@@ -2042,7 +2343,11 @@ class DocLangDocDeserializer(BaseDocDeserializer, BaseModel):
         footnotes: list[TextItem] = []
         for node in el.childNodes:
             if isinstance(node, Element) and (label := labels.get(node.tagName)) is not None:
-                inline_tags = _FORMATTING_TAGS | {DocLangToken.BR.value, DocLangToken.CONTENT.value}
+                inline_tags = _FORMATTING_TAGS | {
+                    DocLangToken.BR.value,
+                    DocLangToken.CONTENT.value,
+                    DocLangToken.RTL.value,
+                }
                 nested = [
                     n
                     for n in node.childNodes
@@ -2380,6 +2685,9 @@ class DocLangDocDeserializer(BaseDocDeserializer, BaseModel):
                                 start_col_offset_idx=c_idx + col_offset,
                                 end_col_offset_idx=c_idx + col_span + col_offset,
                                 ref=cell_group.get_ref(),
+                                column_header=t in [ched, corn],
+                                row_header=t in [rhed, corn],
+                                row_section=t == srow,
                                 bbox=cell_bbox,
                             )
                         )

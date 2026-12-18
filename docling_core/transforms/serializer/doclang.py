@@ -1,17 +1,22 @@
 """Define classes for DocLang serialization.
 
-Aligned to the DocLang specification version ``_DOCLANG_VERSION``, partially:
-``<track>`` is not supported yet.
+Aligned to the DocLang specification version ``_DOCLANG_VERSION``. A ``<track>`` is
+written without ``<chapter>`` and per-cue ``<audio>``, which have no counterpart in
+``DoclingDocument`` yet.
 """
 
+import base64
 import copy
 import re
 import warnings
 import xml.etree.ElementTree as ET
-from collections.abc import Callable
+from bisect import bisect_left, bisect_right
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
+from dataclasses import dataclass, field
 from enum import Enum
 from functools import cached_property
-from itertools import groupby
+from io import BytesIO
 from pathlib import Path, PurePath
 from typing import Annotated, Any, Optional, Union, cast
 from xml.dom.minidom import Element, Node, Text
@@ -109,6 +114,8 @@ from docling_core.types.doc import (
     TableItem,
     TabularChartMetaField,
     TextItem,
+    TrackItem,
+    TrackSource,
 )
 from docling_core.types.doc.base import CoordOrigin, ImageRefMode
 from docling_core.types.doc.document import (
@@ -127,7 +134,7 @@ from docling_core.types.doc.labels import (
     GroupLabel,
     PictureClassificationLabel,
 )
-from docling_core.types.doc.utils import get_text_direction
+from docling_core.types.doc.utils import _normalize_image_for_png, get_text_direction
 
 __all__ = [
     "ContentType",
@@ -241,7 +248,16 @@ class DocLangParams(CommonParams):
     add_table_cell_location: Annotated[bool, _advanced_field()] = False
     add_referenced_caption: Annotated[bool, _advanced_field()] = True
     add_referenced_footnote: Annotated[bool, _advanced_field()] = True
-    add_page_break: Annotated[bool, _advanced_field()] = True
+    add_page_break: Annotated[
+        bool,
+        _advanced_field(
+            detail=(
+                "Emit <page_break/> between content on different pages. When False, a list that "
+                "spans pages is serialized as one <list>, and the fragments of a multi-page "
+                "text item or table stay threaded without a page break between them."
+            ),
+        ),
+    ] = True
     add_content: Annotated[bool, _advanced_field()] = True
     content_types: Annotated[
         set[ContentType],
@@ -335,6 +351,17 @@ def _create_src_token(*, uri: str) -> str:
         token=DocLangToken.SRC,
         attrs={DocLangAttributeKey.URI: _escape_xml_attr(uri)},
     )
+
+
+def _image_src_uri(*, item: FloatingItem, doc: DoclingDocument, params: DocLangParams) -> str | None:
+    """Return the ``<src>`` URI of the image of a floating item for the image mode, if any."""
+    if params.image_mode in [ImageRefMode.REFERENCED, ImageRefMode.EMBEDDED] and item.image and item.image.uri:
+        return str(item.image.uri)
+    if params.image_mode == ImageRefMode.EMBEDDED and (img := item.get_image(doc)):
+        buffer = BytesIO()
+        _normalize_image_for_png(img).save(buffer, format="PNG")
+        return f"data:image/png;base64,{base64.b64encode(buffer.getvalue()).decode('utf-8')}"
+    return None
 
 
 def _create_href_token(*, uri: str) -> str:
@@ -473,7 +500,10 @@ def _serialize_satellite(
     region), the latter serialized like any other child.
     """
     head = _element_head_prefix(item=item, doc=doc, params=params)
-    content = _escape_text(item.text, params) if item.text and content_type in params.content_types else ""
+    content = ""
+    if item.text and content_type in params.content_types:
+        # escape first, so that a CDATA section ends up inside the direction wrapper
+        content = doc_serializer.post_process(text=_escape_text(item.text, params), **kwargs)
     nested = ""
     if item.children and content_type in params.content_types:
         excluded = doc_serializer.get_excluded_refs(**kwargs)
@@ -675,6 +705,22 @@ def _escape_text(text: str, params: DocLangParams, *, wrap_multiline: bool = Tru
         # text = f'<{el_str} xml:space="preserve">{text}</{el_str}>'
         text = _wrap(text=text, wrap_tag=DocLangToken.CONTENT.value)
     return text
+
+
+_CDATA_SECTION_RE = re.compile(r"<!\[CDATA\[(.*?)\]\]>", re.DOTALL)
+
+
+def _unescape_text(text: str) -> str:
+    """Return the characters that ``_escape_text`` output reads as.
+
+    Drops the ``<content>`` wrapper and the CDATA delimiters, so that properties of the text
+    itself (e.g. its direction) are not skewed by the escaping markup.
+    """
+    open_tag = f"<{DocLangToken.CONTENT.value}>"
+    close_tag = f"</{DocLangToken.CONTENT.value}>"
+    if text.startswith(open_tag) and text.endswith(close_tag):
+        text = text[len(open_tag) : -len(close_tag)]
+    return _CDATA_SECTION_RE.sub(lambda m: m.group(1), text)
 
 
 def _collapse_whitespace(node: Node) -> None:
@@ -898,7 +944,9 @@ class DocLangListSerializer(BaseModel, BaseListSerializer):
 
         ordered = item.first_item_is_enumerated(doc)
         list_close = f"</{DocLangToken.LIST.value}>"
-        spans_pages = any(
+        # A list is split into threaded per-page blocks only to place page breaks
+        # between them; without page breaks it stays one block.
+        spans_pages = params.add_page_break and any(
             child_segments[i][1] is not None
             and child_segments[i + 1][1] is not None
             and child_segments[i][1] != child_segments[i + 1][1]
@@ -988,6 +1036,7 @@ class DocLangTextSerializer(BaseModel, BaseTextSerializer):
             # Split multi-provenance items into per-provenance fragments linked by
             # a shared thread_id; insert page breaks when page_no changes.
             # List items are not split here; cross-page lists are handled at list-group level.
+            params = DocLangParams(**kwargs)
             thread_id = _allocate_thread_id(doc_serializer, item)
             res: list[SerializationResult] = []
             for idp, prov_ in enumerate(item.prov):
@@ -1019,7 +1068,7 @@ class DocLangTextSerializer(BaseModel, BaseTextSerializer):
 
             out_parts: list[str] = []
             for idp, tres in enumerate(res):
-                if idp > 0 and item.prov[idp - 1].page_no != item.prov[idp].page_no:
+                if idp > 0 and params.add_page_break and item.prov[idp - 1].page_no != item.prov[idp].page_no:
                     pb = _PageBreakNode(
                         self_ref=f"#/pb/{idp}",
                         prev_page=item.prov[idp - 1].page_no,
@@ -1299,6 +1348,7 @@ class DocLangTextSerializer(BaseModel, BaseTextSerializer):
                         text=own_part,
                         formatting=item.formatting,
                         hyperlink=None,
+                        **kwargs,
                     )
                     if item.label == DocItemLabel.HANDWRITTEN_TEXT:
                         own_part = _wrap(text=own_part, wrap_tag=DocLangToken.HANDWRITING.value)
@@ -1336,6 +1386,7 @@ class DocLangTextSerializer(BaseModel, BaseTextSerializer):
                     text=text_part,
                     formatting=item.formatting,
                     hyperlink=None,
+                    **kwargs,
                 )
                 if item.label == DocItemLabel.HANDWRITTEN_TEXT:
                     text_part = _wrap(text=text_part, wrap_tag=DocLangToken.HANDWRITING.value)
@@ -1579,12 +1630,7 @@ class DocLangPictureSerializer(BasePictureSerializer):
                     )
                     tabular_body = _wrap(text=otsl_content, wrap_tag=DocLangToken.TABULAR.value)
 
-        uri: str | None = None
-        if params.image_mode in [ImageRefMode.REFERENCED, ImageRefMode.EMBEDDED] and item.image and item.image.uri:
-            uri = str(item.image.uri)
-        elif params.image_mode == ImageRefMode.EMBEDDED and (img := item.get_image(doc)):
-            imgb64 = item._image_to_base64(img)
-            uri = f"data:image/png;base64,{imgb64}"
+        uri = _image_src_uri(item=item, doc=doc, params=params)
         # v0.6 picture body: preamble (<src>, <tabular>), then semantic children.
         if uri:
             picture_body_parts.append(_create_src_token(uri=uri))
@@ -1790,7 +1836,7 @@ class DocLangTableSerializer(BaseTableSerializer):
                         parts.append(cell_loc)
                     if ContentType.TABLE_CELL in params.content_types:
                         if not isinstance(cell, RichTableCell):
-                            content = _escape_text(content, params)
+                            content = doc_serializer.post_process(text=_escape_text(content, params), **kwargs)
                             if not params.use_virtual_text:
                                 content = _wrap(text=content, wrap_tag=DocLangToken.TEXT.value)
                         parts.append(content)
@@ -1920,7 +1966,7 @@ class DocLangTableSerializer(BaseTableSerializer):
 
             out_parts: list[str] = []
             for idp, tres in enumerate(res):
-                if idp > 0 and item.prov[idp - 1].page_no != item.prov[idp].page_no:
+                if idp > 0 and params.add_page_break and item.prov[idp - 1].page_no != item.prov[idp].page_no:
                     pb = _PageBreakNode(
                         self_ref=f"#/pb/{idp}",
                         prev_page=item.prov[idp - 1].page_no,
@@ -2045,6 +2091,390 @@ class DocLangInlineSerializer(BaseInlineSerializer):
         return create_ser_result(text=text_res, span_source=parts)
 
 
+def _track_source(item: NodeItem) -> TrackSource | None:
+    """Return the track source of a cue item, timed or not, if it has one."""
+    if isinstance(item, DocItem):
+        return next((source for source in item.source if isinstance(source, TrackSource)), None)
+    return None
+
+
+def _group_track_source(item: GroupItem, doc: DoclingDocument) -> TrackSource | None:
+    """Return the track source of a group: the first one of its members, in document order.
+
+    A group has no source of its own: the members of a group in a turn (e.g. the items of a
+    list) each carry the source of the turn. Members with another source are reported by
+    ``_warn_track_source_conflicts``.
+    """
+    for ref in item.children:
+        member = ref.resolve(doc)
+        source = _group_track_source(member, doc) if isinstance(member, GroupItem) else _track_source(member)
+        if source is not None:
+            return source
+    return None
+
+
+def _shared_run_source(item: InlineGroup, doc: DoclingDocument) -> TrackSource | None:
+    """Return the track source that all runs of inline runs share, if they do."""
+    sources = [_track_source(ref.resolve(doc)) for ref in item.children]
+    first = sources[0] if sources else None
+    return first if first is not None and all(source == first for source in sources) else None
+
+
+def _warn_track_source_conflicts(item: NodeItem, source: TrackSource, doc: DoclingDocument) -> None:
+    """Warn about the items of a cue that DocLang cannot write with their own track source.
+
+    In DocLang, the times and voice of a turn apply to all of its content. An item of the cue
+    with another track source, or with several, is written with the source of the turn. The
+    cues of a nested track have times of their own.
+    """
+    conflicts: list[str] = []
+
+    def check(node: NodeItem) -> None:
+        if isinstance(node, DocItem):
+            track_sources = [s for s in node.source if isinstance(s, TrackSource)]
+            if len(track_sources) > 1 or any(s != source for s in track_sources):
+                conflicts.append(node.self_ref)
+        if not isinstance(node, TrackItem):
+            for ref in node.children:
+                check(ref.resolve(doc))
+
+    check(item)
+    if conflicts:
+        warnings.warn(
+            f"{', '.join(conflicts)} in the cue {item.self_ref} have another or several track sources, "
+            "which DocLang cannot write: they are written with the source of the turn",
+            stacklevel=3,
+        )
+
+
+def _create_timestamp_tokens(*, msecs: int) -> str:
+    """Write a time offset as a DocLang timestamp run: ``<seconds>`` plus the other non-zero units."""
+    hours, rest = divmod(msecs, 3_600_000)
+    minutes, rest = divmod(rest, 60_000)
+    seconds, millis = divmod(rest, 1000)
+    return "".join(
+        DocLangVocabulary._create_selfclosing_token(token=token, attrs={DocLangAttributeKey.VALUE: value})
+        for token, value in (
+            (DocLangToken.HOURS, hours),
+            (DocLangToken.MINUTES, minutes),
+            (DocLangToken.SECONDS, seconds),
+            (DocLangToken.MSECS, millis),
+        )
+        if value or token == DocLangToken.SECONDS
+    )
+
+
+@dataclass
+class _TrackCue:
+    """A cue of a track: the text of a turn, an item of a turn, or a frame."""
+
+    source: TrackSource
+    item: NodeItem | None = None  # the cue item; None for a turn split out of inline runs
+    text: str | None = None  # a plain text, that a turn of its own writes as a virtual <text>
+    frame: bool = False
+
+    @property
+    def times(self) -> tuple[int, int] | None:
+        """The start and end time in milliseconds, or None for a cue without timing."""
+        start, end = self.source.start_time, self.source.end_time
+        if start is None or end is None:
+            return None
+        return round(start * 1000), round(end * 1000)
+
+
+@dataclass
+class _TrackCueBlock:
+    """Consecutive cues of a track with the same times, or a turn without timing."""
+
+    start: int | None
+    end: int | None
+    frame: PictureItem | None = None
+    cues: list[_TrackCue] = field(default_factory=list)
+
+
+def _is_plain_text(item: NodeItem) -> bool:
+    """Whether an item is a plain text, which a turn can hold as a virtual ``<text>``."""
+    return type(item) is TextItem and item.label == DocItemLabel.TEXT
+
+
+def _inline_runs_text(item: TextItem, doc: DoclingDocument) -> str:
+    """Return the text of a text, or of its inline group child when its own text is empty (a formatted turn)."""
+    return item.text or "".join(
+        run.text
+        for ref in item.children
+        if isinstance(group := ref.resolve(doc), InlineGroup)
+        for run_ref in group.children
+        if isinstance(run := run_ref.resolve(doc), TextItem)
+    )
+
+
+def _track_cues(item: NodeItem, doc: DoclingDocument) -> list[_TrackCue] | None:
+    """Return the cues of a child of a track, or None if it is not a cue.
+
+    A cue is an item with a track source, timed or not, or a group whose members have one.
+    A timed picture without a voice is a frame. Inline runs with different track sources
+    are split into turns of their text, where time or voice changes; formatting is not kept.
+    """
+    if isinstance(item, InlineGroup):
+        if source := _shared_run_source(item, doc):
+            return [_TrackCue(source=source, item=item)]
+        runs = [ref.resolve(doc) for ref in item.children]
+        if not runs or not all(isinstance(run, TextItem) and _track_source(run) for run in runs):
+            return None
+        cues: list[_TrackCue] = []
+        for run in runs:
+            source = cast(TrackSource, _track_source(run))
+            if cues and cues[-1].source == source:
+                cues[-1].text = cast(str, cues[-1].text) + cast(TextItem, run).text
+            else:
+                cues.append(_TrackCue(source=source, text=cast(TextItem, run).text))
+        return cues
+    if isinstance(item, GroupItem):
+        return [_TrackCue(source=source, item=item)] if (source := _group_track_source(item, doc)) else None
+    if (source := _track_source(item)) is None:
+        return None
+    if isinstance(item, PictureItem) and source.start_time is not None and source.voice is None:
+        return [_TrackCue(source=source, item=item, frame=True)]
+    if _is_plain_text(item):
+        return [_TrackCue(source=source, item=item, text=_inline_runs_text(cast(TextItem, item), doc))]
+    return [_TrackCue(source=source, item=item)]
+
+
+def _is_loose_cue(item: NodeItem, doc: DoclingDocument) -> bool:
+    """Whether an item outside a track is a cue of an implicit track.
+
+    That is a text or a picture with a track source, timed or not, or inline runs that all have one.
+    """
+    if isinstance(item, InlineGroup):
+        runs = [ref.resolve(doc) for ref in item.children]
+        return bool(runs) and all(isinstance(run, TextItem) and _track_source(run) for run in runs)
+    return isinstance(item, TextItem | PictureItem) and _track_source(item) is not None
+
+
+def _track_cue_blocks(cues: list[_TrackCue]) -> list[_TrackCueBlock]:
+    """Group cues into cue blocks, in document order.
+
+    Consecutive cues with the same start and end time share a block. A frame is the still at
+    its start time: it joins the block before it if that starts then and has no frame yet,
+    else it starts a block. Without timing, a block holds the consecutive cues of one source.
+    """
+    blocks: list[_TrackCueBlock] = []
+    for cue in cues:
+        last = blocks[-1] if blocks else None
+        times = cue.times
+        if cue.frame and times is not None:
+            if last is not None and last.start == times[0] and last.frame is None:
+                last.frame = cast(PictureItem, cue.item)
+            else:
+                blocks.append(_TrackCueBlock(start=times[0], end=times[0], frame=cast(PictureItem, cue.item)))
+        elif times is None:
+            if last is None or last.start is not None or not last.cues or last.cues[-1].source != cue.source:
+                blocks.append(_TrackCueBlock(start=None, end=None))
+            blocks[-1].cues.append(cue)
+        else:
+            if last is not None and last.start == times[0] and last.frame is not None and not last.cues:
+                last.end = times[1]  # the turns of a block that a frame started
+            elif last is None or (last.start, last.end) != times:
+                blocks.append(_TrackCueBlock(start=times[0], end=times[1]))
+            blocks[-1].cues.append(cue)
+    return blocks
+
+
+def _track_block_turns(block: _TrackCueBlock) -> list[list[_TrackCue]]:
+    """Split the cues of a block into turns.
+
+    Consecutive cues with the same source form one turn of semantic elements, unless they are all
+    plain texts: then each is a turn of its own, as a virtual ``<text>``.
+    """
+    runs: list[list[_TrackCue]] = []
+    for cue in block.cues:
+        if runs and runs[-1][0].source == cue.source:
+            runs[-1].append(cue)
+        else:
+            runs.append([cue])
+    turns: list[list[_TrackCue]] = []
+    for run in runs:
+        if all(cue.text is not None for cue in run):
+            turns.extend([cue] for cue in run)
+        else:
+            turns.append(run)
+    return turns
+
+
+def _serialize_track_cues(
+    *,
+    items: list[NodeItem],
+    owner: str,
+    doc_serializer: BaseDocSerializer,
+    doc: DoclingDocument,
+    params: DocLangParams,
+    **kwargs: Any,
+) -> str:
+    """Serialize the cues of a track as cue blocks, in document order."""
+    excluded = doc_serializer.get_excluded_refs(**kwargs)
+    visited: set[str] = kwargs.get("visited") or set()
+    cues: list[_TrackCue] = []
+    add_text = ContentType.TEXT_OTHER in params.content_types
+    for item in items:
+        if item.self_ref in excluded:
+            continue
+        # the track writes its cues itself: the document walk must not write them again
+        visited.update(
+            node.self_ref
+            for node, _ in doc.iterate_items(
+                root=item, with_groups=True, traverse_pictures=True, included_content_layers=set(ContentLayer)
+            )
+        )
+        item_cues = _track_cues(item, doc)
+        if item_cues is None:
+            warnings.warn(
+                f"{item.self_ref} in track {owner} is not an item with a track source, so it is not serialized",
+                stacklevel=2,
+            )
+            continue
+        for cue in item_cues:
+            if cue.item is not None:
+                _warn_track_source_conflicts(cue.item, cue.source, doc)
+        # without text, a turn and its voice are left out
+        cues.extend(cue for cue in item_cues if add_text or cue.text is None)
+
+    item_kwargs = {key: value for key, value in kwargs.items() if key != "visited"}
+    body: list[str] = []
+    for block in _track_cue_blocks(cues):
+        body.append(DocLangVocabulary._create_selfclosing_token(token=DocLangToken.BDIV))
+        if block.start is not None:
+            body.append(_create_timestamp_tokens(msecs=block.start))
+            if block.end is not None and block.end > block.start:
+                body.append(_create_timestamp_tokens(msecs=block.end))
+        if block.frame is not None:
+            frame_caption = _serialize_floating_caption_head(
+                item=block.frame, doc_serializer=doc_serializer, doc=doc, params=params, **kwargs
+            )
+            frame_parts = [_element_head_prefix(item=block.frame, doc=doc, params=params, caption_text=frame_caption)]
+            if frame_uri := _image_src_uri(item=block.frame, doc=doc, params=params):
+                frame_parts.append(_create_src_token(uri=frame_uri))
+            body.append(_wrap(text="".join(frame_parts), wrap_tag=DocLangToken.FRAME.value))
+        for index, turn in enumerate(_track_block_turns(block)):
+            if voice := turn[0].source.voice:
+                body.append(_wrap(text=_escape_text(voice, params), wrap_tag=DocLangToken.VOICE.value))
+            elif index > 0:
+                # an empty voice ends the previous turn
+                body.append(_wrap(text="", wrap_tag=DocLangToken.VOICE.value))
+            if len(turn) == 1 and (text := turn[0].text) is not None:
+                # a virtual <text>, with the element head of its item
+                if isinstance(head_item := turn[0].item, DocItem):
+                    body.append(_element_head_prefix(item=head_item, doc=doc, params=params, include_layer=False))
+                body.append(_escape_text(text, params))
+                continue
+            for cue in turn:
+                if cue.item is None:
+                    body.append(_wrap(text=_escape_text(cast(str, cue.text), params), wrap_tag=DocLangToken.TEXT.value))
+                else:
+                    # the walk of the document skips the cues: serialize each with a walk of its own
+                    with _walking_track_cue(doc_serializer):
+                        body.append(doc_serializer.serialize(item=cue.item, visited=set(), **item_kwargs).text)
+    return "".join(body)
+
+
+def _serialize_track(
+    *,
+    item: TrackItem,
+    doc_serializer: BaseDocSerializer,
+    doc: DoclingDocument,
+    **kwargs: Any,
+) -> SerializationResult:
+    """Serialize a track as ``<track>``: element head, ``<cover>``, then its cue blocks.
+
+    The cues are the children with a ``TrackSource``, timed or not, or groups whose members
+    have one (see ``_track_cues``), in document order. A plain text is a turn of
+    its own, written as a virtual ``<text>``; consecutive cues with the same source that
+    are not all plain texts are one turn of semantic elements. A turn follows a ``<voice>``
+    when its source has one. A timed picture without a voice is the ``<frame>`` of its cue
+    block. A cue without timing is in a cue block without times.
+    """
+    params = DocLangParams(**kwargs)
+    excluded = doc_serializer.get_excluded_refs(**kwargs)
+    if item.self_ref in excluded:
+        return create_ser_result()
+
+    _claim_track(doc_serializer, item.self_ref)
+    caption_head = _serialize_floating_caption_head(
+        item=item, doc_serializer=doc_serializer, doc=doc, params=params, **kwargs
+    )
+    head = _element_head_prefix(item=item, doc=doc, params=params, caption_text=caption_head or None)
+    cover = ""
+    if cover_uri := _image_src_uri(item=item, doc=doc, params=params):
+        cover = _wrap(text=_create_src_token(uri=cover_uri), wrap_tag=DocLangToken.COVER.value)
+    caption_refs = {ref.cref for ref in item.captions}
+    cues = _serialize_track_cues(
+        items=[child for ref in item.children if (child := ref.resolve(doc)).self_ref not in caption_refs],
+        owner=item.self_ref,
+        doc_serializer=doc_serializer,
+        doc=doc,
+        params=params,
+        **kwargs,
+    )
+    inner = head + cover + cues
+    if not inner and params.suppress_empty_elements:
+        _release_track(doc_serializer, item.self_ref)
+        return create_ser_result()
+    return create_ser_result(text=_wrap(text=inner, wrap_tag=DocLangToken.TRACK.value), span_source=item)
+
+
+def _claim_track(doc_serializer: BaseDocSerializer, key: str) -> None:
+    """Record a ``<track>`` in document order, before its content may add nested ones."""
+    if isinstance(doc_serializer, DocLangDocSerializer) and key not in doc_serializer._track_order:
+        doc_serializer._track_order.append(key)
+
+
+def _release_track(doc_serializer: BaseDocSerializer, key: str) -> None:
+    """Forget a ``<track>`` that turned out empty and is not written."""
+    if isinstance(doc_serializer, DocLangDocSerializer) and key in doc_serializer._track_order:
+        doc_serializer._track_order.remove(key)
+
+
+@contextmanager
+def _walking_track_cue(doc_serializer: BaseDocSerializer) -> Iterator[None]:
+    """Mark the walk of the content of a cue of a track, in which no implicit track starts.
+
+    The content of a cue is written by a walk of its own, but it is already a cue: the run of cue
+    items it may hold must not be written as a ``<track>`` within the ``<track>``.
+    """
+    if not isinstance(doc_serializer, DocLangDocSerializer):
+        yield
+        return
+    doc_serializer._track_cue_depth += 1
+    try:
+        yield
+    finally:
+        doc_serializer._track_cue_depth -= 1
+
+
+_IMPLICIT_TRACK = "(implicit)"
+
+
+def _implicit_track(item: NodeItem, doc: DoclingDocument) -> list[NodeItem]:
+    """Return the run of cue sibling items that starts at a cue item outside a ``TrackItem``.
+
+    Consecutive cue items form an implicit track, which any other item ends. A track
+    cannot cross an element boundary, so the run stays within the parent of the item.
+    The runs of inline runs that are a cue are part of that cue.
+    """
+    if item.parent is None or not _is_loose_cue(item, doc):
+        return []
+    parent = item.parent.resolve(doc)
+    if isinstance(parent, TrackItem) or _is_loose_cue(parent, doc):
+        return []
+    siblings = [ref.resolve(doc) for ref in parent.children]
+    start = next(i for i, sibling in enumerate(siblings) if sibling.self_ref == item.self_ref)
+    run: list[NodeItem] = []
+    for sibling in siblings[start:]:
+        if not _is_loose_cue(sibling, doc):
+            break
+        run.append(sibling)
+    return run
+
+
 class DocLangFallbackSerializer(BaseFallbackSerializer):
     """Fallback serializer concatenating text for list/inline groups."""
 
@@ -2094,6 +2524,8 @@ class DocLangFallbackSerializer(BaseFallbackSerializer):
             if isinstance(item, FieldItem):
                 text_res = _wrap_in_field_region_if_needed(text=text_res, item=item, doc=doc)
             return create_ser_result(text=text_res, span_source=parts)
+        elif isinstance(item, TrackItem):
+            return _serialize_track(item=item, doc_serializer=doc_serializer, doc=doc, **kwargs)
         return create_ser_result()
 
 
@@ -2150,6 +2582,17 @@ class DocLangDocSerializer(DocSerializer):
     _suppressed_page_breaks: set[tuple[int, int]] = PrivateAttr(default_factory=set)
     _next_thread_id: int = PrivateAttr(default=1)
     _thread_id_by_ref: dict[str, str] = PrivateAttr(default_factory=dict)
+    _track_order: list[str] = PrivateAttr(default_factory=list)
+    _track_cue_depth: int = PrivateAttr(default=0)
+    """Depth of the walks of the content of track cues, in which no implicit track starts."""
+
+    @property
+    def track_numbers(self) -> dict[str, int]:
+        """The 1-based position of each written ``<track>``, by the ``self_ref`` of its ``TrackItem``.
+
+        Available after ``serialize``. Implicit tracks count, but have no entry.
+        """
+        return {key: i + 1 for i, key in enumerate(self._track_order) if not key.startswith(_IMPLICIT_TRACK)}
 
     @cached_property
     def _satellites_of_some_item(self) -> set[str]:
@@ -2181,6 +2624,30 @@ class DocLangDocSerializer(DocSerializer):
             if key in self._suppressed_page_breaks:
                 self._suppressed_page_breaks.discard(key)
                 return create_ser_result()
+        if item is not None and not self._track_cue_depth and (run := _implicit_track(item, self.doc)):
+            my_kwargs = {**self.params.model_dump(), **kwargs}
+            my_visited = visited if visited is not None else set()
+            my_visited.add(item.self_ref)
+            track_key = f"{_IMPLICIT_TRACK}{item.self_ref}"
+            _claim_track(self, track_key)
+            cues = _serialize_track_cues(
+                items=run,
+                owner="(implicit)",
+                doc_serializer=self,
+                doc=self.doc,
+                params=DocLangParams(**my_kwargs),
+                **(my_kwargs | {"visited": my_visited}),
+            )
+            if not cues:
+                _release_track(self, track_key)
+                return create_ser_result()
+            spans = [
+                create_ser_result(span_source=cue)
+                for unit in run
+                for cue in ([unit] if isinstance(unit, DocItem) else [ref.resolve(self.doc) for ref in unit.children])
+                if isinstance(cue, DocItem)
+            ]
+            return create_ser_result(text=_wrap(text=cues, wrap_tag=DocLangToken.TRACK.value), span_source=spans)
         return super().serialize(
             item=item,
             list_level=list_level,
@@ -2301,6 +2768,56 @@ class DocLangDocSerializer(DocSerializer):
         self._strip_text_from_element(root)
         out = ET.tostring(root, encoding="unicode", method="xml", short_empty_elements=True)
         return out
+
+    def _serializes_all_pages(self) -> bool:
+        """Return whether the parameters leave out no page of the document."""
+        return (
+            self.params.pages is None
+            and self.params.start_idx == 0
+            and self.params.stop_idx == CommonParams.model_fields["stop_idx"].default
+        )
+
+    def _first_content_page(self) -> int | None:
+        """Return the page of the first provenance of the first item that has one, if any."""
+        for item, _ in self.doc.iterate_items(with_groups=False, included_content_layers=self.params.layers):
+            if isinstance(item, DocItem) and item.prov:
+                return item.prov[0].page_no
+        return None
+
+    def _align_page_breaks(self, text: str) -> str:
+        """Replace page-break markers by one ``<page_break/>`` per page declared in the document.
+
+        A transition from page ``prev`` to page ``next`` emits one break for each page
+        in ``doc.pages`` in the range ``(prev, next]``, and at least one. When the whole
+        document is serialized, the declared pages before the first and after the last
+        serialized page are covered as well. The number of breaks is bounded by the
+        number of declared pages; page numbers that are not declared do not add breaks.
+
+        Args:
+            text: The serialized document body containing page-break markers.
+
+        Returns:
+            The text with the markers replaced by ``<page_break/>`` elements.
+        """
+        page_sep = DocLangVocabulary._create_selfclosing_token(token=DocLangToken.PAGE_BREAK)
+        declared_pages = sorted(self.doc.pages)
+        breaks = list(self._get_page_breaks(text=text))
+        for full_match, prev_page, next_page in breaks:
+            skipped = bisect_right(declared_pages, next_page) - bisect_right(declared_pages, prev_page)
+            # a transition needs a break even when neither page is declared
+            text = text.replace(full_match, page_sep * max(1, skipped))
+
+        if not declared_pages or not self._serializes_all_pages():
+            return text
+        if breaks:
+            first_page = breaks[0][1]
+            last_page = max(next_page for _, _, next_page in breaks)
+        else:
+            content_page = self._first_content_page()
+            first_page = last_page = declared_pages[0] if content_page is None else content_page
+        leading = page_sep * bisect_left(declared_pages, first_page)
+        trailing = page_sep * (len(declared_pages) - bisect_right(declared_pages, last_page))
+        return f"{leading}{text}{trailing}"
 
     def _order_fragmented_parts_by_page(
         self,
@@ -2424,10 +2941,7 @@ class DocLangDocSerializer(DocSerializer):
         text_res = delim.join([p.text for p in parts if p.text])
 
         if self.params.add_page_break:
-            # Always emit well-formed page breaks using the vocabulary
-            page_sep = DocLangVocabulary._create_selfclosing_token(token=DocLangToken.PAGE_BREAK)
-            for full_match, _, _ in self._get_page_breaks(text=text_res):
-                text_res = text_res.replace(full_match, page_sep)
+            text_res = self._align_page_breaks(text_res)
 
         text_res = f"{open_token}{head}{text_res}{close_token}"
 
@@ -2524,6 +3038,6 @@ class DocLangDocSerializer(DocSerializer):
             **kwargs,
         )
         params = self.params.merge_with_patch(patch=kwargs)
-        if params.include_formatting and get_text_direction(text) == "rtl":
+        if params.include_formatting and get_text_direction(_unescape_text(text)) == "rtl":
             res = self.serialize_rtl(text=res, **kwargs)
         return res
