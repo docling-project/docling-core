@@ -6248,6 +6248,20 @@ class DoclingDocument(BaseModel):
         return self
 
     @model_validator(mode="after")
+    def _validate_dangling_references(self) -> Self:
+        """Reject captions, comments, references and footnotes pointing at missing items."""
+        for item in self._iterate_all_nodes():
+            for field_name in ("captions", "comments", "references", "footnotes"):
+                for ref in getattr(item, field_name, ()):
+                    try:
+                        ref.resolve(self)
+                    except (AttributeError, IndexError, KeyError, RuntimeError, TypeError, ValueError):
+                        raise ValueError(
+                            f"{item.self_ref} has a dangling {field_name[:-1]} reference {ref.cref}"
+                        ) from None
+        return self
+
+    @model_validator(mode="after")
     def _validate_field_items(self) -> Self:
         """A field item has at most one key (it can have several values)."""
         for item in self.field_items:

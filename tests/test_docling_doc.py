@@ -26,6 +26,7 @@ from docling_core.types.doc import (
     DocItemLabel,
     DoclingDocument,
     DocumentOrigin,
+    FineRef,
     FloatingItem,
     Formatting,
     FormItem,
@@ -3867,3 +3868,38 @@ def test_table_grid_fills_gaps_with_fresh_independent_cells():
             if cell is not source:
                 assert cell is not second[i][j]
                 assert cell.model_dump() == _make_grid_cell(i, i + 1, j, j + 1, text="").model_dump()
+
+
+@pytest.mark.parametrize("field_name", ["captions", "comments", "references", "footnotes"])
+@pytest.mark.parametrize("dangling_cref", ["#/texts/99", "#/missing/0", "#/pages/99"])
+def test_validate_rejects_dangling_reference_fields(field_name: str, dangling_cref: str) -> None:
+    """References outside the item tree must be rejected at validation, not crash later on resolve."""
+    doc = DoclingDocument(name="dangling")
+    doc.add_text(label=DocItemLabel.TEXT, text="hello")
+    doc.add_picture()
+    if field_name == "comments":
+        doc.texts[0].comments = [FineRef(cref=dangling_cref)]
+    else:
+        setattr(doc.pictures[0], field_name, [RefItem(cref=dangling_cref)])
+
+    data = doc.model_dump(mode="json")
+    with pytest.raises(ValidationError, match=rf"dangling {field_name[:-1]} reference {re.escape(dangling_cref)}"):
+        DoclingDocument.model_validate(data)
+
+
+def test_validate_accepts_resolvable_secondary_references() -> None:
+    """Captions, comments, references and footnotes that resolve to existing items still pass validation."""
+    doc = DoclingDocument(name="resolvable")
+    doc.add_text(label=DocItemLabel.TEXT, text="A caption")
+    doc.add_picture()
+    picture = doc.pictures[0]
+    picture.captions = [RefItem(cref="#/texts/0")]
+    picture.references = [RefItem(cref="#/texts/0")]
+    picture.footnotes = [RefItem(cref="#/texts/0")]
+    doc.texts[0].comments = [FineRef(cref="#/texts/0")]
+
+    reloaded = DoclingDocument.model_validate(doc.model_dump(mode="json"))
+    assert reloaded.pictures[0].captions[0].cref == "#/texts/0"
+    assert reloaded.pictures[0].references[0].cref == "#/texts/0"
+    assert reloaded.pictures[0].footnotes[0].cref == "#/texts/0"
+    assert reloaded.texts[0].comments[0].cref == "#/texts/0"
