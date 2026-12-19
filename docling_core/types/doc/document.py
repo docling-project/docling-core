@@ -3602,6 +3602,22 @@ class DoclingDocument(BaseModel):
             visited.add(child_ref.cref)
 
             child = child_ref.resolve(self)
+            # A reference this walk does not follow (a caption, footnote, comment or
+            # reference to a missing item) validates cleanly and then raises IndexError
+            # when it is resolved, so check those here with the same guard.
+            outbound_refs: list[RefItem] = list(child.comments) if isinstance(child, DocItem) else []
+            if isinstance(child, FloatingItem):
+                outbound_refs += [*child.captions, *child.footnotes, *child.references]
+            for outbound_ref in outbound_refs:
+                try:
+                    outbound_ref.resolve(self)
+                except (IndexError, AttributeError, TypeError, RuntimeError):
+                    if raise_on_error:
+                        raise ValueError(
+                            f"{child.self_ref} has a reference to {outbound_ref.cref}, "
+                            "which does not exist in the document"
+                        ) from None
+                    return False
             if child.parent.resolve(self) != root or not self.validate_tree(
                 child, raise_on_error=raise_on_error, _visited=visited
             ):
