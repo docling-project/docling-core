@@ -1,0 +1,16 @@
+%PMD-0.1
+%PMD:meta
+title: DocLayNet: A Large Human-Annotated Dataset for Document-Layout Analysis
+%PMD:body
+# DocLayNet: A Large Human-Annotated Dataset for Document-Layout Analysis {.title}
+
+::: figure
+![...](asset:picture-0)
+
+Figure 1: Four examples of complex page layouts across different document categories
+:::
+
+A description annotation for this table.
+%PMD:asset picture-0 image/png base64
+iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAC0lEQVR4nGNgQAYAAA4AAamRc7EAAAAASUVORK5CYII=
+%PMD:end
