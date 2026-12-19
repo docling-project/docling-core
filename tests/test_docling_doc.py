@@ -2993,6 +2993,46 @@ def test_validate_dupl_refs():
         assert "Duplicate ref" in error_str
 
 
+@pytest.mark.parametrize("field", ["captions", "footnotes", "references"])
+def test_validate_dangling_floating_ref(field):
+    """A dangling caption, footnote or reference is a validation error, not an IndexError on resolve."""
+    doc = DoclingDocument(name="")
+    doc.add_text(label=DocItemLabel.TEXT, text="item0")
+    picture = doc.add_picture()
+    setattr(picture, field, [RefItem(cref="#/texts/99")])
+    with pytest.raises(ValidationError) as valid_err_info:
+        DoclingDocument.model_validate(doc.export_to_dict())
+    assert f"{picture.self_ref} has a reference to #/texts/99" in str(valid_err_info.value)
+
+
+def test_validate_dangling_comment_ref():
+    """A dangling comment reference is a validation error, not an IndexError on resolve."""
+    doc = DoclingDocument(name="")
+    text = doc.add_text(label=DocItemLabel.TEXT, text="item0")
+    text.comments = [RefItem(cref="#/texts/99")]
+    with pytest.raises(ValidationError) as valid_err_info:
+        DoclingDocument.model_validate(doc.export_to_dict())
+    assert f"{text.self_ref} has a reference to #/texts/99" in str(valid_err_info.value)
+
+
+def test_validate_resolvable_outbound_refs():
+    """The control: captions, footnotes, references and comments that resolve still validate."""
+    doc = DoclingDocument(name="")
+    caption = doc.add_text(label=DocItemLabel.TEXT, text="caption")
+    note = doc.add_text(label=DocItemLabel.TEXT, text="note")
+    target = doc.add_text(label=DocItemLabel.TEXT, text="target")
+    picture = doc.add_picture()
+    picture.captions = [caption.get_ref()]
+    picture.footnotes = [note.get_ref()]
+    picture.references = [target.get_ref()]
+    target.comments = [caption.get_ref()]
+    validated = DoclingDocument.model_validate(doc.export_to_dict())
+    assert validated.pictures[0].captions[0].resolve(validated).text == "caption"
+    assert validated.pictures[0].footnotes[0].resolve(validated).text == "note"
+    assert validated.pictures[0].references[0].resolve(validated).text == "target"
+    assert validated.texts[2].comments[0].resolve(validated).text == "caption"
+
+
 def test_docitem_comments_field():
     """Test that DocItem has a comments field that can hold RefItem references."""
     doc = DoclingDocument(name="test_comments")
