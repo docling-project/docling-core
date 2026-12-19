@@ -255,7 +255,7 @@ class TableItem(FloatingItem):
                 if cell.bbox is not None and has_page_info:
                     page_w, page_h = doc.pages[page_no].size.as_tuple()
                     cell_loc = DocumentToken.get_location(
-                        bbox=cell.bbox.to_bottom_left_origin(page_h).as_tuple(),
+                        bbox=cell.bbox.to_top_left_origin(page_h).as_tuple(),
                         page_w=page_w,
                         page_h=page_h,
                         xsize=xsize,
