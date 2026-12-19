@@ -81,24 +81,36 @@ class TableCell(BaseModel):
 
     @model_validator(mode="after")
     def check_offset_ranges(self) -> Self:
-        """Check that the row and column offset ranges are not inverted.
+        """Derive ``row_span``/``col_span`` from the offset ranges.
+
+        The half-open offset ranges are the source of truth for a cell's
+        extent: grid placement and the row/column bounding boxes already
+        derive spans as ``end - start``. The stored spans are therefore
+        corrected to match the offsets instead of being rejected when they
+        disagree, so that cells constructed with the default spans (or
+        loaded from documents serialized with stale spans) stay consistent
+        with serializers that read ``row_span``/``col_span`` directly, such
+        as the HTML serializer's ``rowspan``/``colspan``.
 
         Returns:
-            The validated cell.
+            The validated cell, with spans matching its offset ranges.
 
         Raises:
-            ValueError: If an end offset is smaller than its start offset.
+            ValueError: If an end offset is not greater than its start
+                offset, i.e. the cell covers no rows or no columns.
         """
-        if self.end_row_offset_idx < self.start_row_offset_idx:
+        if self.end_row_offset_idx <= self.start_row_offset_idx:
             raise ValueError(
-                f"end_row_offset_idx ({self.end_row_offset_idx}) must be greater than or equal to "
+                f"end_row_offset_idx ({self.end_row_offset_idx}) must be greater than "
                 f"start_row_offset_idx ({self.start_row_offset_idx})"
             )
-        if self.end_col_offset_idx < self.start_col_offset_idx:
+        if self.end_col_offset_idx <= self.start_col_offset_idx:
             raise ValueError(
-                f"end_col_offset_idx ({self.end_col_offset_idx}) must be greater than or equal to "
+                f"end_col_offset_idx ({self.end_col_offset_idx}) must be greater than "
                 f"start_col_offset_idx ({self.start_col_offset_idx})"
             )
+        self.row_span = self.end_row_offset_idx - self.start_row_offset_idx
+        self.col_span = self.end_col_offset_idx - self.start_col_offset_idx
         return self
 
     def _get_text(self, doc: Optional["DoclingDocument"] = None, **kwargs: Any) -> str:

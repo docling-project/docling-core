@@ -3771,7 +3771,22 @@ def test_table_cell_rejects_negative_offsets(field: str) -> None:
 
 @pytest.mark.parametrize("axis", ["row", "col"])
 def test_table_cell_rejects_inverted_offset_ranges(axis: str) -> None:
-    """An end offset smaller than its start offset is rejected, an equal one is accepted."""
+    """An end offset smaller than its start offset is rejected."""
+    offsets = {
+        "start_row_offset_idx": 0,
+        "end_row_offset_idx": 1,
+        "start_col_offset_idx": 0,
+        "end_col_offset_idx": 1,
+    }
+    offsets[f"start_{axis}_offset_idx"] = 2
+    offsets[f"end_{axis}_offset_idx"] = 1
+    with pytest.raises(ValidationError, match=f"end_{axis}_offset_idx"):
+        TableCell(text="x", **offsets)
+
+
+@pytest.mark.parametrize("axis", ["row", "col"])
+def test_table_cell_rejects_zero_size_offset_ranges(axis: str) -> None:
+    """An end offset equal to its start offset covers no cells and is rejected."""
     offsets = {
         "start_row_offset_idx": 0,
         "end_row_offset_idx": 1,
@@ -3780,11 +3795,51 @@ def test_table_cell_rejects_inverted_offset_ranges(axis: str) -> None:
     }
     offsets[f"start_{axis}_offset_idx"] = 2
     offsets[f"end_{axis}_offset_idx"] = 2
-    TableCell(text="x", **offsets)
-
-    offsets[f"end_{axis}_offset_idx"] = 1
     with pytest.raises(ValidationError, match=f"end_{axis}_offset_idx"):
         TableCell(text="x", **offsets)
+
+
+@pytest.mark.parametrize(
+    "spans",
+    [{}, {"row_span": 1, "col_span": 1}, {"row_span": 99, "col_span": 7}],
+    ids=["default-spans", "stale-spans", "oversized-spans"],
+)
+def test_table_cell_spans_are_derived_from_offsets(spans: dict) -> None:
+    """Spans follow the offset ranges, whatever span values were supplied."""
+    cell = TableCell(
+        text="x",
+        start_row_offset_idx=1,
+        end_row_offset_idx=4,
+        start_col_offset_idx=2,
+        end_col_offset_idx=4,
+        **spans,
+    )
+    assert cell.row_span == 3
+    assert cell.col_span == 2
+
+
+def test_table_cell_html_span_attributes_match_offsets() -> None:
+    """HTML rowspan/colspan agree with the grid extent implied by the offsets."""
+    doc = DoclingDocument(name="t")
+    doc.add_table(
+        data=TableData(
+            num_rows=2,
+            num_cols=3,
+            table_cells=[
+                TableCell(
+                    text="wide",
+                    start_row_offset_idx=0,
+                    end_row_offset_idx=2,
+                    start_col_offset_idx=0,
+                    end_col_offset_idx=3,
+                )
+            ],
+        )
+    )
+    html = doc.export_to_html()
+    assert 'rowspan="2"' in html
+    assert 'colspan="3"' in html
+    assert html.count("wide") == 1
 
 
 def test_document_with_negative_table_cell_offset_fails_validation() -> None:
