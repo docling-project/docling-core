@@ -3023,9 +3023,7 @@ def test_validate_dangling_ref_outside_body_tree():
     picture.captions = [RefItem(cref="#/texts/99999")]
 
     data = doc.export_to_dict()
-    data["body"]["children"] = [
-        child for child in data["body"]["children"] if child.get("$ref") != picture.self_ref
-    ]
+    data["body"]["children"] = [child for child in data["body"]["children"] if child.get("$ref") != picture.self_ref]
 
     with pytest.raises(ValidationError) as valid_err_info:
         DoclingDocument.model_validate(data)

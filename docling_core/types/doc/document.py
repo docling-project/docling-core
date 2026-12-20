@@ -6262,8 +6262,7 @@ class DoclingDocument(BaseModel):
                     outbound_ref.resolve(self)
                 except (IndexError, AttributeError, TypeError, RuntimeError):
                     raise ValueError(
-                        f"{item.self_ref} has a reference to {outbound_ref.cref}, "
-                        "which does not exist in the document"
+                        f"{item.self_ref} has a reference to {outbound_ref.cref}, which does not exist in the document"
                     ) from None
 
     @model_validator(mode="after")
