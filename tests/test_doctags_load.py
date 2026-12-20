@@ -240,3 +240,23 @@ def test_doctags_load_grading_scale() -> None:
     assert [(item.label, item.text) for item in loaded.texts] == [
         (DocItemLabel.GRADING_SCALE, "1 | 2 | 3 | 4 | 5"),
     ]
+
+
+def test_doctags_load_nested_picture_does_not_crash() -> None:
+    doctags = (
+        "<doctag><field_region><field_key>Name</field_key>"
+        "<picture><loc_10><loc_20><loc_30><loc_40></picture></field_region></doctag>"
+    )
+    loaded = DoclingDocument.load_from_doctags(DocTagsDocument.from_doctags_and_image_pairs([doctags], [None]))
+
+    assert len(loaded.field_regions) == 1
+    assert [(item.label, item.text) for item in loaded.texts] == [(DocItemLabel.FIELD_KEY, "Name")]
+
+
+def test_doctags_load_container_inside_inline_does_not_crash() -> None:
+    doctags = (
+        "<doctag><inline><text>before</text><field_item><field_value>x</field_value></field_item></inline></doctag>"
+    )
+    loaded = DoclingDocument.load_from_doctags(DocTagsDocument.from_doctags_and_image_pairs([doctags], [None]))
+
+    assert [(item.label, item.text) for item in loaded.texts] == [(DocItemLabel.TEXT, "before")]

@@ -4912,6 +4912,16 @@ class DoclingDocument(BaseModel):
 
             return (GraphData(cells=cells, links=links), overall_prov)
 
+        # Labels _add_text can materialize (TextItem labels plus the heading,
+        # field_value and code dispatches inside it); anything else nested
+        # inside a container or inline run is skipped rather than crashing.
+        _TEXT_ITEM_LABELS = frozenset(typing.get_args(TextItem.model_fields["label"].annotation)) | {
+            DocItemLabel.SECTION_HEADER,
+            DocItemLabel.FIELD_HEADING,
+            DocItemLabel.FIELD_VALUE,
+            DocItemLabel.CODE,
+        }
+
         def _add_text(
             full_chunk: str,
             bbox: BoundingBox | None,
@@ -5007,7 +5017,7 @@ class DoclingDocument(BaseModel):
                     container = doc.add_field_item(prov=item_prov, parent=parent)
                 elif item_tag == DocItemLabel.TRACK:
                     container = doc.add_track(prov=item_prov, parent=parent)
-                else:
+                elif item_tag in _TEXT_ITEM_LABELS:
                     _add_text(
                         full_chunk=item_match.group(0),
                         bbox=item_bbox,
@@ -5019,6 +5029,8 @@ class DoclingDocument(BaseModel):
                         doc=doc,
                         parent=parent,
                     )
+                    continue
+                else:
                     continue
                 _add_nested_items(
                     item_match.group("content"),
@@ -5130,6 +5142,8 @@ class DoclingDocument(BaseModel):
                     common_bbox = extract_bounding_box(content)
                     for item_match in pattern.finditer(content):
                         item_tag = item_match.group("tag")
+                        if tag_to_doclabel.get(item_tag, DocItemLabel.TEXT) not in _TEXT_ITEM_LABELS:
+                            continue
                         _add_text(
                             full_chunk=item_match.group(0),
                             bbox=common_bbox,
