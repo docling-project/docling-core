@@ -1,9 +1,10 @@
 import json
 from pathlib import Path
 
+import pytest
 from PIL import Image as PILImage
 
-from docling_core.types.doc import DoclingDocument
+from docling_core.types.doc import DocItemLabel, DoclingDocument
 from docling_core.types.doc.document import DocTagsDocument
 
 from .test_data_gen_flag import GEN_TEST_DATA
@@ -168,3 +169,74 @@ def test_doctags_inline():
         exp_file=exp,
         actual=deser_doc.export_to_dict(),
     )
+
+
+@pytest.mark.parametrize(
+    "label",
+    [
+        DocItemLabel.EMPTY_VALUE,
+        DocItemLabel.FIELD_HEADING,
+        DocItemLabel.FIELD_KEY,
+        DocItemLabel.FIELD_VALUE,
+        DocItemLabel.FIELD_HINT,
+        DocItemLabel.MARKER,
+    ],
+    ids=lambda label: label.value,
+)
+def test_doctags_round_trip_form_text_labels(label: DocItemLabel) -> None:
+    doc = DoclingDocument(name="t")
+    doc.add_text(label=label, text="payload")
+
+    doctags = doc.export_to_doctags()
+    loaded = DoclingDocument.load_from_doctags(DocTagsDocument.from_doctags_and_image_pairs([doctags], [None]))
+
+    assert [(item.label, item.text) for item in loaded.texts] == [(label, "payload")]
+
+
+def test_doctags_load_field_region_structure() -> None:
+    doctags = (
+        "<doctag><field_region><field_heading>Section</field_heading>"
+        "<field_item><field_key>Name</field_key><field_value>Alice</field_value>"
+        "<field_hint>hint</field_hint></field_item></field_region></doctag>"
+    )
+    loaded = DoclingDocument.load_from_doctags(DocTagsDocument.from_doctags_and_image_pairs([doctags], [None]))
+
+    assert len(loaded.field_regions) == 1
+    assert len(loaded.field_items) == 1
+    assert loaded.field_items[0].parent.cref == loaded.field_regions[0].self_ref
+    assert [(item.label, item.text) for item in loaded.texts] == [
+        (DocItemLabel.FIELD_HEADING, "Section"),
+        (DocItemLabel.FIELD_KEY, "Name"),
+        (DocItemLabel.FIELD_VALUE, "Alice"),
+        (DocItemLabel.FIELD_HINT, "hint"),
+    ]
+    assert loaded.texts[1].parent.cref == loaded.field_items[0].self_ref
+
+
+def test_doctags_load_track_cues() -> None:
+    doctags = "<doctag><track><text>cue one</text><text>cue two</text></track></doctag>"
+    loaded = DoclingDocument.load_from_doctags(DocTagsDocument.from_doctags_and_image_pairs([doctags], [None]))
+
+    assert len(loaded.tracks) == 1
+    assert [item.text for item in loaded.texts] == ["cue one", "cue two"]
+    assert all(item.parent.cref == loaded.tracks[0].self_ref for item in loaded.texts)
+
+
+def test_doctags_load_empty_value_and_marker() -> None:
+    doctags = "<doctag><text>before</text><marker>1.</marker><empty_value></empty_value></doctag>"
+    loaded = DoclingDocument.load_from_doctags(DocTagsDocument.from_doctags_and_image_pairs([doctags], [None]))
+
+    assert [(item.label, item.text) for item in loaded.texts] == [
+        (DocItemLabel.TEXT, "before"),
+        (DocItemLabel.MARKER, "1."),
+        (DocItemLabel.EMPTY_VALUE, ""),
+    ]
+
+
+def test_doctags_load_grading_scale() -> None:
+    doctags = "<doctag><grading_scale>1 | 2 | 3 | 4 | 5</grading_scale></doctag>"
+    loaded = DoclingDocument.load_from_doctags(DocTagsDocument.from_doctags_and_image_pairs([doctags], [None]))
+
+    assert [(item.label, item.text) for item in loaded.texts] == [
+        (DocItemLabel.GRADING_SCALE, "1 | 2 | 3 | 4 | 5"),
+    ]
