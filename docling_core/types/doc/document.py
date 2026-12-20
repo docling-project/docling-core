@@ -3602,22 +3602,6 @@ class DoclingDocument(BaseModel):
             visited.add(child_ref.cref)
 
             child = child_ref.resolve(self)
-            # A reference this walk does not follow (a caption, footnote, comment or
-            # reference to a missing item) validates cleanly and then raises IndexError
-            # when it is resolved, so check those here with the same guard.
-            outbound_refs: list[RefItem] = list(child.comments) if isinstance(child, DocItem) else []
-            if isinstance(child, FloatingItem):
-                outbound_refs += [*child.captions, *child.footnotes, *child.references]
-            for outbound_ref in outbound_refs:
-                try:
-                    outbound_ref.resolve(self)
-                except (IndexError, AttributeError, TypeError, RuntimeError):
-                    if raise_on_error:
-                        raise ValueError(
-                            f"{child.self_ref} has a reference to {outbound_ref.cref}, "
-                            "which does not exist in the document"
-                        ) from None
-                    return False
             if child.parent.resolve(self) != root or not self.validate_tree(
                 child, raise_on_error=raise_on_error, _visited=visited
             ):
@@ -6250,6 +6234,38 @@ class DoclingDocument(BaseModel):
                     table.children.append(cell.ref)
                     child_crefs.add(cell.ref.cref)
 
+    def _validate_outbound_refs(self) -> None:
+        """Check the references the tree walk does not follow.
+
+        The tree walk follows the hierarchy, so a reference held in a comment, caption,
+        footnote or reference is only checked for items the walk reaches. An item that is
+        in the document but not linked from `body` or `furniture` keeps its references
+        unchecked and fails later in `RefItem.resolve()` with an IndexError, so check
+        every item here instead of only the reachable ones.
+
+        Raises:
+            ValueError: If an item holds a reference to something not in the document.
+        """
+        for item in (
+            *self.texts,
+            *self.tables,
+            *self.pictures,
+            *self.key_value_items,
+            *self.groups,
+            *self.field_items,
+        ):
+            outbound_refs: list[RefItem] = list(item.comments) if isinstance(item, DocItem) else []
+            if isinstance(item, FloatingItem):
+                outbound_refs += [*item.captions, *item.footnotes, *item.references]
+            for outbound_ref in outbound_refs:
+                try:
+                    outbound_ref.resolve(self)
+                except (IndexError, AttributeError, TypeError, RuntimeError):
+                    raise ValueError(
+                        f"{item.self_ref} has a reference to {outbound_ref.cref}, "
+                        "which does not exist in the document"
+                    ) from None
+
     @model_validator(mode="after")
     def validate_document(self) -> Self:
         """validate_document."""
@@ -6258,6 +6274,7 @@ class DoclingDocument(BaseModel):
             warnings.filterwarnings("ignore", category=DeprecationWarning)
             self.validate_tree(self.body, raise_on_error=True)
             self.validate_tree(self.furniture, raise_on_error=True)
+            self._validate_outbound_refs()
 
         self._clamp_provenance_bboxes_to_pages()
 

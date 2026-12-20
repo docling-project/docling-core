@@ -3015,6 +3015,23 @@ def test_validate_dangling_comment_ref():
     assert f"{text.self_ref} has a reference to #/texts/99" in str(valid_err_info.value)
 
 
+def test_validate_dangling_ref_outside_body_tree():
+    """An item that is in the document but not linked from body has its references checked too."""
+    doc = DoclingDocument(name="")
+    doc.add_text(label=DocItemLabel.TEXT, text="t0")
+    picture = doc.add_picture()
+    picture.captions = [RefItem(cref="#/texts/99999")]
+
+    data = doc.export_to_dict()
+    data["body"]["children"] = [
+        child for child in data["body"]["children"] if child.get("$ref") != picture.self_ref
+    ]
+
+    with pytest.raises(ValidationError) as valid_err_info:
+        DoclingDocument.model_validate(data)
+    assert f"{picture.self_ref} has a reference to #/texts/99999" in str(valid_err_info.value)
+
+
 def test_validate_resolvable_outbound_refs():
     """The control: captions, footnotes, references and comments that resolve still validate."""
     doc = DoclingDocument(name="")
