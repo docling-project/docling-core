@@ -253,6 +253,21 @@ def test_doctags_load_nested_picture_does_not_crash() -> None:
     assert [(item.label, item.text) for item in loaded.texts] == [(DocItemLabel.FIELD_KEY, "Name")]
 
 
+def test_doctags_load_nested_section_header_and_formula() -> None:
+    doctags = (
+        "<doctag><field_region><section_header_level_1>Section</section_header_level_1>"
+        "<formula>x + y</formula></field_region></doctag>"
+    )
+    loaded = DoclingDocument.load_from_doctags(DocTagsDocument.from_doctags_and_image_pairs([doctags], [None]))
+
+    assert len(loaded.field_regions) == 1
+    assert [(item.label, item.text) for item in loaded.texts] == [
+        (DocItemLabel.SECTION_HEADER, "Section"),
+        (DocItemLabel.FORMULA, "x + y"),
+    ]
+    assert all(item.parent.cref == loaded.field_regions[0].self_ref for item in loaded.texts)
+
+
 def test_doctags_load_container_inside_inline_does_not_crash() -> None:
     doctags = (
         "<doctag><inline><text>before</text><field_item><field_value>x</field_value></field_item></inline></doctag>"

@@ -4916,6 +4916,9 @@ class DoclingDocument(BaseModel):
         # field_value and code dispatches inside it); anything else nested
         # inside a container or inline run is skipped rather than crashing.
         _TEXT_ITEM_LABELS = frozenset(typing.get_args(TextItem.model_fields["label"].annotation)) | {
+            DocItemLabel.TITLE,
+            DocItemLabel.LIST_ITEM,
+            DocItemLabel.FORMULA,
             DocItemLabel.SECTION_HEADER,
             DocItemLabel.FIELD_HEADING,
             DocItemLabel.FIELD_VALUE,
@@ -5017,7 +5020,7 @@ class DoclingDocument(BaseModel):
                     container = doc.add_field_item(prov=item_prov, parent=parent)
                 elif item_tag == DocItemLabel.TRACK:
                     container = doc.add_track(prov=item_prov, parent=parent)
-                elif item_tag in _TEXT_ITEM_LABELS:
+                elif tag_to_doclabel.get(item_tag, DocItemLabel.TEXT) in _TEXT_ITEM_LABELS:
                     _add_text(
                         full_chunk=item_match.group(0),
                         bbox=item_bbox,
