@@ -1464,9 +1464,11 @@ class MarkdownDocSerializer(DocSerializer):
         """Serialize a document out of its parts."""
         text_res = "\n\n".join([p.text for p in parts if p.text])
         if self.requires_page_break():
+            params = self.params.merge_with_patch(patch=kwargs)
             page_sep = self.params.page_break_placeholder or ""
-            for full_match, _, _ in self._get_page_breaks(text=text_res):
-                text_res = text_res.replace(full_match, page_sep)
+            # a part of the document, or its meta data alone, does not span the declared pages
+            pad_edges = params.include_non_meta and self._serializes_all_pages(params)
+            text_res = self._align_page_breaks(text_res, page_sep=page_sep, pad_edges=pad_edges, delim="\n\n")
 
         return create_ser_result(text=text_res, span_source=parts)
 
