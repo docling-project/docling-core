@@ -3903,3 +3903,52 @@ def test_validate_accepts_resolvable_secondary_references() -> None:
     assert reloaded.pictures[0].references[0].cref == "#/texts/0"
     assert reloaded.pictures[0].footnotes[0].cref == "#/texts/0"
     assert reloaded.texts[0].comments[0].cref == "#/texts/0"
+
+
+@pytest.mark.parametrize(
+    ("collection_name", "item"),
+    [
+        pytest.param(
+            "texts",
+            TextItem(self_ref="#/texts/0", label=DocItemLabel.TEXT, text="hello", orig="hello"),
+            id="texts",
+        ),
+        pytest.param("pictures", PictureItem(self_ref="#/pictures/0"), id="pictures"),
+        pytest.param("tables", TableItem(self_ref="#/tables/0", data=TableData()), id="tables"),
+        pytest.param(
+            "key_value_items",
+            KeyValueItem(self_ref="#/key_value_items/0", graph=GraphData()),
+            id="key_value_items",
+        ),
+        pytest.param("form_items", FormItem(self_ref="#/form_items/0", graph=GraphData()), id="form_items"),
+        pytest.param("field_regions", FieldRegionItem(self_ref="#/field_regions/0"), id="field_regions"),
+        pytest.param("field_items", FieldItem(self_ref="#/field_items/0"), id="field_items"),
+        pytest.param("tracks", TrackItem(self_ref="#/tracks/0"), id="tracks"),
+    ],
+)
+def test_validate_rejects_dangling_comments_on_unlinked_items(collection_name: str, item: DocItem) -> None:
+    """Every item collection is checked, even when the item is not reachable from the body or furniture tree."""
+    item.comments = [FineRef(cref="#/texts/99")]
+    doc = DoclingDocument(name="dangling")
+    getattr(doc, collection_name).append(item)
+
+    data = doc.model_dump(mode="json")
+    with pytest.raises(
+        ValidationError, match=rf"{re.escape(item.self_ref)} has a dangling comment reference #/texts/99"
+    ):
+        DoclingDocument.model_validate(data)
+
+
+@pytest.mark.parametrize("field_name", ["captions", "references", "footnotes"])
+def test_validate_rejects_dangling_floating_refs_on_unlinked_items(field_name: str) -> None:
+    """Floating reference fields are checked on items absent from the document tree as well."""
+    track = TrackItem(self_ref="#/tracks/0")
+    setattr(track, field_name, [RefItem(cref="#/texts/99")])
+    doc = DoclingDocument(name="dangling")
+    doc.tracks.append(track)
+
+    data = doc.model_dump(mode="json")
+    with pytest.raises(
+        ValidationError, match=rf"{re.escape(track.self_ref)} has a dangling {field_name[:-1]} reference #/texts/99"
+    ):
+        DoclingDocument.model_validate(data)
