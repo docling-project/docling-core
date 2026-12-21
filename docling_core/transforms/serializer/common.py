@@ -5,6 +5,7 @@ import re
 import sys
 import warnings
 from abc import abstractmethod
+from bisect import bisect_left, bisect_right
 from collections.abc import Iterable
 from functools import cached_property
 from pathlib import Path, PurePath
@@ -991,6 +992,78 @@ class DocSerializer(BaseModel, BaseDocSerializer):
             prev_page_nr = int(match.group(1))
             next_page_nr = int(match.group(2))
             yield (full_match, prev_page_nr, next_page_nr)
+
+    def _serializes_all_pages(self, params: CommonParams | None = None) -> bool:
+        """Return whether the parameters leave out no page of the document.
+
+        Args:
+            params: The parameters to check. If not set, the parameters of the serializer.
+
+        Returns:
+            Whether the parameters select neither pages nor a range of elements.
+        """
+        params = self.params if params is None else params
+        return (
+            params.pages is None
+            and params.start_idx == 0
+            and params.stop_idx == CommonParams.model_fields["stop_idx"].default
+        )
+
+    def _first_content_page(self) -> int | None:
+        """Return the page of the first provenance of the first item that has one, if any."""
+        for item, _ in self.doc.iterate_items(with_groups=False, included_content_layers=self.params.layers):
+            if isinstance(item, DocItem) and item.prov:
+                return item.prov[0].page_no
+        return None
+
+    def _align_page_breaks(self, text: str, *, page_sep: str, pad_edges: bool, delim: str = "") -> str:
+        """Replace page-break markers by one page separator per page declared in the document.
+
+        A transition from page ``prev`` to page ``next`` emits one separator for each page
+        in ``doc.pages`` in the range ``(prev, next]``, and at least one. With ``pad_edges``,
+        the declared pages before the first and after the last serialized page are covered
+        as well. Page numbers that are not declared do not add separators, so a gap in the
+        page numbers does not multiply them.
+
+        Args:
+            text: The serialized document body containing page-break markers.
+            page_sep: The page separator of the output format. If empty, the markers are
+                only removed.
+            pad_edges: Whether to cover the declared pages before the first and after the
+                last serialized page, as it fits a serialization of the whole document.
+            delim: The delimiter between two consecutive separators, and between the body
+                and the separators added before and after it.
+
+        Returns:
+            The text with the markers replaced by page separators.
+        """
+        breaks = list(self._get_page_breaks(text=text))
+        if not page_sep:
+            for full_match, _, _ in breaks:
+                text = text.replace(full_match, page_sep)
+            return text
+
+        declared_pages = sorted(self.doc.pages)
+        for full_match, prev_page, next_page in breaks:
+            skipped = bisect_right(declared_pages, next_page) - bisect_right(declared_pages, prev_page)
+            # the separators repeated for an indented marker keep its indentation
+            start = text.find(full_match)
+            indent = text[text.rfind("\n", 0, start) + 1 : start] if delim else ""
+            sep = f"{delim}{indent}" if indent.isspace() else delim
+            # a transition needs a break even when neither page is declared
+            text = text.replace(full_match, sep.join([page_sep] * max(1, skipped)), 1)
+
+        if not pad_edges or not declared_pages:
+            return text
+        if breaks:
+            first_page = breaks[0][1]
+            last_page = max(next_page for _, _, next_page in breaks)
+        else:
+            content_page = self._first_content_page()
+            first_page = last_page = declared_pages[0] if content_page is None else content_page
+        leading = [page_sep] * bisect_left(declared_pages, first_page)
+        trailing = [page_sep] * (len(declared_pages) - bisect_right(declared_pages, last_page))
+        return delim.join([*leading, *([text] if text else []), *trailing])
 
 
 def _should_use_legacy_annotations(
