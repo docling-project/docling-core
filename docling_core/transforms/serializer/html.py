@@ -1261,6 +1261,15 @@ class HTMLDocSerializer(DocSerializer):
             elif applicable_pages is not None and len(applicable_pages) == 1:
                 pages[applicable_pages[0]] = html_content
 
+            # without a located item, the content without a location still belongs to its page
+            content_pages = [
+                page_no
+                for page_no, content in pages.items()
+                if (content.strip() if applicable_pages is None else page_no in applicable_pages)
+            ]
+            # a declared page without content gets a row as well, to stay next to its page image
+            pages = {page_no: pages.get(page_no, "") for page_no in self._get_split_view_pages(content_pages)}
+
             html_parts.append("<table>")
             html_parts.append("<tbody>")
 
@@ -1270,8 +1279,6 @@ class HTMLDocSerializer(DocSerializer):
 
             for page_no, page in pages.items():
                 if isinstance(page_no, int):
-                    if applicable_pages is not None and page_no not in applicable_pages:
-                        continue
                     page_img = self.doc.pages[page_no].image
                     vized_page = vized_pages_dict.get(page_no)
 
@@ -1446,3 +1453,28 @@ class HTMLDocSerializer(DocSerializer):
     def requires_page_break(self):
         """Whether to add page breaks."""
         return self.params.output_style == HTMLOutputStyle.SPLIT_PAGE
+
+    def _get_split_view_pages(self, content_pages: list[int]) -> list[int]:
+        """Return the pages that get a row in the split page view, in ascending order.
+
+        Besides the pages with content, the pages declared in ``doc.pages`` without
+        content get a row: all of them when the whole document is serialized, else the
+        ones selected with the ``pages`` parameter or, without such a selection, the
+        ones between the first and the last page with content.
+
+        Args:
+            content_pages: The pages with serialized content.
+
+        Returns:
+            The numbers of the pages to show.
+        """
+        content = set(content_pages)
+        if self.params.pages is not None:
+            blank = {page_no for page_no in self.doc.pages if page_no in self.params.pages}
+        elif self._serializes_all_pages():
+            blank = set(self.doc.pages)
+        elif content:
+            blank = {page_no for page_no in self.doc.pages if min(content) < page_no < max(content)}
+        else:
+            blank = set()
+        return sorted(content | blank)
