@@ -107,41 +107,7 @@ class _TableText(NamedTuple):
 
 
 class TripletTableSerializer(BaseTableSerializer):
-    """Table serializer that states every body cell as a ``row, column = value`` triplet.
-
-    The labels are read from ``item.data.grid`` and the flags of its cells, and are never guessed from
-    the position of a cell:
-
-    - The column header block is the leading run of rows holding ``column_header`` cells, as counted by
-      ``TableData._count_column_header_rows``; flagged cells below it are ordinary values. A column is
-      labelled by the texts of its header cells, top to bottom, and a header cell spanning several
-      columns labels each of them.
-    - A row is labelled by the texts of its ``row_header`` cells, whichever columns they are in.
-    - ``" - "`` only joins the texts of a stacked header, made of several header cells for the same
-      column or row, so ``native backend`` above ``TTS`` reads ``native backend - TTS``.
-    - A column or row without such texts is labelled ``col_{j}`` or ``row_{i}``, where ``i`` and ``j``
-      are the zero-based indices in ``item.data.grid``, header rows included. A table without flags is
-      therefore serialized as ``row_0, col_0 = a. row_0, col_1 = b. ...``. This strict positional form
-      is intentionally verbose: producers wanting the compact form set the header flags.
-    - A ``row_section`` cell sets the section of its body row and of the following rows, up to the next
-      section row, and their labels read ``section, row label``. An empty section cell clears it.
-
-    Header cells, section cells, empty cells and the repetitions of a spanning cell are not values, and
-    the triplets are joined with ``". "``. A rich cell holding a nested table is serialized with the same
-    rules, and each inner triplet is prefixed with the labels of that cell, as in
-    ``row_3, col_1 -> row_0, col_0 = value``; ``->`` serves no other purpose. When the nested table
-    yields no triplets, or is nested deeper than ``_MAX_NESTED_TABLE_DEPTH``, its plain text is an
-    ordinary value instead. A nested table used as a label contributes its flattened text.
-
-    Some tables yield no triplets:
-
-    - A table made of a single distinct cell is serialized as the content of that cell, as plain text.
-    - A table made only of header rows is serialized as its column headers joined with ``". "``.
-    - Otherwise, for instance when every body cell is a row header, the non-empty cell texts are
-      flattened (see ``_flatten_table_text``).
-
-    Captions come before the table text and footnotes after it, separated by blank lines.
-    """
+    """Table serializer that states every body cell as a ``row, column = value`` triplet."""
 
     @staticmethod
     def _flatten_table_text(texts: Iterable[str]) -> str:
