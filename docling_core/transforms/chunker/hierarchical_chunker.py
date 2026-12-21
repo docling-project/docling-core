@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 import logging
-from collections.abc import Iterator
-from typing import Annotated, Any, Optional, Union
+from collections.abc import Iterable, Iterator
+from itertools import groupby
+from typing import Annotated, Any, NamedTuple, Optional, Union
 
-import pandas as pd
 from pydantic import ConfigDict, Field
 from typing_extensions import override
 
@@ -23,6 +23,7 @@ from docling_core.transforms.serializer.base import (
 )
 from docling_core.transforms.serializer.common import DocSerializer, create_ser_result, get_inline_content_group
 from docling_core.transforms.serializer.markdown import (
+    HEADER_ROW_SEPARATOR,
     MarkdownDocSerializer,
     MarkdownParams,
 )
@@ -37,12 +38,20 @@ from docling_core.types.doc.document import (
     LevelNumber,
     ListGroup,
     NodeItem,
+    RichTableCell,
     SectionHeaderItem,
+    TableCell,
     TableItem,
     TitleItem,
 )
 
 _logger = logging.getLogger(__name__)
+
+_MAX_NESTED_TABLE_DEPTH = 3
+"""Deepest level, counting the outer table as 0, at which a table held by a rich cell still yields triplets."""
+
+_Anchor = tuple[int, int]
+"""The ``(start_row_offset_idx, start_col_offset_idx)`` position that identifies a table cell."""
 
 
 def _get_heading_content(heading: TitleItem | SectionHeaderItem, doc: DoclingDocument) -> NodeItem | None:
@@ -65,27 +74,319 @@ def _get_heading_content(heading: TitleItem | SectionHeaderItem, doc: DoclingDoc
     return None
 
 
+def _get_anchor(cell: TableCell) -> _Anchor:
+    """Return the position that identifies a cell, however many grid positions it covers.
+
+    Args:
+        cell: The table cell.
+
+    Returns:
+        The row and column offsets at which the cell starts.
+    """
+    return cell.start_row_offset_idx, cell.start_col_offset_idx
+
+
+class _TableText(NamedTuple):
+    """The triplet serialization of the cells of a table.
+
+    Attributes:
+        triplets: The triplets of the body cells.
+        fallback: The text standing for the table when it yields no triplets: the single-cell text,
+            the header text, or the flattened text.
+        flat: The non-empty texts of the distinct cells joined with ``". "``.
+    """
+
+    triplets: list[str]
+    fallback: str
+    flat: str
+
+    @property
+    def text(self) -> str:
+        """The triplets joined with ``". "``, or the fallback text when there are none."""
+        return ". ".join(self.triplets) if self.triplets else self.fallback
+
+
 class TripletTableSerializer(BaseTableSerializer):
-    """Triplet-based table item serializer."""
+    """Table serializer that states every body cell as a ``row, column = value`` triplet.
+
+    The labels are read from ``item.data.grid`` and the flags of its cells, and are never guessed from
+    the position of a cell:
+
+    - The column header block is the leading run of rows holding ``column_header`` cells, as counted by
+      ``TableData._count_column_header_rows``; flagged cells below it are ordinary values. A column is
+      labelled by the texts of its header cells, top to bottom, and a header cell spanning several
+      columns labels each of them.
+    - A row is labelled by the texts of its ``row_header`` cells, whichever columns they are in.
+    - ``" - "`` only joins the texts of a stacked header, made of several header cells for the same
+      column or row, so ``native backend`` above ``TTS`` reads ``native backend - TTS``.
+    - A column or row without such texts is labelled ``col_{j}`` or ``row_{i}``, where ``i`` and ``j``
+      are the zero-based indices in ``item.data.grid``, header rows included. A table without flags is
+      therefore serialized as ``row_0, col_0 = a. row_0, col_1 = b. ...``. This strict positional form
+      is intentionally verbose: producers wanting the compact form set the header flags.
+    - A ``row_section`` cell sets the section of its body row and of the following rows, up to the next
+      section row, and their labels read ``section, row label``. An empty section cell clears it.
+
+    Header cells, section cells, empty cells and the repetitions of a spanning cell are not values, and
+    the triplets are joined with ``". "``. A rich cell holding a nested table is serialized with the same
+    rules, and each inner triplet is prefixed with the labels of that cell, as in
+    ``row_3, col_1 -> row_0, col_0 = value``; ``->`` serves no other purpose. When the nested table
+    yields no triplets, or is nested deeper than ``_MAX_NESTED_TABLE_DEPTH``, its plain text is an
+    ordinary value instead. A nested table used as a label contributes its flattened text.
+
+    Some tables yield no triplets:
+
+    - A table made of a single distinct cell is serialized as the content of that cell, as plain text.
+    - A table made only of header rows is serialized as its column headers joined with ``". "``.
+    - Otherwise, for instance when every body cell is a row header, the non-empty cell texts are
+      flattened (see ``_flatten_table_text``).
+
+    Captions come before the table text and footnotes after it, separated by blank lines.
+    """
 
     @staticmethod
-    def _flatten_table_text(table_df: pd.DataFrame) -> str:
-        """Last-resort fallback that turns a table into plain text.
+    def _flatten_table_text(texts: Iterable[str]) -> str:
+        """Turn a table that yields no triplets into plain text.
 
-        The preferred output of this serializer is the triplet form
-        'row, column = value'. When that comes out empty - for example on
-        single-cell RichTableCell layout tables where the header and row
-        labels are blank - we fall back to this helper so the table still
-        contributes something chunkable and does not end up consuming its
-        sibling refs.
+        For example, the cell texts of ``[["A", ""], ["B", "C"]]`` become ``A. B. C``.
 
-        Cells are read row by row, blanks are skipped, and the remaining
-        values are joined with '. '. So a table like [['A', ''], ['B', 'C']]
-        becomes 'A. B. C'.
+        Args:
+            texts: The resolved texts of the distinct cells, in row-major order.
+
+        Returns:
+            The non-empty texts joined with ``". "``.
         """
-        return ". ".join(
-            text for row in table_df.itertuples(index=False, name=None) for value in row if (text := str(value).strip())
+        return ". ".join(text for text in texts if text)
+
+    @staticmethod
+    def _get_distinct_cells(grid: list[list[TableCell]]) -> dict[_Anchor, TableCell]:
+        """Collect the distinct cells of a grid, which repeats a spanning cell at every position it covers.
+
+        Args:
+            grid: The table grid, or some of its rows.
+
+        Returns:
+            The cells by anchor, in row-major order of first occurrence; when several cells share an
+            anchor, the first one wins.
+        """
+        cells: dict[_Anchor, TableCell] = {}
+        for row in grid:
+            for cell in row:
+                cells.setdefault(_get_anchor(cell), cell)
+        return cells
+
+    def _resolve_cells(
+        self,
+        cells: dict[_Anchor, TableCell],
+        *,
+        doc: DoclingDocument,
+        doc_serializer: BaseDocSerializer,
+        nesting_depth: int,
+        **kwargs: Any,
+    ) -> tuple[dict[_Anchor, str], dict[_Anchor, _TableText]]:
+        """Resolve the content of the distinct cells of a table, each once.
+
+        Args:
+            cells: The distinct cells of the table, by anchor.
+            doc: The document holding the table.
+            doc_serializer: The serializer of the content of the rich cells, which marks it visited.
+            nesting_depth: The nesting level of the table, 0 for the outer table.
+            **kwargs: The serialization arguments, including the ``visited`` set to update.
+
+        Returns:
+            The stripped text of each cell, where a nested table gives its flattened text, and the
+            serialization of each nested table, both by anchor.
+        """
+        texts: dict[_Anchor, str] = {}
+        nested_tables: dict[_Anchor, _TableText] = {}
+        for anchor, cell in cells.items():
+            if not isinstance(cell, RichTableCell):
+                texts[anchor] = cell.text.strip()
+            elif isinstance(ref_item := cell.ref.resolve(doc=doc), TableItem):
+                nested_tables[anchor] = self._serialize_nested_table(
+                    ref_item,
+                    doc=doc,
+                    doc_serializer=doc_serializer,
+                    nesting_depth=nesting_depth + 1,
+                    **kwargs,
+                )
+                texts[anchor] = nested_tables[anchor].flat
+            else:
+                texts[anchor] = doc_serializer.serialize(item=ref_item, **kwargs).text.strip()
+        return texts, nested_tables
+
+    def _serialize_nested_table(
+        self,
+        item: TableItem,
+        *,
+        doc: DoclingDocument,
+        doc_serializer: BaseDocSerializer,
+        nesting_depth: int,
+        **kwargs: Any,
+    ) -> _TableText:
+        """Serialize a table held by a rich cell, and mark it visited.
+
+        Args:
+            item: The nested table.
+            doc: The document holding the table.
+            doc_serializer: The serializer of the content of the rich cells.
+            nesting_depth: The nesting level of the table, 1 for a table held by the outer table.
+            **kwargs: The serialization arguments, including the ``visited`` set to update.
+
+        Returns:
+            The serialization of the table. Past ``_MAX_NESTED_TABLE_DEPTH``, it has no triplets and its
+            text flattens the plain ``text`` of the cells, without resolving the rich cells.
+        """
+        if (visited := kwargs.get("visited")) is not None:
+            visited.add(item.self_ref)
+        if item.self_ref in doc_serializer.get_excluded_refs(**kwargs):
+            return _TableText([], "", "")
+        if nesting_depth > _MAX_NESTED_TABLE_DEPTH:
+            cells = self._get_distinct_cells(item.data.grid)
+            text = self._flatten_table_text(cell.text.strip() for cell in cells.values())
+            return _TableText([], text, text)
+        return self._serialize_cells(
+            item,
+            doc=doc,
+            doc_serializer=doc_serializer,
+            nesting_depth=nesting_depth,
+            **kwargs,
         )
+
+    @staticmethod
+    def _get_column_headers(
+        grid: list[list[TableCell]],
+        texts: dict[_Anchor, str],
+        num_header_rows: int,
+    ) -> list[str]:
+        """Join the texts of the header cells of each column.
+
+        Args:
+            grid: The table grid, with at least one row.
+            texts: The resolved cell texts, by anchor.
+            num_header_rows: The number of leading grid rows forming the column header block.
+
+        Returns:
+            For each column, the non-empty texts of its header cells, top to bottom, joined with
+            ``HEADER_ROW_SEPARATOR``; a header cell spanning several rows counts once.
+        """
+        headers: list[str] = []
+        for j in range(len(grid[0])):
+            anchors = dict.fromkeys(_get_anchor(grid[i][j]) for i in range(num_header_rows))
+            headers.append(HEADER_ROW_SEPARATOR.join(text for anchor in anchors if (text := texts[anchor])))
+        return headers
+
+    def _get_labels(
+        self,
+        grid: list[list[TableCell]],
+        texts: dict[_Anchor, str],
+        num_header_rows: int,
+    ) -> tuple[list[str], list[str]]:
+        """Build the labels of the columns and rows of a table from the flags of its cells.
+
+        Args:
+            grid: The table grid, with at least one row.
+            texts: The resolved cell texts, by anchor.
+            num_header_rows: The number of leading grid rows forming the column header block.
+
+        Returns:
+            The label of each column and the label of each row, indexed like the grid. Columns are
+            labelled by their header cells and rows by their ``row_header`` cells, or else ``col_{j}`` and
+            ``row_{i}``; the label of a body row is prefixed with its section, if any.
+        """
+        col_labels = [
+            header or f"col_{j}" for j, header in enumerate(self._get_column_headers(grid, texts, num_header_rows))
+        ]
+        row_labels: list[str] = []
+        section = ""
+        for i, row in enumerate(grid):
+            row_cells = self._get_distinct_cells([row])
+            section_texts = [texts[anchor] for anchor, cell in row_cells.items() if cell.row_section and anchor[0] == i]
+            if section_texts and i >= num_header_rows:
+                section = HEADER_ROW_SEPARATOR.join(text for text in section_texts if text)
+            header_texts = [
+                texts[anchor] for anchor, cell in row_cells.items() if cell.row_header and not cell.row_section
+            ]
+            label = HEADER_ROW_SEPARATOR.join(text for text in header_texts if text) or f"row_{i}"
+            row_labels.append(f"{section}, {label}" if section else label)
+        return col_labels, row_labels
+
+    def _get_triplets(
+        self,
+        grid: list[list[TableCell]],
+        texts: dict[_Anchor, str],
+        nested_tables: dict[_Anchor, _TableText],
+        num_header_rows: int,
+    ) -> list[str]:
+        """Build the triplets of the body cells of a table.
+
+        Args:
+            grid: The table grid, with at least one row.
+            texts: The resolved cell texts, by anchor.
+            nested_tables: The serialization of the nested tables, by anchor.
+            num_header_rows: The number of leading grid rows forming the column header block.
+
+        Returns:
+            In row-major order, ``row, column = value`` for each body cell holding a value, or
+            ``row, column -> inner triplet`` for each triplet of a nested table.
+        """
+        col_labels, row_labels = self._get_labels(grid, texts, num_header_rows)
+        triplets: list[str] = []
+        seen: set[_Anchor] = set()
+        for i in range(num_header_rows, len(grid)):
+            for j, cell in enumerate(grid[i]):
+                anchor = _get_anchor(cell)
+                if anchor in seen or anchor[0] < num_header_rows or cell.row_header or cell.row_section:
+                    continue
+                seen.add(anchor)
+                labels = f"{row_labels[i]}, {col_labels[j]}"
+                nested = nested_tables.get(anchor)
+                if nested is not None and nested.triplets:
+                    triplets.extend(f"{labels} -> {triplet}" for triplet in nested.triplets)
+                elif text := nested.fallback if nested is not None else texts[anchor]:
+                    triplets.append(f"{labels} = {text}")
+        return triplets
+
+    def _serialize_cells(
+        self,
+        item: TableItem,
+        *,
+        doc: DoclingDocument,
+        doc_serializer: BaseDocSerializer,
+        nesting_depth: int,
+        **kwargs: Any,
+    ) -> _TableText:
+        """Serialize the cells of a table, without its captions and footnotes.
+
+        Args:
+            item: The table to serialize.
+            doc: The document holding the table.
+            doc_serializer: The serializer of the content of the rich cells.
+            nesting_depth: The nesting level of the table, 0 for the outer table.
+            **kwargs: The serialization arguments, including the ``visited`` set to update.
+
+        Returns:
+            The serialization of the table.
+        """
+        if item.data.num_rows <= 0 or item.data.num_cols <= 0:
+            return _TableText([], "", "")
+        grid = item.data.grid
+        cells = self._get_distinct_cells(grid)
+        texts, nested_tables = self._resolve_cells(
+            cells,
+            doc=doc,
+            doc_serializer=doc_serializer,
+            nesting_depth=nesting_depth,
+            **kwargs,
+        )
+        flat = self._flatten_table_text(texts.values())
+        if len(cells) == 1:
+            (anchor,) = cells
+            return _TableText([], nested_tables[anchor].text if anchor in nested_tables else texts[anchor], flat)
+        num_header_rows = item.data._count_column_header_rows(grid=grid)
+        if num_header_rows >= len(grid):
+            headers = (header for header in self._get_column_headers(grid, texts, num_header_rows) if header)
+            return _TableText([], ". ".join(header for header, _ in groupby(headers)), flat)
+        return _TableText(self._get_triplets(grid, texts, nested_tables, num_header_rows), flat, flat)
 
     @override
     def serialize(
@@ -94,7 +395,7 @@ class TripletTableSerializer(BaseTableSerializer):
         item: TableItem,
         doc_serializer: BaseDocSerializer,
         doc: DoclingDocument,
-        **kwargs,
+        **kwargs: Any,
     ) -> SerializationResult:
         """Serializes the passed item."""
         parts: list[SerializationResult] = []
@@ -108,55 +409,14 @@ class TripletTableSerializer(BaseTableSerializer):
             parts.append(cap_res)
 
         if item.self_ref not in doc_serializer.get_excluded_refs(**kwargs):
-            table_text = ""
             local_kwargs = {**kwargs, "visited": set(shared_visited)} if shared_visited is not None else kwargs
-            table_df = item._export_to_dataframe_with_options(
-                doc,
+            table_text = self._serialize_cells(
+                item,
+                doc=doc,
                 doc_serializer=doc_serializer,
+                nesting_depth=0,
                 **local_kwargs,
-            )
-
-            # Header-only tables produce a dataframe with 0 rows. Emit the
-            # header text directly instead of dropping the table on the floor.
-            if table_df.shape[0] == 0 and len(table_df.columns) > 0:
-                table_text = ". ".join(text for col in table_df.columns if (text := str(col).strip()))
-
-            if table_df.shape[0] >= 1 and table_df.shape[1] >= 1:
-                fallback_df = table_df
-                # Handle single-column tables
-                if table_df.shape[1] == 1:
-                    # For single-column tables, use first row as column name
-                    # and remaining rows as values
-                    col_name = str(table_df.iloc[0, 0]).strip()
-                    values = [str(val).strip() for val in table_df.iloc[1:, 0].to_list()]
-                    if values:
-                        table_text_parts = [f"{col_name} = {val}" for val in values]
-                        table_text = ". ".join(table_text_parts)
-                    else:
-                        # Single-row single-column table: emit the cell text
-                        table_text = col_name
-                else:
-                    # For multi-column tables
-                    # object dtype so the header row can be inserted regardless of column dtype
-                    triplet_df = table_df.astype(object)
-                    triplet_df.loc[-1] = triplet_df.columns
-                    triplet_df.index = triplet_df.index + 1
-                    triplet_df = triplet_df.sort_index()
-
-                    rows = [str(item).strip() for item in triplet_df.iloc[:, 0].to_list()]
-                    cols = [str(item).strip() for item in triplet_df.iloc[0, :].to_list()]
-
-                    nrows = triplet_df.shape[0]
-                    ncols = triplet_df.shape[1]
-                    table_text_parts = [
-                        f"{rows[i]}, {cols[j]} = {str(triplet_df.iloc[i, j]).strip()}"
-                        for i in range(1, nrows)
-                        for j in range(1, ncols)
-                    ]
-                    table_text = ". ".join(table_text_parts)
-
-                if not table_text:
-                    table_text = self._flatten_table_text(fallback_df)
+            ).text
 
             if table_text:
                 if shared_visited is not None:
