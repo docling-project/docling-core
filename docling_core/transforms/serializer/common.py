@@ -1009,14 +1009,54 @@ class DocSerializer(BaseModel, BaseDocSerializer):
             and params.stop_idx == CommonParams.model_fields["stop_idx"].default
         )
 
-    def _first_content_page(self) -> int | None:
-        """Return the page of the first provenance of the first item that has one, if any."""
-        for item, _ in self.doc.iterate_items(with_groups=False, included_content_layers=self.params.layers):
+    def _first_content_page(self, layers: set[ContentLayer] | None = None) -> int | None:
+        """Return the page of the first provenance of the first item that has one, if any.
+
+        Args:
+            layers: The content layers to look at. If not set, the layers of the serializer.
+
+        Returns:
+            The page number, or None if no item of these layers has a provenance.
+        """
+        layers = self.params.layers if layers is None else layers
+        for item, _ in self.doc.iterate_items(with_groups=False, included_content_layers=layers):
             if isinstance(item, DocItem) and item.prov:
                 return item.prov[0].page_no
         return None
 
-    def _align_page_breaks(self, text: str, *, page_sep: str, pad_edges: bool, delim: str = "") -> str:
+    @staticmethod
+    def _repeated_page_sep_delim(text: str, start: int, end: int, delim: str) -> str:
+        """Return the delimiter between the separators that replace the marker at ``text[start:end]``.
+
+        Args:
+            text: The text that contains the marker.
+            start: The index of the first character of the marker.
+            end: The index after the last character of the marker.
+            delim: The delimiter between two separators that stand on lines of their own.
+
+        Returns:
+            The delimiter that keeps the line or the indentation of the marker.
+        """
+        if not delim:
+            return delim
+        line_end = text.find("\n", end)
+        before = text[text.rfind("\n", 0, start) + 1 : start]
+        after = text[end : len(text) if line_end < 0 else line_end]
+        if before.strip() or after.strip():
+            # inside a line of text, as in a table cell, the separators stay on that line
+            return ""
+        # the separators repeated for an indented marker keep its indentation
+        return f"{delim}{before}"
+
+    def _align_page_breaks(
+        self,
+        text: str,
+        *,
+        page_sep: str,
+        pad_edges: bool,
+        delim: str = "",
+        layers: set[ContentLayer] | None = None,
+    ) -> str:
         """Replace page-break markers by one page separator per page declared in the document.
 
         A transition from page ``prev`` to page ``next`` emits one separator for each page
@@ -1032,7 +1072,10 @@ class DocSerializer(BaseModel, BaseDocSerializer):
             pad_edges: Whether to cover the declared pages before the first and after the
                 last serialized page, as it fits a serialization of the whole document.
             delim: The delimiter between two consecutive separators, and between the body
-                and the separators added before and after it.
+                and the separators added before and after it. The separators repeated for
+                a marker inside a line of text are not delimited, to stay on that line.
+            layers: The content layers that were serialized. If not set, the layers of
+                the serializer.
 
         Returns:
             The text with the markers replaced by page separators.
@@ -1046,10 +1089,8 @@ class DocSerializer(BaseModel, BaseDocSerializer):
         declared_pages = sorted(self.doc.pages)
         for full_match, prev_page, next_page in breaks:
             skipped = bisect_right(declared_pages, next_page) - bisect_right(declared_pages, prev_page)
-            # the separators repeated for an indented marker keep its indentation
             start = text.find(full_match)
-            indent = text[text.rfind("\n", 0, start) + 1 : start] if delim else ""
-            sep = f"{delim}{indent}" if indent.isspace() else delim
+            sep = self._repeated_page_sep_delim(text, start, start + len(full_match), delim)
             # a transition needs a break even when neither page is declared
             text = text.replace(full_match, sep.join([page_sep] * max(1, skipped)), 1)
 
@@ -1059,7 +1100,7 @@ class DocSerializer(BaseModel, BaseDocSerializer):
             first_page = breaks[0][1]
             last_page = max(next_page for _, _, next_page in breaks)
         else:
-            content_page = self._first_content_page()
+            content_page = self._first_content_page(layers)
             first_page = last_page = declared_pages[0] if content_page is None else content_page
         leading = [page_sep] * bisect_left(declared_pages, first_page)
         trailing = [page_sep] * (len(declared_pages) - bisect_right(declared_pages, last_page))

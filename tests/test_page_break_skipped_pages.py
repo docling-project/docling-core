@@ -23,9 +23,12 @@ from docling_core.types.doc.document import (
     ContentLayer,
     DoclingDocument,
     ProvenanceItem,
+    RichTableCell,
     SummaryMetaField,
+    TableCell,
+    TableData,
 )
-from docling_core.types.doc.labels import DocItemLabel
+from docling_core.types.doc.labels import DocItemLabel, GroupLabel
 
 _PAGE_BREAK = "<!-- page break -->"
 _TAG = re.compile(r"<[^>]+>")
@@ -211,6 +214,45 @@ def test_md_blank_page_inside_a_nested_list_keeps_indent():
     )
 
 
+def test_md_blank_page_inside_a_table_cell_keeps_the_row():
+    """The page breaks inside a line of text stay on that line, so that the table is not interrupted."""
+    doc = _doc_with_pages([1, 2, 3], [])
+    table = doc.add_table(data=TableData(num_rows=2, num_cols=1), prov=_prov(1))
+    group = doc.add_group(parent=table, label=GroupLabel.UNSPECIFIED)
+    for page_no in (1, 3):
+        doc.add_text(parent=group, label=DocItemLabel.TEXT, text=_text(page_no), prov=_prov(page_no))
+    header = TableCell(
+        text="header", start_row_offset_idx=0, end_row_offset_idx=1, start_col_offset_idx=0, end_col_offset_idx=1
+    )
+    rich_cell = RichTableCell(
+        text="",
+        start_row_offset_idx=1,
+        end_row_offset_idx=2,
+        start_col_offset_idx=0,
+        end_col_offset_idx=1,
+        ref=group.get_ref(),
+    )
+    for cell in (header, rich_cell):
+        doc.add_table_cell(table_item=table, cell=cell)
+
+    rows = doc.export_to_markdown(page_break_placeholder=_PAGE_BREAK).splitlines()
+
+    assert len(rows) == 3
+    assert all(row.startswith("|") and row.endswith("|") for row in rows)
+    assert f"{_PAGE_BREAK}{_PAGE_BREAK}" in rows[2]
+
+
+def test_md_blank_page_inside_an_inline_group_keeps_the_paragraph():
+    doc = _doc_with_pages([1, 2, 3], [])
+    group = doc.add_inline_group()
+    for page_no in (1, 3):
+        doc.add_text(parent=group, label=DocItemLabel.TEXT, text=f"{_text(page_no)} ", prov=_prov(page_no))
+
+    markdown = doc.export_to_markdown(page_break_placeholder=_PAGE_BREAK)
+
+    assert markdown.strip() == f"{_text(1)} {_PAGE_BREAK}{_PAGE_BREAK}{_text(3)}"
+
+
 # =============================================================================
 # Test: Partial serialization
 # =============================================================================
@@ -241,6 +283,19 @@ def test_selection_passed_to_serialize_adds_no_leading_or_trailing_page_breaks()
 
     assert _split_md(md_ser.serialize(pages={2, 3}).text) == [_text(2), _text(3)]
     assert _split_doctags(doctags_ser.serialize(pages={2, 3}).text) == [_text(2), _text(3)]
+
+
+def test_layers_passed_to_serialize_decide_the_page_of_the_content():
+    """The layers for a single call count like the layers in the parameters."""
+    doc = _doc_with_pages([1, 2, 3], [1])
+    doc.add_text(label=DocItemLabel.PAGE_HEADER, text="header", prov=_prov(2), content_layer=ContentLayer.FURNITURE)
+
+    md_ser = MarkdownDocSerializer(doc=doc, params=MarkdownParams(page_break_placeholder=_PAGE_BREAK))
+    doctags_ser = DocTagsDocSerializer(doc=doc, params=DocTagsParams(add_location=False))
+
+    # the header is the only content, and it is on the second of the three pages
+    assert _split_md(md_ser.serialize(layers={ContentLayer.FURNITURE}).text) == ["", "header", ""]
+    assert _split_doctags(doctags_ser.serialize(layers={ContentLayer.FURNITURE}).text) == ["", "header", ""]
 
 
 def test_meta_data_alone_gets_no_page_break():

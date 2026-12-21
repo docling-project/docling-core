@@ -1468,7 +1468,9 @@ class MarkdownDocSerializer(DocSerializer):
             page_sep = self.params.page_break_placeholder or ""
             # a part of the document, or its meta data alone, does not span the declared pages
             pad_edges = params.include_non_meta and self._serializes_all_pages(params)
-            text_res = self._align_page_breaks(text_res, page_sep=page_sep, pad_edges=pad_edges, delim="\n\n")
+            text_res = self._align_page_breaks(
+                text_res, page_sep=page_sep, pad_edges=pad_edges, delim="\n\n", layers=params.layers
+            )
 
         return create_ser_result(text=text_res, span_source=parts)
 
