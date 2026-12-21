@@ -3016,12 +3016,14 @@ def test_validate_dangling_comment_ref():
     assert f"{text.self_ref} has a reference to #/texts/99" in str(valid_err_info.value)
 
 
-@pytest.mark.parametrize("collection", ["form_items", "field_regions"])
+@pytest.mark.parametrize("collection", ["form_items", "field_regions", "tracks"])
 def test_validate_dangling_ref_in_an_unlinked_form_or_field_region(collection):
     """The item lists outside the body tree are checked for dangling references too."""
     doc = DoclingDocument(name="repro")
     if collection == "form_items":
         item = FormItem(self_ref="#/form_items/0", graph=GraphData(), captions=[RefItem(cref="#/texts/99")])
+    elif collection == "tracks":
+        item = TrackItem(self_ref="#/tracks/0", comments=[FineRef(cref="#/texts/99")])
     else:
         item = FieldRegionItem(self_ref="#/field_regions/0", comments=[FineRef(cref="#/texts/99")])
     getattr(doc, collection).append(item)
