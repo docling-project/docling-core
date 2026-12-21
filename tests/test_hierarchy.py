@@ -5,7 +5,7 @@ import pytest
 from pydantic import ValidationError
 
 from docling_core.transforms.serializer.doclang import DocLangDocSerializer, DocLangParams
-from docling_core.types.doc import DocItemLabel, DoclingDocument, RichTableCell, TableData
+from docling_core.types.doc import ContentLayer, DocItemLabel, DoclingDocument, GroupLabel, RichTableCell, TableData
 from tests.test_serialization import verify
 from tests.test_serialization_doclang import _verify_doc
 
@@ -161,3 +161,20 @@ def test_hierarchize_all_docs(json_file: Path) -> None:
                 assert cell.ref in table.children, (
                     f"In {json_file.name}: Cell {cell.ref.cref} should be in table's children"
                 )
+
+
+def test_flatten_keeps_the_notes_of_a_heading(simple_doc: DoclingDocument) -> None:
+    """A comment on a heading is not content of its section, so it stays on the heading."""
+    doc = simple_doc
+    heading = doc.add_heading(text="Heading", level=1)
+    comments = doc.add_group(label=GroupLabel.COMMENT_SECTION, parent=heading, content_layer=ContentLayer.NOTES)
+    doc.add_comment(text="A comment", parent=comments, targets=[heading])
+    paragraph = doc.add_text(label=DocItemLabel.TEXT, text="Paragraph", parent=heading)
+
+    doc._flatten()
+
+    assert heading.children == [comments.get_ref()]
+    _verify_parent_child_relationship(comments, heading, "Comment group")
+    assert doc.body.children == [heading.get_ref(), paragraph.get_ref()]
+    _verify_parent_child_relationship(paragraph, doc.body, "Paragraph")
+    _validate_doc(doc)

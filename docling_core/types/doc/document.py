@@ -1483,7 +1483,14 @@ class DoclingDocument(BaseModel):
                     section_root_by_level[introduced_level] = item
 
     def _flatten(self):
-        """Flatten the document's titles and headings into a single level."""
+        """Flatten the document's titles and headings into a single level.
+
+        The content of a title or heading moves to the container of the title or
+        heading, just after it. Two kinds of children stay on the title or heading,
+        because they are not content of the section: a leading inline group that
+        holds the text of a rich title or heading, and the notes (for example, a
+        comment on the heading).
+        """
         resume_node: NodeItem | None = self.body
 
         while resume_node:
@@ -1504,6 +1511,8 @@ class DoclingDocument(BaseModel):
                         if not (  # don't move inline groups that capture the actual heading text (e.g. rich)
                             item.text == "" and idx == 0 and isinstance(child_ref.resolve(doc=self), InlineGroup)
                         )
+                        # don't move the notes of the heading (e.g. a comment on it)
+                        and child_ref.resolve(doc=self).content_layer != ContentLayer.NOTES
                     ]
                     if child_refs_to_move:
                         self._shift_down(
