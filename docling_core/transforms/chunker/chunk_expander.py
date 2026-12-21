@@ -85,10 +85,16 @@ class TreeChunkExpander(BaseChunkExpander):
         for top_item in top_items:
             if isinstance(top_item, ListGroup | InlineGroup | DocItem):
                 try:
-                    ser_res = serializer.serialize(item=top_item)
-                    content += ser_res.text + "\n"
-                    # Extract doc_items from serialization result
-                    all_doc_items.extend(ser_res.get_unique_doc_items())
+                    # get_parts walks the whole subtree of the top item (the
+                    # shared visited set keeps a group's children from being
+                    # emitted twice). serialize() alone would emit only the
+                    # item itself, e.g. the title line of a nested section.
+                    ser_res = serializer.get_parts(item=top_item)
+                    for part in ser_res:
+                        if part.text:
+                            content += part.text + "\n"
+                            # Extract doc_items from serialization result
+                            all_doc_items.extend(part.get_unique_doc_items())
 
                 except Exception as e:
                     _logger.warning(f"error in extracting text of {top_item}: {e}")
