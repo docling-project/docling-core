@@ -6253,6 +6253,9 @@ class DoclingDocument(BaseModel):
             *self.key_value_items,
             *self.groups,
             *self.field_items,
+            *self.form_items,
+            *self.field_regions,
+            *self.tracks,
         ):
             outbound_refs: list[RefItem] = list(item.comments) if isinstance(item, DocItem) else []
             if isinstance(item, FloatingItem):
