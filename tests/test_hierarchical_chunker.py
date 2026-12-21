@@ -581,6 +581,33 @@ def test_triplet_table_serializer_inner_table_with_headers() -> None:
     assert [chunk.text for chunk in HierarchicalChunker().chunk(dl_doc=doc)] == [expected]
 
 
+def test_triplet_table_serializer_nested_table_depth_limit() -> None:
+    """Tables nested down to level 3 yield triplets, and a table on level 4 is flattened into a value.
+
+    Past the limit the rich cells are not resolved, so their content is chunked on its own instead of being lost.
+    """
+    doc = DoclingDocument(name="nested_depth")
+    tables = [doc.add_table(data=TableData(num_rows=1, num_cols=2))]
+    for _ in range(3):
+        tables.append(doc.add_table(data=TableData(num_rows=1, num_cols=2), parent=tables[-1]))
+    deepest = doc.add_table(data=TableData(num_rows=1, num_cols=3), parent=tables[-1])
+    for level, (table, inner) in enumerate(zip(tables, [*tables[1:], deepest])):
+        _add_cell(doc, table, f"level {level}", 0, 0)
+        _add_cell(doc, table, "", 0, 1, ref=inner)
+    _add_cell(doc, deepest, "leaf", 0, 0)
+    _add_cell(doc, deepest, "plain", 0, 1)
+    _add_cell(doc, deepest, "", 0, 2, ref=doc.add_text(parent=deepest, label=DocItemLabel.TEXT, text="deep text"))
+    expected = (
+        "row_0, col_0 = level 0. "
+        "row_0, col_1 -> row_0, col_0 = level 1. "
+        "row_0, col_1 -> row_0, col_1 -> row_0, col_0 = level 2. "
+        "row_0, col_1 -> row_0, col_1 -> row_0, col_1 -> row_0, col_0 = level 3. "
+        "row_0, col_1 -> row_0, col_1 -> row_0, col_1 -> row_0, col_1 = leaf. plain"
+    )
+    assert _triplet_text(doc, tables[0]) == expected
+    assert [chunk.text for chunk in HierarchicalChunker().chunk(dl_doc=doc)] == [expected, "deep text"]
+
+
 def test_triplet_table_serializer_triplet_shaped_body_text() -> None:
     """Body text that looks like a triplet is an ordinary value, not an inner table."""
     doc, table = _build_table([["row_0, col_0 = x", "y"]])
