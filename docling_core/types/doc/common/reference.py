@@ -10,6 +10,7 @@ from urllib.parse import unquote
 
 import numpy as np
 from PIL import Image as PILImage
+from PIL import features
 from pydantic import AnyUrl, BaseModel, ConfigDict, Field, field_validator
 from typing_extensions import Self
 
@@ -26,6 +27,14 @@ try:
 except ImportError:
     CV2_INSTALLED = False
 
+PILLOW_HAS_ZLIB_NG = "zlib_ng" in features.features and features.check_feature("zlib_ng")
+"""Whether Pillow compresses with zlib-ng, which makes it a faster PNG encoder than OpenCV.
+
+Pillow releases before 11.1 do not know the feature, and `check_feature` raises for an unknown one.
+"""
+
+_SAMPLED_ROWS = 32
+
 if TYPE_CHECKING:
     from docling_core.types.doc.document import DoclingDocument
 
@@ -39,6 +48,14 @@ def _is_deleted(item_index: int, deleted: list[int]) -> bool:
     """Tell whether `item_index` is in the sorted list `deleted`."""
     pos = bisect_left(deleted, item_index)
     return pos < len(deleted) and deleted[pos] == item_index
+
+
+def _is_flat(image: PILImage.Image) -> bool:
+    """Tell whether at least half of the pixels in an image repeat the one to their left, as on a page of text."""
+    size = (image.width, min(image.height, _SAMPLED_ROWS))
+    pixels = np.asarray(image.resize(size, PILImage.Resampling.NEAREST))
+    repeated = (pixels[:, 1:] == pixels[:, :-1]).all(axis=-1)
+    return 2 * np.count_nonzero(repeated) >= repeated.size
 
 
 class RefItem(BaseModel):
@@ -298,19 +315,36 @@ class ImageRef(BaseModel):
         return base64.b64encode(buffered.tobytes()).decode("utf-8")
 
     @staticmethod
-    def _to_img_str_pil(image: PILImage.Image) -> str:
+    def _to_img_str_pil(image: PILImage.Image, pixels_only: bool = False) -> str:
+        """Encode an image with Pillow.
+
+        Args:
+            image: The image to encode.
+            pixels_only: Leave out the color profile and the transparent color that Pillow copies from
+                `image.info`, which OpenCV never writes.
+
+        Returns:
+            The PNG data in base64.
+        """
+        metadata = {"icc_profile": None, "transparency": None} if pixels_only else {}
         buffered = BytesIO()
-        _normalize_image_for_png(image).save(buffered, format="PNG")
-        img_str = base64.b64encode(buffered.getvalue()).decode("utf-8")
-        return img_str
+        _normalize_image_for_png(image).save(buffered, format="PNG", **metadata)
+        return base64.b64encode(buffered.getvalue()).decode("utf-8")
 
     @classmethod
     def from_pil(cls, image: PILImage.Image, dpi: int) -> Self:
-        """Construct ImageRef from a PIL Image."""
-        if CV2_INSTALLED:
-            img_str = cls._to_img_str_cv2(image)
-        else:
+        """Construct ImageRef from a PIL Image.
+
+        The image is stored as PNG, with the encoder that suits it. Pillow is two to three times faster than OpenCV
+        when it is built with zlib-ng. OpenCV keeps the flat RGB images, such as rendered document pages, because
+        zlib-ng makes those about a fifth larger. Both encoders store the same pixels.
+        """
+        if not CV2_INSTALLED:
             img_str = cls._to_img_str_pil(image)
+        elif PILLOW_HAS_ZLIB_NG and (image.mode in {"RGBA", "L"} or (image.mode == "RGB" and not _is_flat(image))):
+            img_str = cls._to_img_str_pil(image, pixels_only=True)
+        else:
+            img_str = cls._to_img_str_cv2(image)
         img_uri = f"data:image/png;base64,{img_str}"
         return cls(
             mimetype="image/png",
