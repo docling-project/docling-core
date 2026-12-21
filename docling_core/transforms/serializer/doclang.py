@@ -20,6 +20,7 @@ from functools import cached_property, lru_cache
 from io import BytesIO
 from pathlib import Path, PurePath
 from typing import Annotated, Any, Optional, Union, cast
+from urllib.parse import quote
 from xml.dom.minidom import Element, Node, Text
 
 from defusedxml.ElementTree import fromstring
@@ -362,7 +363,13 @@ def _image_src_uri(*, item: FloatingItem, doc: DoclingDocument, params: DocLangP
     if params.image_mode not in [ImageRefMode.REFERENCED, ImageRefMode.EMBEDDED]:
         return None
     if item.image and item.image.uri:
-        uri = encode_iri_reference(hyperlink_uri(item.image.uri))
+        if isinstance(item.image.uri, PurePath):
+            try:
+                uri: str | None = quote(item.image.uri.as_posix())
+            except UnicodeEncodeError:
+                uri = None
+        else:
+            uri = encode_iri_reference(hyperlink_uri(item.image.uri))
         if uri is not None:
             return uri
         if params.image_mode == ImageRefMode.REFERENCED:

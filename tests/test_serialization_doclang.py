@@ -2391,7 +2391,16 @@ def test_picture_without_image_is_not_reported(image_mode: ImageRefMode, caplog:
 
 @doclang_validator
 @pytest.mark.parametrize("image_mode", [ImageRefMode.REFERENCED, ImageRefMode.EMBEDDED])
-@pytest.mark.parametrize(("uri", "written"), [("fig_1.png", "fig_1.png"), ("fig[1].png", "fig%5B1%5D.png")])
+@pytest.mark.parametrize(
+    ("uri", "written"),
+    [
+        ("fig_1.png", "fig_1.png"),
+        ("fig[1].png", "fig%5B1%5D.png"),
+        ("fig#1.png", "fig%231.png"),
+        ("fig?1.png", "fig%3F1.png"),
+        ("a%20b.png", "a%2520b.png"),
+    ],
+)
 def test_picture_image_uri_is_written_as_iri_reference(uri: str, written: str, image_mode: ImageRefMode):
     """An image URI is written as an IRI reference, percent-encoding what is not allowed."""
     doc = DoclingDocument(name="src_iri_reference")
@@ -2403,16 +2412,23 @@ def test_picture_image_uri_is_written_as_iri_reference(uri: str, written: str, i
 
 
 @doclang_validator
-def test_encoded_image_uri_resolves_in_an_archive(tmp_path: Path):
+@pytest.mark.parametrize(
+    ("filename", "written"),
+    [
+        ("my chart.png", "my%20chart.png"),
+        ("fig#1.png", "fig%231.png"),
+        ("fig?1.png", "fig%3F1.png"),
+        ("a%20b.png", "a%2520b.png"),
+    ],
+)
+def test_encoded_image_uri_resolves_in_an_archive(tmp_path: Path, filename: str, written: str):
     """A `<src>` that had to be percent-encoded resolves to the part of the archive that it names."""
-    PILImage.new("RGB", (8, 8)).save(tmp_path / "my chart.png")
+    PILImage.new("RGB", (8, 8)).save(tmp_path / filename)
     doc = DoclingDocument(name="src_archive")
-    doc.add_picture(
-        image=ImageRef(uri=Path("my chart.png"), mimetype="image/png", dpi=300, size=Size(width=8, height=8))
-    )
+    doc.add_picture(image=ImageRef(uri=Path(filename), mimetype="image/png", dpi=300, size=Size(width=8, height=8)))
 
     ser_txt = serialize_doclang(doc, params=DocLangParams(include_version=False, image_mode=ImageRefMode.REFERENCED))
-    assert '<src uri="my%20chart.png"/>' in ser_txt
+    assert f'<src uri="{written}"/>' in ser_txt
 
     loaded = DocLangDocDeserializer().deserialize_str(ser_txt, media_root=tmp_path)
 

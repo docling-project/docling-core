@@ -11,7 +11,7 @@ from collections.abc import Callable, Sequence
 from itertools import groupby
 from pathlib import Path
 from typing import Any, ClassVar, Literal, Optional, cast
-from urllib.parse import unquote
+from urllib.parse import unquote, urlsplit
 from xml.dom.minidom import Element, Node, Text
 from xml.sax.saxutils import escape
 
@@ -2168,8 +2168,9 @@ class DocLangDocDeserializer(BaseDocDeserializer, BaseModel):
         if "://" in uri:
             raise ValueError(f"Unsupported archive image URI scheme: {uri!r}")
 
-        # The reference is an IRI; a part name is its percent-decoded form, as in the packer.
-        resolved = resolve_archive_path(self._media_root, unquote(uri))
+        # The reference is an IRI; a part name is its percent-decoded path, as in the packer.
+        archive_path = unquote(urlsplit(uri).path)
+        resolved = resolve_archive_path(self._media_root, archive_path)
         if not resolved.is_file():
             raise ValueError(f"Archive asset not found: {uri!r}")
 
