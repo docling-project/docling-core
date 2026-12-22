@@ -194,3 +194,51 @@ def test_repository_processing(test_data_dir):
         assert hasattr(chunk, "text")
         assert hasattr(chunk, "meta")
         assert len(chunk.text) > 0
+
+
+def test_python_method_chunks_keep_class_docstring():
+    """Keep class documentation separate from method docs and import discovery."""
+    source = '''\
+import decimal
+
+class Gamma:
+    # A comment can precede the docstring.
+    """Gamma holds the decimal tuning constants."""
+
+    def one(self):
+        """Return one."""
+        return 1
+
+    def two(self):
+        return 2
+'''
+    doc = DoclingDocument(name="test")
+    doc.add_code(text=source, code_language=CodeLanguageLabel.PYTHON)
+    chunker = HierarchicalChunker(code_chunking_strategy=StandardCodeChunkingStrategy())
+    methods = [chunk for chunk in chunker.chunk(dl_doc=doc) if "class Gamma:" in chunk.text]
+
+    assert len(methods) == 2
+    for chunk in methods:
+        assert chunk.text.count('"""Gamma holds the decimal tuning constants."""') == 1
+        assert "import decimal" not in chunk.text
+    assert '"""Return one."""' in methods[0].text
+    assert "Return one" not in methods[1].text
+
+
+def test_python_method_chunk_ignores_later_string_literal():
+    """Only the first statement can be a class docstring."""
+    doc = DoclingDocument(name="test")
+    doc.add_code(
+        text='''class Gamma:
+    scale = 1
+    """Not the class docstring."""
+
+    def one(self):
+        return self.scale
+''',
+        code_language=CodeLanguageLabel.PYTHON,
+    )
+    chunker = HierarchicalChunker(code_chunking_strategy=StandardCodeChunkingStrategy())
+    (method,) = chunker.chunk(dl_doc=doc)
+    assert "scale = 1" in method.text
+    assert "Not the class docstring" not in method.text
