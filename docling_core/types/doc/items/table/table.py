@@ -7,12 +7,14 @@ from collections.abc import Sequence
 from typing import TYPE_CHECKING, Annotated, Any, Optional, Union
 
 import pandas as pd
+from PIL import Image as PILImage
 from pydantic import Field, model_validator, validate_call
 from tabulate import _column_type, tabulate
 from typing_extensions import Self, deprecated
 
 from docling_core.types.doc.common.annotations import BaseAnnotation, DescriptionAnnotation, MiscAnnotation
 from docling_core.types.doc.common.meta import DescriptionMetaField, FloatingMeta, MetaUtils
+from docling_core.types.doc.common.reference import ProvenanceItem
 from docling_core.types.doc.items.node import FloatingItem
 from docling_core.types.doc.items.table.table_data import TableCell, TableData
 from docling_core.types.doc.labels import DocItemLabel
@@ -354,3 +356,31 @@ class TableItem(FloatingItem):
     def get_annotations(self) -> Sequence[BaseAnnotation]:
         """Get the annotations of this TableItem."""
         return self.annotations
+
+    def get_cell_image(
+        self,
+        doc: "DoclingDocument",
+        cell: TableCell,
+        prov_index: int = 0,
+    ) -> PILImage.Image | None:
+        """Return the cropped image of a cell belonging to this table.
+
+        Resolves the page number from ``self.prov[prov_index]`` and crops the
+        cell's bounding box from the corresponding page image in ``doc``.
+
+        Args:
+            doc: The document containing the page image.
+            cell: The table cell whose image should be extracted.
+            prov_index: Index into ``self.prov`` identifying the table's provenance.
+
+        Returns:
+            The cropped PIL image of the cell, or ``None`` if the table has no
+            valid provenance at ``prov_index``, the cell has no bounding box, or
+            the page image is not available in ``doc``.
+        """
+        if not self.prov or prov_index < 0 or prov_index >= len(self.prov):
+            return None
+        prov = self.prov[prov_index]
+        if not isinstance(prov, ProvenanceItem):
+            return None
+        return cell.get_image(doc=doc, page_no=prov.page_no)

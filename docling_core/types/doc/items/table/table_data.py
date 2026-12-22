@@ -5,6 +5,7 @@ from collections.abc import Sequence
 from enum import Enum
 from typing import TYPE_CHECKING, Annotated, Any, Optional, Union, cast
 
+from PIL import Image as PILImage
 from pydantic import BaseModel, Field, computed_field, model_validator
 from typing_extensions import Self, override
 
@@ -103,6 +104,33 @@ class TableCell(BaseModel):
 
     def _get_text(self, doc: Optional["DoclingDocument"] = None, **kwargs: Any) -> str:
         return self.text
+
+    def get_image(self, doc: "DoclingDocument", page_no: int) -> PILImage.Image | None:
+        """Return the cropped image of this cell from the document page.
+
+        Args:
+            doc: The document containing the page image.
+            page_no: The 1-based page number on which this cell resides.
+
+        Returns:
+            The cropped PIL image of the cell, or ``None`` if the cell has no
+            bounding box or the page image is not available in ``doc``.
+        """
+        if self.bbox is None:
+            return None
+
+        page = doc.pages.get(page_no)
+        if page is None or page.size is None or page.image is None:
+            return None
+
+        page_image = page.image.pil_image
+        if not page_image:
+            return None
+
+        crop_bbox = self.bbox.to_top_left_origin(page_height=page.size.height).scale_to_size(
+            old_size=page.size, new_size=page.image.size
+        )
+        return page_image.crop(crop_bbox.as_tuple())
 
 
 class RichTableCell(TableCell):
