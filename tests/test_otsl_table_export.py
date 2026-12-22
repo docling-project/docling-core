@@ -1,5 +1,7 @@
-from docling_core.types.doc.base import BoundingBox
-from docling_core.types.doc.document import DoclingDocument, TableCell, TableData
+import pytest
+
+from docling_core.types.doc.base import BoundingBox, CoordOrigin, Size
+from docling_core.types.doc.document import DoclingDocument, ProvenanceItem, TableCell, TableData
 
 
 def test_table_export_to_otsl():
@@ -309,3 +311,44 @@ def test_table_export_to_otsl_page_less_document_with_cell_bbox():
     table = doc.add_table(data=data)
 
     assert table.export_to_otsl(doc=doc)
+
+
+@pytest.mark.parametrize("origin", [CoordOrigin.TOPLEFT, CoordOrigin.BOTTOMLEFT])
+def test_table_export_to_otsl_cell_location_origin(origin: CoordOrigin):
+    """Cell locations use the top-left origin, like the location of the table itself."""
+    page_height = 500
+    doc = DoclingDocument(name="doc")
+    doc.add_page(page_no=1, size=Size(width=500, height=page_height))
+
+    def box(l: float, t: float, r: float, b: float) -> BoundingBox:
+        bbox = BoundingBox(l=l, t=t, r=r, b=b, coord_origin=CoordOrigin.TOPLEFT)
+        return bbox if origin == CoordOrigin.TOPLEFT else bbox.to_bottom_left_origin(page_height)
+
+    # A 2x2 table near the top of the page: 50 to 90 from the top edge.
+    data = TableData(
+        num_rows=2,
+        num_cols=2,
+        table_cells=[
+            TableCell(
+                text=text,
+                start_row_offset_idx=row,
+                end_row_offset_idx=row + 1,
+                start_col_offset_idx=col,
+                end_col_offset_idx=col + 1,
+                bbox=box(100 + 100 * col, 50 + 20 * row, 200 + 100 * col, 70 + 20 * row),
+            )
+            for text, row, col in [("A", 0, 0), ("B", 0, 1), ("C", 1, 0), ("D", 1, 1)]
+        ],
+    )
+    table = doc.add_table(
+        data=data,
+        prov=ProvenanceItem(page_no=1, bbox=box(100, 50, 300, 90), charspan=(0, 0)),
+    )
+
+    assert table.get_location_tokens(doc=doc) == "<loc_100><loc_50><loc_300><loc_90>"
+    assert table.export_to_otsl(doc=doc) == (
+        "<fcel><loc_100><loc_50><loc_200><loc_70>A"
+        "<fcel><loc_200><loc_50><loc_300><loc_70>B<nl>"
+        "<fcel><loc_100><loc_70><loc_200><loc_90>C"
+        "<fcel><loc_200><loc_70><loc_300><loc_90>D<nl>"
+    )
