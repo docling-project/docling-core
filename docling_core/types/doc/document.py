@@ -4105,6 +4105,7 @@ class DoclingDocument(BaseModel):
         include_picture_classification: bool = True,
         caption_placement: CaptionPlacement = CaptionPlacement.STANDARD,
         formatting_fallback_mode: FormattingFallbackMode = FormattingFallbackMode.NONE,
+        document_index_as_list: bool = False,
     ):
         """Save to markdown."""
         if isinstance(filename, str):
@@ -4140,6 +4141,7 @@ class DoclingDocument(BaseModel):
             include_picture_classification=include_picture_classification,
             caption_placement=caption_placement,
             formatting_fallback_mode=formatting_fallback_mode,
+            document_index_as_list=document_index_as_list,
         )
 
         filename.write_text(md_out, encoding="utf-8")
@@ -4175,6 +4177,7 @@ class DoclingDocument(BaseModel):
         include_picture_classification: bool = True,
         caption_placement: CaptionPlacement = CaptionPlacement.STANDARD,
         formatting_fallback_mode: FormattingFallbackMode = FormattingFallbackMode.NONE,
+        document_index_as_list: bool = False,
     ) -> str:
         r"""Serialize to Markdown.
 
@@ -4260,6 +4263,10 @@ class DoclingDocument(BaseModel):
             syntax (underline, subscript, superscript): drop it (NONE) or use HTML tags
             (HTML). (Default value = FormattingFallbackMode.NONE).
         :type formatting_fallback_mode: FormattingFallbackMode = FormattingFallbackMode.NONE
+        :param document_index_as_list: Whether to render document index tables (e.g. a table of
+            contents) as a bullet list with one item per table row, instead of as a Markdown
+            table. (Default value = False).
+        :type document_index_as_list: bool = False
         """
         from docling_core.transforms.serializer.markdown import (
             MarkdownDocSerializer,
@@ -4314,6 +4321,7 @@ class DoclingDocument(BaseModel):
                 include_picture_classification=include_picture_classification,
                 caption_placement=caption_placement,
                 formatting_fallback_mode=formatting_fallback_mode,
+                document_index_as_list=document_index_as_list,
             ),
         )
         ser_res = serializer.serialize()

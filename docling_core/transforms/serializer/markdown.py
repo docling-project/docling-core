@@ -297,6 +297,13 @@ class MarkdownParams(CommonParams):
             )
         ),
     ] = False
+    document_index_as_list: bool = Field(
+        default=False,
+        description=(
+            "Whether to render document index tables (e.g. a table of contents) as a bullet list with one item "
+            "per table row, instead of as a Markdown table."
+        ),
+    )
     include_picture_classification: bool = Field(
         default=True,
         description="Include the picture classification prediction (the image's predicted class).",
@@ -870,6 +877,54 @@ class MarkdownTableSerializer(BaseTableSerializer):
 
         return "\n".join(compact_lines)
 
+    @staticmethod
+    def _escape_list_item_start(text: str) -> str:
+        r"""Escape a leading block marker, so that ``1. Intro`` does not open a nested list."""
+        text = re.sub(r"^(\d{1,9})([.)])(?=\s|$)", r"\1\\\2", text)
+        return re.sub(r"^([-+*#>]+(?:\s|$))", r"\\\1", text)
+
+    def _serialize_document_index(
+        self,
+        *,
+        item: TableItem,
+        doc_serializer: BaseDocSerializer,
+        doc: DoclingDocument,
+        **kwargs: Any,
+    ) -> str:
+        """Render a document index as a bullet list with one item per non-empty table row.
+
+        A cell that spans several columns or rows is written once, at its first position.
+
+        Args:
+            item: The document index table to render.
+            doc_serializer: The parent document serializer.
+            doc: The document the item belongs to.
+            **kwargs: Additional keyword arguments forwarded to the serializers.
+
+        Returns:
+            The Markdown bullet list, or an empty string if the table has no text.
+        """
+        lines: list[str] = []
+        seen_origins: set[tuple[int, int]] = set()
+        for row in item.data.grid:
+            cell_texts: list[str] = []
+            for cell in row:
+                origin = (cell.start_row_offset_idx, cell.start_col_offset_idx)
+                if origin in seen_origins:
+                    continue
+                seen_origins.add(origin)
+                if isinstance(cell, RichTableCell):
+                    inner_kwargs = {**kwargs, "_nested_in_table": True, "in_table_cell": True}
+                    text = doc_serializer.serialize(item=cell.ref.resolve(doc=doc), **inner_kwargs).text
+                else:
+                    text = doc_serializer.post_process(text=cell.text, **kwargs)
+                # A list item holds a single line, so line breaks inside a cell become spaces.
+                if text := " ".join(text.split()):
+                    cell_texts.append(text)
+            if cell_texts:
+                lines.append(f"- {self._escape_list_item_start(' '.join(cell_texts))}")
+        return "\n".join(lines)
+
     @override
     def serialize(
         self,
@@ -908,53 +963,61 @@ class MarkdownTableSerializer(BaseTableSerializer):
                 if ann_res.text:
                     res_parts.append(ann_res)
 
-            rows = []
-            rich_texts: dict[tuple[int, int], str] = {}
-            for row in item.data.grid:
-                rendered_row = []
-                for col in row:
-                    if isinstance(col, RichTableCell):
-                        key = (col.start_row_offset_idx, col.start_col_offset_idx)
-                        if key not in rich_texts:
-                            ref_item = col.ref.resolve(doc=doc)
-                            inner_kwargs = {**kwargs, "_nested_in_table": True, "in_table_cell": True}
-                            rich_texts[key] = doc_serializer.serialize(
-                                item=ref_item,
-                                **inner_kwargs,
-                            ).text
-                        cell_text = rich_texts[key]
-                    else:
-                        cell_text = col.text or ""
-                    # Newlines and pipes must be escaped in every cell so the
-                    # markdown table stays valid.
-                    rendered_row.append(cell_text.replace("\n", " ").replace("|", "&#124;"))
-                rows.append(rendered_row)
-            if len(rows) > 0:
-                # Resolve the column headers to the single row GFM allows
-                num_headers = _count_header_rows(item)
-                header_row = _flatten_header_rows(rows[:num_headers], len(rows[0]))
-                body_rows = rows[num_headers:]
-                # Always disable numparse to prevent silent precision loss in numeric values
-                # Use tabulate's _column_type to detect numeric columns for right-alignment
-                colalign = []
-                if body_rows:
-                    num_cols = len(rows[0])
-                    for col_idx in range(num_cols):
-                        col_values = [row[col_idx] if col_idx < len(row) else "" for row in body_rows]
-                        col_type = _column_type(col_values)
-                        colalign.append("right" if col_type in (int, float) else "left")
-                table_text = tabulate(
-                    body_rows,
-                    headers=header_row,
-                    tablefmt="github",
-                    disable_numparse=True,
-                    colalign=tuple(colalign) if colalign else None,
+            if params.document_index_as_list and item.label == DocItemLabel.DOCUMENT_INDEX:
+                table_text = self._serialize_document_index(
+                    item=item,
+                    doc_serializer=doc_serializer,
+                    doc=doc,
+                    **kwargs,
                 )
-
-                if params.compact_tables:
-                    table_text = self._compact_table(table_text)
             else:
-                table_text = ""
+                rows = []
+                rich_texts: dict[tuple[int, int], str] = {}
+                for row in item.data.grid:
+                    rendered_row = []
+                    for col in row:
+                        if isinstance(col, RichTableCell):
+                            key = (col.start_row_offset_idx, col.start_col_offset_idx)
+                            if key not in rich_texts:
+                                ref_item = col.ref.resolve(doc=doc)
+                                inner_kwargs = {**kwargs, "_nested_in_table": True, "in_table_cell": True}
+                                rich_texts[key] = doc_serializer.serialize(
+                                    item=ref_item,
+                                    **inner_kwargs,
+                                ).text
+                            cell_text = rich_texts[key]
+                        else:
+                            cell_text = col.text or ""
+                        # Newlines and pipes must be escaped in every cell so the
+                        # markdown table stays valid.
+                        rendered_row.append(cell_text.replace("\n", " ").replace("|", "&#124;"))
+                    rows.append(rendered_row)
+                if len(rows) > 0:
+                    # Resolve the column headers to the single row GFM allows
+                    num_headers = _count_header_rows(item)
+                    header_row = _flatten_header_rows(rows[:num_headers], len(rows[0]))
+                    body_rows = rows[num_headers:]
+                    # Always disable numparse to prevent silent precision loss in numeric values
+                    # Use tabulate's _column_type to detect numeric columns for right-alignment
+                    colalign = []
+                    if body_rows:
+                        num_cols = len(rows[0])
+                        for col_idx in range(num_cols):
+                            col_values = [row[col_idx] if col_idx < len(row) else "" for row in body_rows]
+                            col_type = _column_type(col_values)
+                            colalign.append("right" if col_type in (int, float) else "left")
+                    table_text = tabulate(
+                        body_rows,
+                        headers=header_row,
+                        tablefmt="github",
+                        disable_numparse=True,
+                        colalign=tuple(colalign) if colalign else None,
+                    )
+
+                    if params.compact_tables:
+                        table_text = self._compact_table(table_text)
+                else:
+                    table_text = ""
             if table_text:
                 res_parts.append(create_ser_result(text=table_text, span_source=item))
 
