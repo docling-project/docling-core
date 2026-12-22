@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field, computed_field, model_validator
 from typing_extensions import Self, override
 
 from docling_core.types.doc.base import BoundingBox, CoordOrigin
-from docling_core.types.doc.common.reference import RefItem
+from docling_core.types.doc.common.reference import ProvenanceItem, RefItem
 from docling_core.utils.settings import settings
 
 if TYPE_CHECKING:
@@ -45,6 +45,45 @@ class TableCell(BaseModel):
     row_header: Annotated[bool, Field(description="Whether the cell is part of a row header.")] = False
     row_section: Annotated[bool, Field(description="Whether the cell is a row section title.")] = False
     fillable: Annotated[bool, Field(description="Whether the cell is meant to be filled in, as in a form.")] = False
+    prov: Annotated[
+        list[ProvenanceItem] | None,
+        Field(
+            description=(
+                "Provenance of the cell: the page number and bounding box of each part of the cell. "
+                "A cell of a table that spans several pages can have one item per page."
+            )
+        ),
+    ] = None
+
+    def _bbox_from_prov(self) -> BoundingBox | None:
+        """Return the box enclosing the provenance items on the first page of the cell."""
+        if not self.prov:
+            return None
+        first_page = self.prov[0].page_no
+        return BoundingBox.enclosing_bbox([p.bbox for p in self.prov if p.page_no == first_page])
+
+    def __setattr__(self, name: str, value: Any) -> None:
+        """Keep ``bbox`` and ``prov`` in sync when either of them is assigned.
+
+        Assigning ``bbox`` also updates the bounding box of the provenance when the cell has
+        exactly one provenance item; assigning ``prov`` recomputes ``bbox`` from it.
+        """
+        super().__setattr__(name, value)
+        if name == "bbox" and value is not None and self.prov and len(self.prov) == 1:
+            self.prov[0].bbox = self.bbox  # type: ignore[assignment]
+        elif name == "prov" and value:
+            super().__setattr__("bbox", self._bbox_from_prov())
+
+    @model_validator(mode="after")
+    def sync_bbox_with_prov(self) -> Self:
+        """Derive ``bbox`` from ``prov`` when only the provenance is given.
+
+        Returns:
+            The validated cell.
+        """
+        if self.bbox is None and self.prov:
+            self.bbox = self._bbox_from_prov()
+        return self
 
     @model_validator(mode="before")
     @classmethod

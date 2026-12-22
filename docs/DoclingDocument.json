@@ -3603,6 +3603,22 @@
           "title": "Fillable",
           "type": "boolean"
         },
+        "prov": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/ProvenanceItem"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Provenance of the cell: the page number and bounding box of each part of the cell. A cell of a table that spans several pages can have one item per page.",
+          "title": "Prov"
+        },
         "ref": {
           "$ref": "#/$defs/RefItem",
           "description": "Reference to the document item holding the content of the cell."
@@ -3912,6 +3928,22 @@
           "description": "Whether the cell is meant to be filled in, as in a form.",
           "title": "Fillable",
           "type": "boolean"
+        },
+        "prov": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/ProvenanceItem"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Provenance of the cell: the page number and bounding box of each part of the cell. A cell of a table that spans several pages can have one item per page.",
+          "title": "Prov"
         }
       },
       "required": [
@@ -4719,7 +4751,7 @@
       "type": "string"
     },
     "version": {
-      "default": "1.13.0",
+      "default": "1.14.0",
       "pattern": "^(?P<major>0|[1-9]\\d*)\\.(?P<minor>0|[1-9]\\d*)\\.(?P<patch>0|[1-9]\\d*)(?:-(?P<prerelease>(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\\+(?P<buildmetadata>[0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*))?$",
       "title": "Version",
       "type": "string"

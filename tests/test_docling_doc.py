@@ -3867,3 +3867,85 @@ def test_table_grid_fills_gaps_with_fresh_independent_cells():
             if cell is not source:
                 assert cell is not second[i][j]
                 assert cell.model_dump() == _make_grid_cell(i, i + 1, j, j + 1, text="").model_dump()
+
+
+def _cell_kwargs() -> dict[str, Any]:
+    return {
+        "text": "cell",
+        "start_row_offset_idx": 0,
+        "end_row_offset_idx": 1,
+        "start_col_offset_idx": 0,
+        "end_col_offset_idx": 1,
+    }
+
+
+def test_table_cell_bbox_without_prov():
+    bbox = BoundingBox(l=1, t=2, r=3, b=4)
+    cell = TableCell(bbox=bbox, **_cell_kwargs())
+    assert cell.prov is None
+    assert cell.bbox == bbox
+
+    # Round trip keeps the bounding box, as before prov existed.
+    dumped = cell.model_dump(mode="json")
+    assert dumped["bbox"] == bbox.model_dump(mode="json")
+    assert TableCell.model_validate(dumped).bbox == bbox
+    assert TableCell.model_validate_json(cell.model_dump_json()) == cell
+
+    new_bbox = BoundingBox(l=5, t=6, r=7, b=8)
+    cell.bbox = new_bbox
+    assert cell.bbox == new_bbox
+
+
+def test_table_cell_bbox_derived_from_prov():
+    bbox = BoundingBox(l=1, t=2, r=3, b=4)
+    prov = ProvenanceItem(page_no=2, bbox=bbox, charspan=(0, 4))
+    cell = TableCell(prov=[prov], **_cell_kwargs())
+    assert cell.bbox == bbox
+    assert cell.prov[0].page_no == 2
+
+    loaded = TableCell.model_validate_json(cell.model_dump_json())
+    assert loaded == cell
+    assert loaded.bbox == bbox
+
+
+def test_table_cell_bbox_setter_updates_single_prov():
+    prov = ProvenanceItem(page_no=1, bbox=BoundingBox(l=1, t=2, r=3, b=4), charspan=(0, 4))
+    cell = TableCell(prov=[prov], **_cell_kwargs())
+
+    new_bbox = BoundingBox(l=5, t=6, r=7, b=8)
+    cell.bbox = new_bbox
+    assert cell.bbox == new_bbox
+    assert cell.prov[0].bbox == new_bbox
+
+
+def test_table_cell_prov_assignment_updates_bbox():
+    cell = TableCell(bbox=BoundingBox(l=1, t=2, r=3, b=4), **_cell_kwargs())
+    new_bbox = BoundingBox(l=5, t=6, r=7, b=8)
+    cell.prov = [ProvenanceItem(page_no=3, bbox=new_bbox, charspan=(0, 4))]
+    assert cell.bbox == new_bbox
+
+
+def test_table_cell_spanning_pages():
+    first = ProvenanceItem(page_no=1, bbox=BoundingBox(l=10, t=700, r=50, b=760), charspan=(0, 2))
+    second = ProvenanceItem(page_no=2, bbox=BoundingBox(l=10, t=40, r=50, b=80), charspan=(2, 4))
+    cell = TableCell(prov=[first, second], **_cell_kwargs())
+
+    # bbox describes the cell on its first page; prov keeps the location on every page.
+    assert cell.bbox == first.bbox
+    assert [p.page_no for p in cell.prov] == [1, 2]
+
+    # With several prov items, assigning bbox does not guess which one to change.
+    cell.bbox = BoundingBox(l=0, t=0, r=1, b=1)
+    assert cell.prov[0].bbox == BoundingBox(l=10, t=700, r=50, b=760)
+    assert cell.prov[1].bbox == BoundingBox(l=10, t=40, r=50, b=80)
+
+
+def test_table_cell_explicit_bbox_kept_with_prov():
+    prov_bbox = BoundingBox(l=1, t=2, r=3, b=4)
+    explicit = BoundingBox(l=0, t=0, r=10, b=10)
+    cell = TableCell(
+        bbox=explicit,
+        prov=[ProvenanceItem(page_no=1, bbox=prov_bbox, charspan=(0, 4))],
+        **_cell_kwargs(),
+    )
+    assert cell.bbox == explicit
