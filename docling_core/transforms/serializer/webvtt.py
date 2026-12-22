@@ -3,9 +3,9 @@
 import logging
 import re
 from pathlib import Path, PurePath
-from typing import Annotated, Any, get_args
+from typing import Annotated, Any, cast, get_args
 
-from pydantic import AnyUrl, BaseModel, Field
+from pydantic import AnyUrl, BaseModel, Field, PrivateAttr
 from typing_extensions import override
 
 from docling_core.transforms.serializer.base import (
@@ -53,6 +53,7 @@ from docling_core.types.doc.webvtt import (
     WebVTTFile,
     WebVTTLineTerminator,
     WebVTTTimestamp,
+    _escape,
 )
 
 _logger = logging.getLogger(__name__)
@@ -116,6 +117,51 @@ def _remove_consecutive_pairs(text: str) -> str:
     return result
 
 
+def _is_track_cue(item: TextItem) -> bool:
+    """Whether a text is a track cue: its first source is a track source."""
+    return bool(item.source) and isinstance(item.source[0], TrackSource)
+
+
+def _is_timed_cue(item: TextItem) -> bool:
+    """Whether a text is a timed track cue, which WebVTT can hold."""
+    return bool(item.text) and _is_track_cue(item) and item.source[0].start_time is not None
+
+
+def _has_cue_text(item: TextItem, doc: DoclingDocument) -> bool:
+    """Whether a cue carries text: its own, or that of the inline runs of a formatted turn."""
+    if item.text:
+        return True
+    return any(
+        isinstance(child, InlineGroup) and bool(child.children) for child in (ref.resolve(doc) for ref in item.children)
+    )
+
+
+def _is_untimed_cue(item: TextItem, doc: DoclingDocument) -> bool:
+    """Whether a cue carries text but has no timing, so WebVTT cannot hold it."""
+    return _is_track_cue(item) and item.source[0].start_time is None and _has_cue_text(item, doc)
+
+
+def _cue_timings(start_time: float, end_time: float) -> WebVTTCueTimings:
+    """Build the cue timings of a track segment, keeping the cue representable.
+
+    ``WebVTTCueTimings`` rejects a zero-length cue. A ``TrackSource`` can be an
+    instant, and a WebVTT timestamp only carries milliseconds, so rounding can also
+    collapse a sub-millisecond cue. Keep such a cue visible by extending its end by
+    the smallest representable step, instead of raising while serializing the whole
+    document.
+    """
+    start = WebVTTTimestamp.from_seconds(start_time)
+    end = WebVTTTimestamp.from_seconds(end_time)
+    if end <= start:
+        end = WebVTTTimestamp.from_seconds(start.seconds + 0.001)
+        if end_time > start_time:  # an instant is expected to need this
+            _logger.warning(
+                f"Track segment {start_time}..{end_time} collapses onto {start} at WebVTT "
+                f"millisecond precision, extending the cue end to {end}"
+            )
+    return WebVTTCueTimings(start=start, end=end)
+
+
 class WebVTTParams(CommonParams):
     """Serialization parameters for the Web Video Text Tracks (WebVTT) format."""
 
@@ -153,17 +199,21 @@ class WebVTTTextSerializer(BaseModel, BaseTextSerializer):
         if isinstance(item, TitleItem):
             return create_ser_result(text=item.text, span_source=item)
 
-        # Only process items with TrackSource (WebVTT cues)
-        if not item.text or not item.source or item.source[0].kind != "track":
+        # Only process items with a timed TrackSource (WebVTT cues)
+        if not _is_timed_cue(item):
+            if _is_untimed_cue(item, doc) and isinstance(doc_serializer, WebVTTDocSerializer):
+                # a cue without timing is left out of this pass, which reports how many were
+                doc_serializer._note_untimed_cue()
             return create_ser_result()
 
         # Apply post-processing here: formatting and voice.
         # If the TextItem is part of an InlineGroup, we need to further post-process it within the group context.
         source: TrackSource = item.source[0]
+        # Escape the text, so that the cue parser reads it back literally.
         text: str = doc_serializer.post_process(
-            text=item.text,
+            text=_escape(item.text, "<"),
             formatting=item.formatting,
-            voice=source.voice,
+            **{**kwargs, "voice": source.voice},
         )
         if is_inline_scope:
             # Iteratively remove unnecessary consecutive tag pairs until no more changes
@@ -357,6 +407,23 @@ class WebVTTDocSerializer(DocSerializer):
 
     params: WebVTTParams = WebVTTParams()
 
+    _untimed_cues: int = PrivateAttr(default=0)
+    """Cues that the current pass leaves out for lack of timing."""
+
+    @override
+    def _serialize_body(self, **kwargs: Any) -> SerializationResult:
+        """Serialize the document body, starting from an empty count of cues left out.
+
+        This is the single entry point of a whole-document pass, so discarding the count here keeps
+        each pass independent of earlier ones.
+        """
+        self._untimed_cues = 0
+        return super()._serialize_body(**kwargs)
+
+    def _note_untimed_cue(self) -> None:
+        """Count a cue that the current pass leaves out for lack of timing."""
+        self._untimed_cues += 1
+
     @override
     def requires_page_break(self) -> bool:
         """Whether to add page breaks.
@@ -398,7 +465,8 @@ class WebVTTDocSerializer(DocSerializer):
                 _logger.warning(f"Invalid {tag} cue span without annotation: {text}")
                 return text
             else:
-                start_tag = WebVTTCueSpanStartTagAnnotated(name=tag, annotation=anno)
+                # The annotation is unescaped on validation, so it must be escaped to stay literal.
+                start_tag = WebVTTCueSpanStartTagAnnotated(name=tag, annotation=_escape(anno, ">"))
         else:
             return text
 
@@ -456,13 +524,16 @@ class WebVTTDocSerializer(DocSerializer):
                 continue
             if isinstance(doc_item, InlineGroup) and doc_item.children:
                 doc_item = doc_item.children[0].resolve(doc=self.doc)
-            if isinstance(doc_item, TextItem) and doc_item.source and doc_item.source[0].kind == "track":
+            if isinstance(doc_item, TextItem) and _is_timed_cue(doc_item):
                 prov: TrackSource = doc_item.source[0]
+                start_time, end_time = cast(float, prov.start_time), cast(float, prov.end_time)
+                # WebVTT needs a cue to end after it starts: an instant lasts 1 ms
+                end_time = end_time if end_time > start_time else start_time + 0.001
                 if (
                     prov.identifier == id
                     and timings
-                    and timings.start.seconds == prov.start_time
-                    and timings.end.seconds == prov.end_time
+                    and timings.start.seconds == start_time
+                    and timings.end.seconds == end_time
                 ):
                     # When combining items with same timing, add newline and merge consecutive tags
                     combined = text.rstrip() + WebVTTLineTerminator.LF.value + part.text
@@ -476,10 +547,7 @@ class WebVTTDocSerializer(DocSerializer):
                 else:
                     if text:
                         cue_blocks.append(WebVTTCueBlock.parse(text))
-                    timings = WebVTTCueTimings(
-                        start=WebVTTTimestamp.from_seconds(prov.start_time),
-                        end=WebVTTTimestamp.from_seconds(prov.end_time),
-                    )
+                    timings = _cue_timings(start_time, cast(float, prov.end_time))
                     id = prov.identifier
                     text = (
                         f"{id + WebVTTLineTerminator.LF.value if id else ''}{timings}"
@@ -488,6 +556,19 @@ class WebVTTDocSerializer(DocSerializer):
                     )
         if text:
             cue_blocks.append(WebVTTCueBlock.parse(text))
+        # A track need not be in time order, but WebVTT cues must be. Reordering them would not
+        # keep the document, so a track out of order cannot be exported.
+        previous: WebVTTCueBlock | None = None
+        for position, block in enumerate(cue_blocks, start=1):
+            if previous is not None and block.timings.start < previous.timings.start:
+                raise ValueError(
+                    f"Cannot export to WebVTT: cue {position} starts at {block.timings.start}, "
+                    f"after cue {position - 1} at {previous.timings.start}"
+                )
+            previous = block
+        # Cues without timing have no WebVTT counterpart: the pass counts the ones it leaves out.
+        if self._untimed_cues:
+            _logger.warning(f"{self._untimed_cues} track cue(s) without timing are not exported to WebVTT")
 
         webvtt_file = WebVTTFile(title=title, cue_blocks=cue_blocks)
         content = webvtt_file.format(
@@ -501,6 +582,7 @@ class WebVTTDocSerializer(DocSerializer):
         *,
         formatting: Formatting | None = None,
         hyperlink: AnyUrl | PurePath | None = None,
+        voice: str | None = None,
         **kwargs: Any,
     ) -> str:
         """Apply some text post-processing steps by adding formatting tags.
@@ -514,9 +596,8 @@ class WebVTTDocSerializer(DocSerializer):
         """
         res: str = text
 
-        res = super().post_process(text=res, formatting=formatting)
+        res = super().post_process(text=res, formatting=formatting, **kwargs)
 
-        voice: str | None = kwargs.get("voice", None)
         if voice:
             res = self.serialize_cue_span(text=res, tag="v", anno=voice)
 

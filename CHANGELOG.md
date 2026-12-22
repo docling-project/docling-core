@@ -1,3 +1,114 @@
+## [v2.110.0](https://github.com/docling-project/docling-core/releases/tag/v2.110.0) - 2026-12-07
+
+### Feature
+
+* Adopt DocLang 0.11 tracks with optional times and rich turns ([#1125](https://github.com/docling-project/docling-core/issues/1125)) ([`120f333`](https://github.com/docling-project/docling-core/commit/120f3330a4c16f7926bce3969c21ee4dd1ffcfe0))
+
+### Fix
+
+* **doclang:** Keep header flags on rich table cells when deserializing DocLang ([#1116](https://github.com/docling-project/docling-core/issues/1116)) ([`24ee022`](https://github.com/docling-project/docling-core/commit/24ee022b98953d2b5fe2a2306a9e16c2e5941b89))
+
+## [v2.109.0](https://github.com/docling-project/docling-core/releases/tag/v2.109.0) - 2026-12-01
+
+### Feature
+
+* **chunker:** Load tokenizers from an artifacts path ([#1089](https://github.com/docling-project/docling-core/issues/1089)) ([`8bcdbca`](https://github.com/docling-project/docling-core/commit/8bcdbcaef6b481454652d9f20e8e48b2b66e0a2a))
+
+### Fix
+
+* **webvtt:** Keep cues with misnested end tags ([#1079](https://github.com/docling-project/docling-core/issues/1079)) ([`41d37fc`](https://github.com/docling-project/docling-core/commit/41d37fc5bcbb091909b432a02694b58dcd2ed52d))
+* **doclang:** Keep empty headings when deserializing DocLang ([#1092](https://github.com/docling-project/docling-core/issues/1092)) ([`81b82c8`](https://github.com/docling-project/docling-core/commit/81b82c8d1c90c20d8e205206f81d2179607e739e))
+* **chunker:** Import huggingface_hub only when it is needed ([#1040](https://github.com/docling-project/docling-core/issues/1040)) ([`c1dcb54`](https://github.com/docling-project/docling-core/commit/c1dcb5452a3286578ff6152d46124b1c1c483833))
+* **chunker:** Leave room for special tokens in auto-detected `max_tokens` ([#1084](https://github.com/docling-project/docling-core/issues/1084)) ([`5a646d1`](https://github.com/docling-project/docling-core/commit/5a646d1bedf901b3dac30fae5c8473f63e32b05c))
+* **azure:** Empty the accumulator at the start of each document pass ([#1044](https://github.com/docling-project/docling-core/issues/1044)) ([`fa6aa26`](https://github.com/docling-project/docling-core/commit/fa6aa267d2e997da7f489f6e526845aad9698120))
+* **doclang:** Keep <rtl> on escaped text, captions and table cells ([#1087](https://github.com/docling-project/docling-core/issues/1087)) ([`3638cd7`](https://github.com/docling-project/docling-core/commit/3638cd78043fb0f55c9f899de57695bc23add283))
+* **webvtt:** Follow the empty-line rule and skip the metadata header ([#1031](https://github.com/docling-project/docling-core/issues/1031)) ([`76afe17`](https://github.com/docling-project/docling-core/commit/76afe1715767ce3887aba8b82b4c21275bb046c6))
+* **doclang:** Don't leak the page-break sentinel when add_page_break is off ([#884](https://github.com/docling-project/docling-core/issues/884)) ([`398b874`](https://github.com/docling-project/docling-core/commit/398b8744c7b0b36fa927dc100c62892f0d0b2adb))
+* Name a DataFrame column once for a header cell that spans header rows ([#1050](https://github.com/docling-project/docling-core/issues/1050)) ([`30bb334`](https://github.com/docling-project/docling-core/commit/30bb334d759f7309a85fa93be75e07ad0673c8c4))
+* **webvtt:** Keep the line break after a span start tag ([#1088](https://github.com/docling-project/docling-core/issues/1088)) ([`0599deb`](https://github.com/docling-project/docling-core/commit/0599debf8f13638c719cc372955511e1a4ae20cd))
+* **webvtt:** Keep the line break after a span end tag ([#1029](https://github.com/docling-project/docling-core/issues/1029)) ([`5dabd82`](https://github.com/docling-project/docling-core/commit/5dabd82a15bf34f41b39f40e870623307579a222))
+* Silence expected test warnings and avoid pandas dtype deprecation ([#1086](https://github.com/docling-project/docling-core/issues/1086)) ([`e2027e9`](https://github.com/docling-project/docling-core/commit/e2027e94a198a31a2490d4dc80e25dbb23838dbc))
+* **markdown:** Indent the block children of a list item to its content column ([#830](https://github.com/docling-project/docling-core/issues/830)) ([`1d55d90`](https://github.com/docling-project/docling-core/commit/1d55d90bf237ed89bfef0d69e068016060a7ccd2))
+* **doclang:** Load a DocLang archive without writing next to it ([#1080](https://github.com/docling-project/docling-core/issues/1080)) ([`ede3b17`](https://github.com/docling-project/docling-core/commit/ede3b176d4260dbd2fe4d72dec9b3316b2d62404))
+* **doc:** Reject negative and inverted table cell offsets ([#887](https://github.com/docling-project/docling-core/issues/887)) ([`7ae50c5`](https://github.com/docling-project/docling-core/commit/7ae50c547d1566ebb7640c4c7924dae7455165dc))
+* Preserve rich headings in exports and chunk metadata ([#933](https://github.com/docling-project/docling-core/issues/933)) ([`cb4c09d`](https://github.com/docling-project/docling-core/commit/cb4c09d6da33cfc2896b464421d79b44ff159be5))
+* **html:** Render multi-line table cell text with <br> ([#1063](https://github.com/docling-project/docling-core/issues/1063)) ([`4fc7083`](https://github.com/docling-project/docling-core/commit/4fc7083c5d5813986cdfafee689f3d63c56ef367))
+* **doc:** Make delete_items linear in the number of items ([#1072](https://github.com/docling-project/docling-core/issues/1072)) ([`625d05a`](https://github.com/docling-project/docling-core/commit/625d05a8c0d9f1c4136e5575e76cf03d46870d27))
+* **dclq:** Align XML size handling with docling-core and ship py.typed ([#1071](https://github.com/docling-project/docling-core/issues/1071)) ([`e8bf2bb`](https://github.com/docling-project/docling-core/commit/e8bf2bb54403dc1410ddd71c95e7dfb7c9317482))
+* **webvtt:** Sort cues by start time instead of rejecting the file ([#1066](https://github.com/docling-project/docling-core/issues/1066)) ([`68084d4`](https://github.com/docling-project/docling-core/commit/68084d4bf98806698b682787ba28d482d7ac5256))
+* **html:** Stop key-value graph rendering at a to_child cycle ([#923](https://github.com/docling-project/docling-core/issues/923)) ([`0f9518a`](https://github.com/docling-project/docling-core/commit/0f9518a45a6f8568924221b3244fb0dfd5ec6b16))
+* **serializer:** Preserve code language in Markdown and HTML ([#1039](https://github.com/docling-project/docling-core/issues/1039)) ([`16d749e`](https://github.com/docling-project/docling-core/commit/16d749ea3ba2d4aed3e32ccc5f70f72783cafc0d))
+* **serializer:** Forward per-call parameter patches across serializers ([#1004](https://github.com/docling-project/docling-core/issues/1004)) ([`c86bec5`](https://github.com/docling-project/docling-core/commit/c86bec5b6a8107cdcf45f6e536a6edbdae7040f2))
+* **markdown:** Hang a sub-list that no item precedes on an empty list item ([#883](https://github.com/docling-project/docling-core/issues/883)) ([`d8bcd60`](https://github.com/docling-project/docling-core/commit/d8bcd6081c072aeae6fae38d18d5daf0d561ad8d))
+* **doclang:** Keep pages without content aligned with their page images ([#993](https://github.com/docling-project/docling-core/issues/993)) ([`f347b36`](https://github.com/docling-project/docling-core/commit/f347b36bb6203ebdeb9decad56dd2bf14c9e061f))
+
+### Documentation
+
+* Fix broken links to docling examples ([#1082](https://github.com/docling-project/docling-core/issues/1082)) ([`cd06e74`](https://github.com/docling-project/docling-core/commit/cd06e74a31eacb999b951d5170877695689fe0d1))
+
+### Performance
+
+* Avoid discarded empty cells when building table grids ([#1090](https://github.com/docling-project/docling-core/issues/1090)) ([`d04c764`](https://github.com/docling-project/docling-core/commit/d04c764bd6d0fd1417f4281462eca8246a8b8a63))
+
+## [v2.108.0](https://github.com/docling-project/docling-core/releases/tag/v2.108.0) - 2026-11-20
+
+### Feature
+
+* Add TrackItem and DocLang `<track>` support ([#940](https://github.com/docling-project/docling-core/issues/940)) ([`6cb1101`](https://github.com/docling-project/docling-core/commit/6cb11010e58c97c65ef05ed90ccb0c68e761b20d))
+
+## [v2.107.1](https://github.com/docling-project/docling-core/releases/tag/v2.107.1) - 2026-11-16
+
+### Fix
+
+* **webvtt:** Keep a sub-millisecond cue serializable ([#1014](https://github.com/docling-project/docling-core/issues/1014)) ([`3faf821`](https://github.com/docling-project/docling-core/commit/3faf82187053f646a5711f2ebae3be9f7bb1a0e0))
+* **webvtt:** Escape cue text and voice names when exporting to WebVTT ([#972](https://github.com/docling-project/docling-core/issues/972)) ([`b11a140`](https://github.com/docling-project/docling-core/commit/b11a1400a2012f40db357d83342b3c183fa098a2))
+* **webvtt:** Keep whitespace-only lines inside a cue ([#975](https://github.com/docling-project/docling-core/issues/975)) ([`eb54920`](https://github.com/docling-project/docling-core/commit/eb54920b13569d4cffa9ab4db4d002593c6b5176))
+* **webvtt:** Parse cue ruby spans instead of dropping their cues ([#935](https://github.com/docling-project/docling-core/issues/935)) ([`18e6be7`](https://github.com/docling-project/docling-core/commit/18e6be77e005af3b3a66357b3c92d73a42e6ab84))
+* **webvtt:** Resolve every HTML character reference in cue text ([#926](https://github.com/docling-project/docling-core/issues/926)) ([`876ca93`](https://github.com/docling-project/docling-core/commit/876ca93c703fc2fdf928be96b08b15dce0f1da2e))
+
+## [v2.107.0](https://github.com/docling-project/docling-core/releases/tag/v2.107.0) - 2026-11-13
+
+### Feature
+
+* **document:** Get the smallest page size that contains all content of a page ([#1013](https://github.com/docling-project/docling-core/issues/1013)) ([`e437598`](https://github.com/docling-project/docling-core/commit/e437598891f2d8c997bc75a298dc9a63123b3e19))
+* **ci:** Harden AI PR triage security and robustness ([#990](https://github.com/docling-project/docling-core/issues/990)) ([`fa12a43`](https://github.com/docling-project/docling-core/commit/fa12a43fa925e385f6e6d2607df3637e9aa1a3f8))
+* Add opt-in HTML fallback for formatting in Markdown export ([#661](https://github.com/docling-project/docling-core/issues/661)) ([`626ff46`](https://github.com/docling-project/docling-core/commit/626ff46ae30a010f95fcd75060c83a16f0fc0735))
+
+### Fix
+
+* **doclang:** Preserve hyperlinks in round trip ([#1019](https://github.com/docling-project/docling-core/issues/1019)) ([`981489f`](https://github.com/docling-project/docling-core/commit/981489fb2d7fbad7f743bc0b7d7ba11cbdabd848))
+* **markdown:** Preserve edge spaces in inline code spans ([#981](https://github.com/docling-project/docling-core/issues/981)) ([`d7e5459`](https://github.com/docling-project/docling-core/commit/d7e545952a2988e01baa25c90e53443001afa70c))
+* **chunker:** Keep origin on heading-only chunks ([#999](https://github.com/docling-project/docling-core/issues/999)) ([`94c804b`](https://github.com/docling-project/docling-core/commit/94c804b95a036ddd21ebbee778c96b6899520569))
+* **file:** Preserve semicolons in quoted remote filenames ([#944](https://github.com/docling-project/docling-core/issues/944)) ([`984112f`](https://github.com/docling-project/docling-core/commit/984112f7af017c81dc5de51ad6dbd8f143374a12))
+* **serializer:** Preserve floating-item footnotes in LaTeX and DocTags ([#897](https://github.com/docling-project/docling-core/issues/897)) ([`186741a`](https://github.com/docling-project/docling-core/commit/186741a33935724dec0f9a21fd3ce917eaae5564))
+* **doclang:** Don't rewrite the document's provenance when splitting a multi-prov item ([#832](https://github.com/docling-project/docling-core/issues/832)) ([`4b029a5`](https://github.com/docling-project/docling-core/commit/4b029a5f2b3ad8778e681bd30d45e33702da0008))
+* **serializer:** Escape # in LaTeX inline code with a single backslash ([#950](https://github.com/docling-project/docling-core/issues/950)) ([`d25d97b`](https://github.com/docling-project/docling-core/commit/d25d97bff9cbdd577674abc561d0a731de268029))
+* **latex:** Recognize nested groups in document titles ([#983](https://github.com/docling-project/docling-core/issues/983)) ([`3e3be95`](https://github.com/docling-project/docling-core/commit/3e3be95e9de7472e78da2068ae2b281e4dd34611))
+
+## [v2.106.0](https://github.com/docling-project/docling-core/releases/tag/v2.106.0) - 2026-11-04
+
+### Feature
+
+* Make inline serializers concatenate runs faithfully ([#693](https://github.com/docling-project/docling-core/issues/693)) ([`738abee`](https://github.com/docling-project/docling-core/commit/738abeee008dc4607352c09c89bb0589ae4a1fc1))
+
+### Fix
+
+* **doclang:** Stop adding separators to nested inline content ([#963](https://github.com/docling-project/docling-core/issues/963)) ([`1517ab7`](https://github.com/docling-project/docling-core/commit/1517ab72757163d751750b42c87c4049290bd166))
+* **doclang:** Read a checkbox's text as the run after it, verbatim ([#955](https://github.com/docling-project/docling-core/issues/955)) ([`98218df`](https://github.com/docling-project/docling-core/commit/98218dffa1c6cc63390c34dd6972e0a19997e6c9))
+* **doclang:** Map notes and invisible layers to DocLang values ([#800](https://github.com/docling-project/docling-core/issues/800)) ([`2dc4c9f`](https://github.com/docling-project/docling-core/commit/2dc4c9f511269eb39be5aad84b838f7bb179142e))
+
+## [v2.105.0](https://github.com/docling-project/docling-core/releases/tag/v2.105.0) - 2026-10-27
+
+### Feature
+
+* Support Python 3.15 ([#911](https://github.com/docling-project/docling-core/issues/911)) ([`b501ec8`](https://github.com/docling-project/docling-core/commit/b501ec8011181db4a08a45b27a47fe7f66814cbe))
+
+### Fix
+
+* **dclq:** Use typer's vendored click; allow typer 0.27 ([#928](https://github.com/docling-project/docling-core/issues/928)) ([`e810e29`](https://github.com/docling-project/docling-core/commit/e810e290c4093f6467859baa7f278151f43f478c))
+* Preserve rich heading context in hierarchical chunks ([#924](https://github.com/docling-project/docling-core/issues/924)) ([`5634f7c`](https://github.com/docling-project/docling-core/commit/5634f7cd5d86f990cb8d2909dab5c087dcd9cc6a))
+* **serializer:** Serialize table footnotes in Markdown and HTML ([#675](https://github.com/docling-project/docling-core/issues/675)) ([`ba6a6ca`](https://github.com/docling-project/docling-core/commit/ba6a6ca5d77d4e81031f43f6a1e7e6ee482f3c1b))
+
 ## [v2.104.0](https://github.com/docling-project/docling-core/releases/tag/v2.104.0) - 2026-10-22
 
 ### Feature
