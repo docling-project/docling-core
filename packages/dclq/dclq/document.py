@@ -78,6 +78,13 @@ SEMANTIC_INLINE_TYPES = {
     "value": "field_value",
 }
 XPATH_OPERATORS = {"and", "div", "mod", "or"}
+_XPATH_OPERAND_PREFIXES = {"(", "[", ",", "|", "=", "!=", "<", "<=", ">", ">=", "+", "-", "/", "//", "::", "@", "$"}
+# Keep non-ASCII name characters together, including combining marks. lxml validates the name.
+_XPATH_NAME = r"(?:[A-Za-z_]|[^\x00-\x7f])(?:[A-Za-z0-9_.-]|[^\x00-\x7f])*"
+_XPATH_TOKEN = re.compile(
+    rf"""'[^']*'|"[^"]*"|(?P<name>{_XPATH_NAME}(?::(?:{_XPATH_NAME}|\*))?)"""
+    r"|(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?|//|::|\.\.|!=|<=|>=|\S"
+)
 MAX_ARCHIVE_MEMBER_BYTES = 512 * 1024 * 1024
 MAX_ARCHIVE_BYTES = 2 * 1024 * 1024 * 1024
 
@@ -600,30 +607,47 @@ def _is_metadata_element(element: etree._Element) -> bool:
     return False
 
 
+def _omits_doclang_root(tokens: list[re.Match[str]], index: int) -> bool:
+    """Whether the step after an absolute slash needs an implicit DocLang root."""
+    if index >= len(tokens):
+        return False
+    if tokens[index][0] == "child" and index + 2 < len(tokens) and tokens[index + 1][0] == "::":
+        index += 2
+    step = tokens[index]
+    if step.lastgroup == "name":
+        return step[0] not in {"doclang", "d:doclang"}
+    return step[0] in {".", "..", "@", "*"}
+
+
 def _normalize_xpath(xpath: str) -> str:
     """Add the DocLang namespace and optional root to shorthand XPath."""
-
-    def prefix_names(expression: str) -> str:
-        def prefix_axis(match: re.Match[str]) -> str:
-            after = expression[match.end() :].lstrip()
-            return match.group() if after.startswith(("(", ":")) else f"::d:{match.group(1)}"
-
-        expression = re.sub(r"::([A-Za-z_][\w.-]*)", prefix_axis, expression)
-
-        def replace(match: re.Match[str]) -> str:
-            name = match.group()
-            before = expression[: match.start()].rstrip()
-            after = expression[match.end() :].lstrip()
-            if name in XPATH_OPERATORS or before.endswith(("@", "$")) or after.startswith(("(", "::")):
-                return name
-            return f"d:{name}"
-
-        return re.sub(r"(?<![\w:.-])[A-Za-z_][\w.-]*(?![\w:.-])", replace, expression)
-
-    parts = re.split(r"""((?:'[^']*')|(?:"[^"]*"))""", xpath)
-    normalized = "".join(part if index % 2 else prefix_names(part) for index, part in enumerate(parts))
-    return re.sub(
-        r"(^|[(=,\s|])/(?!/|d:doclang(?:\[|/|\s|$))",
-        r"\1/d:doclang/",
-        normalized,
-    )
+    tokens = list(_XPATH_TOKEN.finditer(xpath))
+    parts: list[str] = []
+    end = 0
+    expect_operand = True
+    previous = ""
+    axis = ""
+    for i, match in enumerate(tokens):
+        token = match[0]
+        next_token = tokens[i + 1][0] if i + 1 < len(tokens) else ""
+        # In XPath 1.0 a word such as 'div', or '*', is an operator only after an operand.
+        operator = not expect_operand and (token in XPATH_OPERATORS or token == "*")
+        parts.append(xpath[end : match.start()])
+        if token == "/" and expect_operand and _omits_doclang_root(tokens, i + 1):
+            parts.append("/d:doclang")
+        elif (
+            match.lastgroup == "name"
+            and ":" not in token
+            and next_token not in {"(", "::"}
+            and previous not in {"@", "$"}
+            and axis not in {"attribute", "namespace"}
+            and not operator
+        ):
+            parts.append("d:")
+        parts.append(token)
+        end = match.end()
+        expect_operand = operator or token in _XPATH_OPERAND_PREFIXES
+        axis = previous if token == "::" else ""
+        previous = token
+    parts.append(xpath[end:])
+    return "".join(parts)
