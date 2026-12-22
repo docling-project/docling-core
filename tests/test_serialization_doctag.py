@@ -10,6 +10,7 @@ from docling_core.transforms.serializer.doctags import (
     DocTagsParams,
 )
 from docling_core.types.doc import DocItemLabel, DoclingDocument, Formatting, TableData
+from docling_core.types.doc.labels import CodeLanguageLabel
 
 from .test_serialization import build_rich_heading_doc, verify
 
@@ -165,3 +166,17 @@ def test_doctags_rich_heading_keeps_inline_content(level: int | None, following:
     assert "Body under it." not in heading_tag[2]
     assert tokens.count("Heading eq") == 1
     assert tokens.index("Body under it.") > heading_tag.end()
+
+
+def test_doctags_json_code_does_not_abort_the_document() -> None:
+    """A code item in a language without a token took the whole export with it."""
+    doc = DoclingDocument(name="t")
+    doc.add_text(label=DocItemLabel.TEXT, text="before")
+    doc.add_code(text='{"a": 1}', code_language=CodeLanguageLabel.JSON)
+    doc.add_text(label=DocItemLabel.TEXT, text="after")
+
+    txt = serialize_doctags(doc)
+
+    assert "<text>before</text>" in txt
+    assert "<_JSON_>" in txt
+    assert "<text>after</text>" in txt
