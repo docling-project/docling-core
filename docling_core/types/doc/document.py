@@ -4922,14 +4922,15 @@ class DoclingDocument(BaseModel):
             code_captions: list[str] = []
             if doc_label == DocItemLabel.CODE:
                 full_chunk, code_footnotes = extract_footnotes(full_chunk)
-                # Separate the captions so their text does not end up in the code.
-                # The code around a caption is rejoined with a line break, so a
-                # caption between two code lines does not merge them.
-                caption_pattern = r"<caption>.*?</caption>"
-                code_captions = re.findall(caption_pattern, full_chunk, re.DOTALL)
-                if code_captions:
-                    parts = re.split(caption_pattern, full_chunk, flags=re.DOTALL)
-                    full_chunk = "\n".join(part for part in parts if part.strip())
+                # The serializer writes a code item's captions right after the code
+                # text (the footnotes were split off above). Only take captions in
+                # that trailing position, so `<caption>` markup that is part of the
+                # code itself (an HTML sample, say) stays in the code.
+                caption_element = r"<caption>(?:(?!</?caption>).)*</caption>"
+                trailing = re.search(rf"(?:\s*{caption_element})+(?=\s*(?:</code>)?\s*$)", full_chunk, re.DOTALL)
+                if trailing is not None:
+                    code_captions = re.findall(caption_element, trailing.group(0), re.DOTALL)
+                    full_chunk = full_chunk[: trailing.start()] + full_chunk[trailing.end() :]
                 if (code_footnotes or code_captions) and parent is None:
                     bbox = extract_bounding_box(full_chunk)
             # For everything else, treat as text
