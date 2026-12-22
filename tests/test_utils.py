@@ -602,12 +602,12 @@ def test_resolve_remote_filename_quoted_parameters(disposition: str, expected: s
         {"Content-Disposition": 'attachment; Filename="report.pdf"'},
     ],
 )
-def test_resolve_remote_filename_ignores_header_name_case(headers):
+def test_resolve_remote_filename_ignores_header_name_case(headers: dict[str, str]) -> None:
     """HTTP field names and the `filename` parameter are case-insensitive."""
     assert resolve_remote_filename(AnyHttpUrl("https://example.com/downloads/xyz"), headers) == "report.pdf"
 
 
-def test_resolve_source_filename_from_lowercase_header(monkeypatch):
+def test_resolve_source_filename_from_lowercase_header(monkeypatch: pytest.MonkeyPatch) -> None:
     """A server sending the header name in lowercase still names the download."""
 
     def get_response(*args, **kwargs):

@@ -139,12 +139,17 @@ def _sanitize_filename(filename: str) -> str | None:
     return basename
 
 
+def _lowercase_headers(headers: dict[str, str]) -> dict[str, str]:
+    """Return a copy of headers with lowercase field names."""
+    return {key.lower(): value for key, value in headers.items()}
+
+
 def resolve_remote_filename(
     http_url: AnyHttpUrl,
     response_headers: dict[str, str],
     fallback_filename: str = "file",
 ) -> str:
-    """Resolves the filename from a remote url and its response headers.
+    """Resolves the filename from a remote url and its response headers, matching header names case-insensitively.
 
     Args:
         http_url: The source HTTP URL.
@@ -155,10 +160,9 @@ def resolve_remote_filename(
         str: The actual filename of the remote url.
     """
     raw_fname = None
-    # HTTP field names are case-insensitive (RFC 9110, Section 5.1), while a plain
-    # dict lookup is not, so normalise the names before looking the header up.
-    headers_by_lc = {key.lower(): value for key, value in response_headers.items()}
-    if cont_disp := headers_by_lc.get("content-disposition"):
+    # HTTP field names are case-insensitive (RFC 9110, Section 5.1).
+    lower_headers = _lowercase_headers(response_headers)
+    if cont_disp := lower_headers.get("content-disposition"):
         message = Message()
         message["Content-Disposition"] = cont_disp
         raw_fname = message.get_filename() or None
@@ -271,7 +275,7 @@ def resolve_source_to_stream(
             raise ValueError(f"URL is not allowed: {url_str}")
 
         _headers = headers or {}
-        req_headers = {k.lower(): v for k, v in _headers.items()}
+        req_headers = _lowercase_headers(_headers)
         if "user-agent" not in req_headers:
             try:
                 import importlib.metadata
