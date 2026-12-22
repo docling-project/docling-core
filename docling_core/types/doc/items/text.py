@@ -2,12 +2,13 @@
 
 import typing
 from pathlib import Path
-from typing import TYPE_CHECKING, Optional, Union
+from typing import TYPE_CHECKING, Annotated, Optional, Union
 
 from pydantic import AnyUrl, Field
 from typing_extensions import deprecated
 
 from docling_core.types.doc.common.formatting import Formatting
+from docling_core.types.doc.common.reference import FineRef
 from docling_core.types.doc.common.scalars import LevelNumber
 from docling_core.types.doc.items.node import DocItem
 from docling_core.types.doc.labels import DocItemLabel
@@ -41,6 +42,17 @@ class TextItem(DocItem):
 
     formatting: Formatting | None = None
     hyperlink: AnyUrl | Path | None = Field(union_mode="left_to_right", default=None)
+    targets: Annotated[
+        list[FineRef],
+        Field(
+            description=(
+                "The items of this document that this text points at, e.g. the heading behind a table of contents "
+                "entry or the table behind `see Table 3`. The direction is from the citing text to the cited item. "
+                "The range of an entry is the span of the link text in `text`; without a range, the whole text is "
+                "the reference. A destination outside the document belongs in `hyperlink`."
+            )
+        ),
+    ] = []
 
     def _get_plain_text(self, doc: "DoclingDocument") -> str:
         """Read the item's own text and its descendant text without document-wide scans."""

@@ -247,6 +247,14 @@ class BaseDocSerializer(ABC):
         """Hook for superscript formatting serialization."""
         ...
 
+    def serialize_quote(self, text: str, **kwargs: Any) -> str:
+        """Hook for inline quote serialization.
+
+        Not abstract, so that a serializer written before this hook existed keeps working:
+        the default leaves the text unchanged. Quotation marks, if any, are part of the text.
+        """
+        return text
+
     @abstractmethod
     def serialize_hyperlink(
         self,

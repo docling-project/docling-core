@@ -392,6 +392,15 @@
           "default": null,
           "title": "Hyperlink"
         },
+        "targets": {
+          "default": [],
+          "description": "The items of this document that this text points at, e.g. the heading behind a table of contents entry or the table behind `see Table 3`. The direction is from the citing text to the cited item. The range of an entry is the span of the link text in `text`; without a range, the whole text is the reference. A destination outside the document belongs in `hyperlink`.",
+          "items": {
+            "$ref": "#/$defs/FineRef"
+          },
+          "title": "Targets",
+          "type": "array"
+        },
         "captions": {
           "default": [],
           "items": {
@@ -945,6 +954,15 @@
           "default": null,
           "title": "Hyperlink"
         },
+        "targets": {
+          "default": [],
+          "description": "The items of this document that this text points at, e.g. the heading behind a table of contents entry or the table behind `see Table 3`. The direction is from the citing text to the cited item. The range of an entry is the span of the link text in `text`; without a range, the whole text is the reference. A destination outside the document belongs in `hyperlink`.",
+          "items": {
+            "$ref": "#/$defs/FineRef"
+          },
+          "title": "Targets",
+          "type": "array"
+        },
         "level": {
           "default": 1,
           "maximum": 100,
@@ -1260,6 +1278,15 @@
           ],
           "default": null,
           "title": "Hyperlink"
+        },
+        "targets": {
+          "default": [],
+          "description": "The items of this document that this text points at, e.g. the heading behind a table of contents entry or the table behind `see Table 3`. The direction is from the citing text to the cited item. The range of an entry is the span of the link text in `text`; without a range, the whole text is the reference. A destination outside the document belongs in `hyperlink`.",
+          "items": {
+            "$ref": "#/$defs/FineRef"
+          },
+          "title": "Targets",
+          "type": "array"
         },
         "kind": {
           "default": "read_only",
@@ -1592,6 +1619,12 @@
         "script": {
           "$ref": "#/$defs/Script",
           "default": "baseline"
+        },
+        "quote": {
+          "default": false,
+          "description": "Whether the run is inline content quoted from another source (HTML `<q>`, PDF `Quote`). Quotation marks, if any, stay in the text.",
+          "title": "Quote",
+          "type": "boolean"
         }
       },
       "title": "Formatting",
@@ -1717,6 +1750,15 @@
           ],
           "default": null,
           "title": "Hyperlink"
+        },
+        "targets": {
+          "default": [],
+          "description": "The items of this document that this text points at, e.g. the heading behind a table of contents entry or the table behind `see Table 3`. The direction is from the citing text to the cited item. The range of an entry is the span of the link text in `text`; without a range, the whole text is the reference. A destination outside the document belongs in `hyperlink`.",
+          "items": {
+            "$ref": "#/$defs/FineRef"
+          },
+          "title": "Targets",
+          "type": "array"
         }
       },
       "required": [
@@ -1917,7 +1959,8 @@
         "key_value_area",
         "comment_section",
         "inline",
-        "picture_area"
+        "picture_area",
+        "aside"
       ],
       "title": "GroupLabel",
       "type": "string"
@@ -2594,6 +2637,15 @@
           "default": null,
           "title": "Hyperlink"
         },
+        "targets": {
+          "default": [],
+          "description": "The items of this document that this text points at, e.g. the heading behind a table of contents entry or the table behind `see Table 3`. The direction is from the citing text to the cited item. The range of an entry is the span of the link text in `text`; without a range, the whole text is the reference. A destination outside the document belongs in `hyperlink`.",
+          "items": {
+            "$ref": "#/$defs/FineRef"
+          },
+          "title": "Targets",
+          "type": "array"
+        },
         "enumerated": {
           "default": false,
           "title": "Enumerated",
@@ -2745,6 +2797,19 @@
         "page_no": {
           "title": "Page No",
           "type": "integer"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "The page number as a reader sees it on the page, e.g. `iv`, `A-3` or `12`. It can differ from `page_no`, which is the position of the page in the document.",
+          "title": "Label"
         }
       },
       "required": [
@@ -3750,6 +3815,15 @@
           "default": null,
           "title": "Hyperlink"
         },
+        "targets": {
+          "default": [],
+          "description": "The items of this document that this text points at, e.g. the heading behind a table of contents entry or the table behind `see Table 3`. The direction is from the citing text to the cited item. The range of an entry is the span of the link text in `text`; without a range, the whole text is the reference. A destination outside the document belongs in `hyperlink`.",
+          "items": {
+            "$ref": "#/$defs/FineRef"
+          },
+          "title": "Targets",
+          "type": "array"
+        },
         "level": {
           "default": 1,
           "maximum": 100,
@@ -4311,6 +4385,15 @@
           ],
           "default": null,
           "title": "Hyperlink"
+        },
+        "targets": {
+          "default": [],
+          "description": "The items of this document that this text points at, e.g. the heading behind a table of contents entry or the table behind `see Table 3`. The direction is from the citing text to the cited item. The range of an entry is the span of the link text in `text`; without a range, the whole text is the reference. A destination outside the document belongs in `hyperlink`.",
+          "items": {
+            "$ref": "#/$defs/FineRef"
+          },
+          "title": "Targets",
+          "type": "array"
         }
       },
       "required": [
@@ -4442,6 +4525,15 @@
           ],
           "default": null,
           "title": "Hyperlink"
+        },
+        "targets": {
+          "default": [],
+          "description": "The items of this document that this text points at, e.g. the heading behind a table of contents entry or the table behind `see Table 3`. The direction is from the citing text to the cited item. The range of an entry is the span of the link text in `text`; without a range, the whole text is the reference. A destination outside the document belongs in `hyperlink`.",
+          "items": {
+            "$ref": "#/$defs/FineRef"
+          },
+          "title": "Targets",
+          "type": "array"
         }
       },
       "required": [
@@ -4719,7 +4811,7 @@
       "type": "string"
     },
     "version": {
-      "default": "1.13.0",
+      "default": "1.14.0",
       "pattern": "^(?P<major>0|[1-9]\\d*)\\.(?P<minor>0|[1-9]\\d*)\\.(?P<patch>0|[1-9]\\d*)(?:-(?P<prerelease>(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\\.(?:0|[1-9]\\d*|\\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\\+(?P<buildmetadata>[0-9a-zA-Z-]+(?:\\.[0-9a-zA-Z-]+)*))?$",
       "title": "Version",
       "type": "string"
