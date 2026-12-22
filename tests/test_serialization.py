@@ -2119,6 +2119,31 @@ def test_html_heading_formatting_inside_heading_tag():
     )
 
 
+@pytest.mark.parametrize("text", ["مرحبا بالعالم", "שלום עולם"], ids=["arabic", "hebrew"])
+def test_html_rtl_text_gets_dir_on_headings_paragraphs_and_list_items(text):
+    """Arabic and Hebrew headings, paragraphs and list items carry dir="rtl".
+
+    The tag helper only set `dir` when the caller passed one, and no caller did,
+    so `<h2>עברית</h2>` and `<p>مرحبا</p>` came out without a direction while
+    captions, tables and footnotes had it. Latin text keeps its bare tags.
+    """
+    doc = DoclingDocument(name="rtl")
+    doc.add_title(text=text)
+    doc.add_heading(text=text, level=1)
+    doc.add_text(label=DocItemLabel.TEXT, text=text)
+    group = doc.add_list_group()
+    doc.add_list_item(text=text, parent=group)
+    doc.add_text(label=DocItemLabel.TEXT, text="Plain Latin")
+
+    html = doc.export_to_html()
+
+    assert f'<h1 dir="rtl">{text}</h1>' in html
+    assert f'<h2 dir="rtl">{text}</h2>' in html
+    assert f'<p dir="rtl">{text}</p>' in html
+    assert f'<li dir="rtl">{text}</li>' in html
+    assert "<p>Plain Latin</p>" in html
+
+
 def test_html_rich_table_cell_formatting_inside_paragraph():
     """A bold-only rich table cell keeps the <strong> tag inside the <p> tag of the cell."""
     doc = DoclingDocument(name="bold_rich_cells")
