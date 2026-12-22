@@ -243,6 +243,32 @@ def _code_block(text: str, *, lang: str = "") -> str:
     return f"{fence}{lang}\n{text}\n{fence}"
 
 
+def _wrap_run(text: str, *, width: int, preserve_edge_whitespace: bool) -> str:
+    """Wrap a text run with `textwrap.fill`, keeping its edge whitespace when asked to.
+
+    Inline runs carry their own significant whitespace, which `textwrap.fill` drops: it
+    removes the trailing whitespace of the text and turns a whitespace-only run into an
+    empty string. Hoisting the edges out of the fill keeps them, and a run that is only
+    whitespace survives as it is.
+
+    Args:
+        text: The text of the run.
+        width: The width to wrap at.
+        preserve_edge_whitespace: Whether the leading and trailing whitespace of the run is significant.
+
+    Returns:
+        The wrapped text, with the run's edge whitespace kept as is.
+    """
+    if not preserve_edge_whitespace:
+        return textwrap.fill(text, width=width)
+    core = text.strip()
+    if not core:
+        return text
+    lead = text[: len(text) - len(text.lstrip())]
+    trail = text[len(text.rstrip()) :]
+    return f"{lead}{textwrap.fill(core, width=width)}{trail}"
+
+
 class OrigListItemMarkerMode(str, Enum):
     """Display mode for original list item marker."""
 
@@ -479,10 +505,7 @@ class MarkdownTextSerializer(BaseModel, BaseTextSerializer):
             escape_underscores = False
         elif params.wrap_width:
             # although wrapping is not guaranteed if post-processing makes changes
-            # inline runs carry their own edge whitespace, which fill drops
-            core = text.strip() if is_inline_scope else text
-            start = text.index(core)
-            text_part = text[:start] + textwrap.fill(core, width=params.wrap_width) + text[start + len(core) :]
+            text_part = _wrap_run(text, width=params.wrap_width, preserve_edge_whitespace=is_inline_scope)
         else:
             # Apply GFM hard line breaks: single \n -> "  \n", \n\n preserved.
             text_part = self._md_line_breaks(text)

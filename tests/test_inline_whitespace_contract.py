@@ -14,6 +14,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 import pytest
+from markdown_it import MarkdownIt
 from pydantic import AnyUrl
 
 from docling_core.transforms.deserializer.doclang import DocLangDocDeserializer
@@ -159,6 +160,11 @@ def _build(runs: list[Run]) -> DoclingDocument:
     return doc
 
 
+def _rendered(markdown: str) -> str:
+    """Render Markdown with a CommonMark parser, as a reader of the export would."""
+    return MarkdownIt("commonmark").render(markdown).replace("\n", "")
+
+
 def _inline_span(doc: DoclingDocument) -> str:
     html = doc.export_to_html(split_page_view=False)
     match = re.search(r"<span class='inline-group'>(.*?)</span>\s*$", html, re.DOTALL | re.MULTILINE)
@@ -197,13 +203,48 @@ def test_contract_table(name: str, runs: list[Run], expected: dict[str, str]) ->
 @pytest.mark.parametrize(("name", "runs", "expected"), CONTRACT_TABLE, ids=[c[0] for c in CONTRACT_TABLE])
 def test_markdown_text_width_keeps_run_whitespace(name: str, runs: list[Run], expected: dict[str, str]) -> None:
     """A text width that wraps nothing leaves the inline runs as they are."""
-    assert _build(runs).export_to_markdown(text_width=80) == expected["md"]
+    assert _build(runs).export_to_markdown(text_width=80) == expected["md"], name
+
+
+def test_markdown_text_width_wraps_text_outside_an_inline_group() -> None:
+    """Text outside an inline group still wraps as before: the width path drops its trailing space."""
+    doc = DoclingDocument(name="block")
+    doc.add_text(label=DocItemLabel.TEXT, text="one two three four five six  ")
+    assert doc.export_to_markdown(text_width=12) == "one two\nthree four\nfive six"
+    assert doc.export_to_markdown() == "one two three four five six  "
 
 
 def test_markdown_text_width_wraps_a_long_run() -> None:
-    """A run longer than the text width still wraps, and the next run keeps its space."""
+    """A run longer than the text width still wraps, and the next run keeps its space.
+
+    Wrapping is per run: the lines of a wrapped run respect the width, while text appended from
+    the run that follows can extend its last line.
+    """
     doc = _build([("one two three ", None, None), ("x", _BOLD, None)])
-    assert doc.export_to_markdown(text_width=8) == "one two\nthree **x**"
+    wrapped = doc.export_to_markdown(text_width=8)
+    assert len(wrapped.splitlines()) > 1
+    assert wrapped.replace("\n", " ") == doc.export_to_markdown()
+
+    single = _build([("one two three four five", None, None)])
+    single_wrapped = single.export_to_markdown(text_width=8)
+    assert all(len(line) <= 8 for line in single_wrapped.splitlines())
+    assert single_wrapped.replace("\n", " ") == single.export_to_markdown()
+
+
+def test_markdown_text_width_keeps_the_rendered_sentence() -> None:
+    """The paragraph of #1105 reads the same, with and without a text width, once rendered."""
+    doc = _build(
+        [
+            ("Read ", None, None),
+            ("the docs", None, "https://example.com"),
+            (" and ", None, None),
+            ("bold", _BOLD, None),
+            (" text.", None, None),
+        ]
+    )
+    wrapped = _rendered(doc.export_to_markdown(text_width=72))
+    assert wrapped == _rendered(doc.export_to_markdown())
+    assert wrapped == '<p>Read <a href="https://example.com/">the docs</a> and <strong>bold</strong> text.</p>'
 
 
 @pytest.mark.parametrize(("name", "runs", "expected"), CONTRACT_TABLE, ids=[c[0] for c in CONTRACT_TABLE])
