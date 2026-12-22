@@ -37,6 +37,7 @@ from docling_core.transforms.serializer.common import (
     _should_use_legacy_annotations,
     create_ser_result,
     get_inline_content_group,
+    link_block_quote_attribution,
     markdown_link_destination,
     strip_attribution_dash,
 )
@@ -1297,9 +1298,9 @@ class MarkdownBlockQuoteSerializer(BaseModel, BaseBlockQuoteSerializer):
         res_parts = list(parts)
         if cap_res.text:
             # One em dash introduces the attribution; a dash the source already has is dropped.
-            attribution = strip_attribution_dash(cap_res.text)
-            if item.cite is not None:
-                attribution = doc_serializer.serialize_hyperlink(text=attribution, hyperlink=item.cite, **kwargs)
+            attribution = link_block_quote_attribution(
+                text=strip_attribution_dash(cap_res.text), item=item, doc_serializer=doc_serializer, **kwargs
+            )
             attribution = f"\u2014 {attribution}"
             blocks.append(attribution)
             res_parts.append(cap_res)

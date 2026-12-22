@@ -426,6 +426,26 @@ def strip_attribution_dash(text: str) -> str:
     return _ATTRIBUTION_DASH_PREFIX.sub("", text)
 
 
+def link_block_quote_attribution(
+    *,
+    text: str,
+    item: BlockQuoteGroup,
+    doc_serializer: BaseDocSerializer,
+    **kwargs: Any,
+) -> str:
+    """Link an already serialized attribution to the ``cite`` URL of its block quote.
+
+    The link follows the rules of any other hyperlink: it needs ``include_hyperlinks``
+    and a destination with a safe scheme. Otherwise the text is returned unchanged.
+    """
+    if item.cite is None or not CommonParams(**kwargs).include_hyperlinks:
+        return text
+    if not is_safe_hyperlink(hyperlink_uri(item.cite)):
+        _logger.warning("Dropping block quote source with unsafe scheme; keeping the attribution text only.")
+        return text
+    return doc_serializer.serialize_hyperlink(text=text, hyperlink=item.cite, **kwargs)
+
+
 def serialize_block_quote_attribution(
     *,
     item: BlockQuoteGroup,
@@ -438,10 +458,16 @@ def serialize_block_quote_attribution(
     The document traversal skips them, like the captions of floating items, so a
     serializer that keeps the quote transparent emits them through this function.
     """
+    params = CommonParams(**kwargs)
+    # The excluded refs only name items of the allowed layers, so the layer needs its own check.
     excluded_refs = doc_serializer.get_excluded_refs(**kwargs)
     results: list[SerializationResult] = []
     for cap in item.captions:
-        if isinstance(cap_item := cap.resolve(doc), TextItem) and cap_item.self_ref not in excluded_refs:
+        if (
+            isinstance(cap_item := cap.resolve(doc), TextItem)
+            and cap_item.content_layer in params.layers
+            and cap_item.self_ref not in excluded_refs
+        ):
             results.append(
                 doc_serializer.text_serializer.serialize(
                     item=cap_item,

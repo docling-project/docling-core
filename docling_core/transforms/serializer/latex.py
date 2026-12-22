@@ -30,6 +30,7 @@ from docling_core.transforms.serializer.common import (
     create_ser_result,
     get_inline_content_group,
     hyperlink_uri,
+    link_block_quote_attribution,
     strip_attribution_dash,
 )
 from docling_core.types.doc.base import ImageRefMode
@@ -706,9 +707,9 @@ class LaTeXBlockQuoteSerializer(BaseModel, BaseBlockQuoteSerializer):
         cap_res = doc_serializer.serialize_captions(item=item, **kwargs)
         res_parts = list(parts)
         if cap_res.text:
-            attribution = strip_attribution_dash(cap_res.text)
-            if item.cite is not None:
-                attribution = doc_serializer.serialize_hyperlink(text=attribution, hyperlink=item.cite, **kwargs)
+            attribution = link_block_quote_attribution(
+                text=strip_attribution_dash(cap_res.text), item=item, doc_serializer=doc_serializer, **kwargs
+            )
             blocks.append(f"\\hfill--- {attribution}")
             res_parts.append(cap_res)
         content = "\n\n".join(blocks)

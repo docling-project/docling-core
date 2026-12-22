@@ -8,7 +8,10 @@ from pydantic import AnyUrl
 from docling_core.compat import project_to
 from docling_core.transforms.chunker.hierarchical_chunker import HierarchicalChunker
 from docling_core.transforms.deserializer.doclang import DocLangDocDeserializer
-from docling_core.transforms.serializer.latex import LaTeXDocSerializer
+from docling_core.transforms.serializer.doclang import DocLangDocSerializer, DocLangParams
+from docling_core.transforms.serializer.doctags import DocTagsDocSerializer, DocTagsParams
+from docling_core.transforms.serializer.latex import LaTeXDocSerializer, LaTeXParams
+from docling_core.transforms.serializer.markdown import MarkdownDocSerializer, MarkdownParams
 from docling_core.types.doc import (
     BlockQuoteGroup,
     BoundingBox,
@@ -202,6 +205,58 @@ def test_attribution_dash_is_normalized():
 
 def test_latex_export():
     _verify(GT_DIR / "block_quote.gt.tex", LaTeXDocSerializer(doc=_build_doc()).serialize().text)
+
+
+def _build_attributed_quote(*, cite: str | None = None, layer: ContentLayer | None = None) -> DoclingDocument:
+    doc = DoclingDocument(name="attributed_quote")
+    quote = doc.add_block_quote_group(cite=AnyUrl(cite) if cite else None)
+    doc.add_text(label=DocItemLabel.TEXT, text="Quoted.", parent=quote)
+    caption = doc.add_text(label=DocItemLabel.CAPTION, text="Author", parent=quote, content_layer=layer)
+    quote.captions.append(caption.get_ref())
+    return doc
+
+
+@pytest.mark.parametrize("cite", ["javascript:alert(1)", "data:text/html,x"])
+def test_unsafe_cite_scheme_does_not_become_a_link(cite: str):
+    doc = _build_attributed_quote(cite=cite)
+
+    assert MarkdownDocSerializer(doc=doc).serialize().text == "> Quoted.\n>\n> \u2014 Author"
+    latex = LaTeXDocSerializer(doc=doc).serialize().text
+    assert "\\hfill--- Author\n" in latex
+    assert cite not in latex
+
+
+def test_attribution_link_honors_include_hyperlinks():
+    doc = _build_attributed_quote(cite="https://example.org/source")
+
+    markdown = MarkdownDocSerializer(doc=doc, params=MarkdownParams(include_hyperlinks=False)).serialize().text
+    assert markdown == "> Quoted.\n>\n> \u2014 Author"
+    latex = LaTeXDocSerializer(doc=doc, params=LaTeXParams(include_hyperlinks=False)).serialize().text
+    assert "\\hfill--- Author\n" in latex
+
+
+def test_transparent_quote_honors_the_layer_filter_for_the_attribution():
+    doc = _build_attributed_quote(layer=ContentLayer.FURNITURE)
+
+    for serializer_cls, params_cls in (
+        (DocLangDocSerializer, DocLangParams),
+        (DocTagsDocSerializer, DocTagsParams),
+    ):
+        assert "Author" in serializer_cls(doc=doc).serialize().text
+        body_only = serializer_cls(doc=doc, params=params_cls(layers={ContentLayer.BODY})).serialize().text
+        assert "Quoted." in body_only
+        assert "Author" not in body_only
+
+
+def test_markdown_quote_in_list_item_is_indented_to_the_item_content():
+    doc = DoclingDocument(name="quote_in_list")
+    items = doc.add_list_group()
+    first = doc.add_list_item("Item one", parent=items)
+    quote = doc.add_block_quote_group(parent=first)
+    doc.add_text(label=DocItemLabel.TEXT, text="Quoted.", parent=quote)
+    doc.add_list_item("Item two", parent=items)
+
+    assert doc.export_to_markdown() == "- Item one\n\n  > Quoted.\n\n- Item two"
 
 
 def test_attribution_only_quote_keeps_a_figure_around_the_figcaption():
