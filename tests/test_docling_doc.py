@@ -1347,6 +1347,121 @@ def test_floatingitem_get_image():
     assert retured_image is not None and retured_image.tobytes() == floating_item_image.tobytes()
 
 
+def test_tablecell_get_image():
+    doc = DoclingDocument(name="Dummy")
+
+    page1_image = PILImage.new(mode="RGB", size=(200, 400), color=(0, 0, 0))
+    cell_image = PILImage.new(mode="RGB", size=(20, 40), color=(255, 0, 0))
+    page1_image.paste(cell_image, box=(20, 40))
+
+    doc.add_page(
+        page_no=1,
+        size=Size(width=20, height=40),
+        image=ImageRef.from_pil(page1_image, dpi=72),
+    )
+    doc.add_page(page_no=2, size=Size(width=20, height=40), image=None)
+
+    # Cell without bbox
+    cell_no_bbox = TableCell(
+        text="no bbox",
+        start_row_offset_idx=0,
+        end_row_offset_idx=1,
+        start_col_offset_idx=0,
+        end_col_offset_idx=1,
+    )
+    assert cell_no_bbox.get_image(doc=doc, page_no=1) is None
+
+    # Cell with TOPLEFT bbox
+    cell_tl = TableCell(
+        bbox=BoundingBox(l=2, t=4, r=4, b=8, coord_origin=CoordOrigin.TOPLEFT),
+        text="top-left",
+        start_row_offset_idx=0,
+        end_row_offset_idx=1,
+        start_col_offset_idx=0,
+        end_col_offset_idx=1,
+    )
+    # Invalid page number and page without image
+    assert cell_tl.get_image(doc=doc, page_no=3) is None
+    assert cell_tl.get_image(doc=doc, page_no=2) is None
+
+    # Valid page image (TOPLEFT)
+    returned_tl = cell_tl.get_image(doc=doc, page_no=1)
+    assert returned_tl is not None and returned_tl.tobytes() == cell_image.tobytes()
+
+    # Valid page image (BOTTOMLEFT: page height 40, top=4..bottom=8 -> bottom-left t=36, b=32)
+    cell_bl = TableCell(
+        bbox=BoundingBox(l=2, t=36, r=4, b=32, coord_origin=CoordOrigin.BOTTOMLEFT),
+        text="bottom-left",
+        start_row_offset_idx=0,
+        end_row_offset_idx=1,
+        start_col_offset_idx=0,
+        end_col_offset_idx=1,
+    )
+    returned_bl = cell_bl.get_image(doc=doc, page_no=1)
+    assert returned_bl is not None and returned_bl.tobytes() == cell_image.tobytes()
+
+
+def test_tableitem_get_cell_image():
+    doc = DoclingDocument(name="Dummy")
+
+    page1_image = PILImage.new(mode="RGB", size=(200, 400), color=(0, 0, 0))
+    cell_image = PILImage.new(mode="RGB", size=(20, 40), color=(0, 255, 0))
+    page1_image.paste(cell_image, box=(20, 40))
+
+    doc.add_page(
+        page_no=1,
+        size=Size(width=20, height=40),
+        image=ImageRef.from_pil(page1_image, dpi=72),
+    )
+    doc.add_page(page_no=2, size=Size(width=20, height=40), image=None)
+
+    cell = TableCell(
+        bbox=BoundingBox(l=2, t=4, r=4, b=8, coord_origin=CoordOrigin.TOPLEFT),
+        text="A1",
+        start_row_offset_idx=0,
+        end_row_offset_idx=1,
+        start_col_offset_idx=0,
+        end_col_offset_idx=1,
+    )
+    cell_no_bbox = TableCell(
+        text="A2",
+        start_row_offset_idx=0,
+        end_row_offset_idx=1,
+        start_col_offset_idx=1,
+        end_col_offset_idx=2,
+    )
+    table_data = TableData(table_cells=[cell, cell_no_bbox], num_rows=1, num_cols=2)
+
+    # Table without provenance
+    table_no_prov = TableItem(self_ref="#/tables/0", data=table_data, prov=[])
+    assert table_no_prov.get_cell_image(doc=doc, cell=cell) is None
+
+    # Table on page without image
+    table_no_img = TableItem(
+        self_ref="#/tables/1",
+        data=table_data,
+        prov=[ProvenanceItem(page_no=2, bbox=BoundingBox(l=0, t=0, r=20, b=40), charspan=(0, 0))],
+    )
+    assert table_no_img.get_cell_image(doc=doc, cell=cell) is None
+
+    # Table on valid page with multiple provenances
+    table = TableItem(
+        self_ref="#/tables/2",
+        data=table_data,
+        prov=[
+            ProvenanceItem(page_no=2, bbox=BoundingBox(l=0, t=0, r=20, b=40), charspan=(0, 0)),
+            ProvenanceItem(page_no=1, bbox=BoundingBox(l=0, t=0, r=20, b=40), charspan=(0, 0)),
+        ],
+    )
+    assert table.get_cell_image(doc=doc, cell=cell, prov_index=0) is None
+    assert table.get_cell_image(doc=doc, cell=cell, prov_index=-1) is None
+    assert table.get_cell_image(doc=doc, cell=cell, prov_index=5) is None
+    assert table.get_cell_image(doc=doc, cell=cell_no_bbox, prov_index=1) is None
+
+    returned = table.get_cell_image(doc=doc, cell=cell, prov_index=1)
+    assert returned is not None and returned.tobytes() == cell_image.tobytes()
+
+
 def test_save_pictures(sample_doc):
     new_doc = sample_doc._with_pictures_refs(image_dir=Path("./tests/data/constructed_images/"), page_no=None)
 
