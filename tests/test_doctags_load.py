@@ -1,9 +1,10 @@
 import json
 from pathlib import Path
 
+import pytest
 from PIL import Image as PILImage
 
-from docling_core.types.doc import DoclingDocument
+from docling_core.types.doc import CodeItem, CodeLanguageLabel, DocItemLabel, DoclingDocument
 from docling_core.types.doc.document import DocTagsDocument
 
 from .test_data_gen_flag import GEN_TEST_DATA
@@ -168,3 +169,62 @@ def test_doctags_inline():
         exp_file=exp,
         actual=deser_doc.export_to_dict(),
     )
+
+
+@pytest.mark.parametrize("caption_text", ["Listing 1: Hello world.", "Listing 1:\nHello world."])
+def test_doctags_code_caption_is_not_code_text(caption_text):
+    doctags = (
+        "<doctag><code><loc_50><loc_150><loc_450><loc_300><_Python_>print('hello')"
+        f"<caption><loc_50><loc_310><loc_450><loc_350>{caption_text}</caption>"
+        "<footnote><loc_50><loc_360><loc_450><loc_380>Footnote.</footnote></code></doctag>"
+    )
+    doctags_doc = DocTagsDocument.from_doctags_and_image_pairs([doctags], None)
+    doc = DoclingDocument.load_from_doctags(doctags_doc)
+
+    code = next(t for t in doc.texts if isinstance(t, CodeItem))
+    assert code.text == "print('hello')"
+    assert code.code_language == CodeLanguageLabel.PYTHON
+    assert code.prov[0].bbox.as_tuple() == pytest.approx((0.1, 0.3, 0.9, 0.6))
+
+    captions = [ref.resolve(doc) for ref in code.captions]
+    assert [c.text for c in captions] == [caption_text]
+    assert captions[0].label == DocItemLabel.CAPTION
+    assert captions[0].parent.cref == code.self_ref
+    assert captions[0].prov[0].bbox.as_tuple() == pytest.approx((0.1, 0.62, 0.9, 0.7))
+    assert [ref.resolve(doc).text for ref in code.footnotes] == ["Footnote."]
+
+    # The caption survives an export/load round trip exactly once.
+    exported = doc.export_to_doctags()
+    assert exported.count(caption_text) == 1
+    reloaded = DoclingDocument.load_from_doctags(DocTagsDocument.from_doctags_and_image_pairs([exported], None))
+    reloaded_code = next(t for t in reloaded.texts if isinstance(t, CodeItem))
+    assert reloaded_code.text == "print('hello')"
+    assert [ref.resolve(reloaded).text for ref in reloaded_code.captions] == [caption_text]
+
+
+def test_doctags_code_keeps_every_caption_out_of_code_text():
+    doctags = (
+        "<doctag><code><loc_50><loc_150><loc_450><loc_300><_Python_>x=1"
+        "<caption>C1</caption><caption>C2</caption><caption>C3</caption></code></doctag>"
+    )
+    doc = DoclingDocument.load_from_doctags(DocTagsDocument.from_doctags_and_image_pairs([doctags], None))
+
+    code = next(t for t in doc.texts if isinstance(t, CodeItem))
+    assert code.text == "x=1"
+    assert [ref.resolve(doc).text for ref in code.captions] == ["C1", "C2", "C3"]
+
+
+def test_doctags_code_caption_markup_inside_code_stays_code():
+    # The serializer writes code text unescaped, so `<caption>` markup that is part of
+    # the code must not be taken as a caption; only the trailing captions are.
+    doc = DoclingDocument(name="t")
+    doc.add_code(text='print("<caption>hi</caption>")', code_language=CodeLanguageLabel.PYTHON)
+    doc.add_code(text='x = "<caption>c1</caption>" + y', code_language=CodeLanguageLabel.PYTHON)
+    reloaded = DoclingDocument.load_from_doctags(
+        DocTagsDocument.from_doctags_and_image_pairs([doc.export_to_doctags()], None)
+    )
+
+    codes = [t for t in reloaded.texts if isinstance(t, CodeItem)]
+    assert [c.text for c in codes] == ['print("hi")', 'x = "c1" + y']
+    assert all(not c.captions for c in codes)
+    assert not [t for t in reloaded.texts if t.label == DocItemLabel.CAPTION]
