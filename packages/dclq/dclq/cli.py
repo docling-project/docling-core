@@ -365,7 +365,15 @@ def _search(args: SimpleNamespace) -> int:
 
     requested_types = _requested_types(args.types)
     pages = _parse_pages(args.page) if args.page else None
-    hits: list[tuple[LoadedDocument, Unit, str, list[dict[str, Any]] | None, list[Unit]]] = []
+    limit = args.limit if args.limit is not None else (HARD_LIMIT if args.all_results else DEFAULT_LIMIT)
+    max_chars = (
+        min(args.max_chars, HARD_MAX_CHARS)
+        if args.max_chars is not None
+        else (HARD_MAX_CHARS if args.all_results else DEFAULT_MAX_CHARS)
+    )
+    skip = args.offset
+    summary_only = args.count or args.files_with_matches or args.quiet
+    records: list[dict[str, Any]] = []
     counts: list[tuple[str, int]] = []
     errors = False
 
@@ -376,17 +384,29 @@ def _search(args: SimpleNamespace) -> int:
             )
             candidates, context_units = _filtered_units(loaded, args, requested_types, pages)
             input_hits = 0
-            seen: set[str] = set()
-            for unit in candidates:
-                if not args.listing and not _matches(_projected_text(unit, args.view), regexes):
-                    continue
-                display = loaded.display_unit(unit)
-                if display.xpath in seen:
-                    continue
-                seen.add(display.xpath)
-                text = _projected_text(display, args.view)
+            for unit in _matching_units(loaded, candidates, args, regexes):
                 input_hits += 1
-                hits.append((loaded, display, text, None if args.listing else _matches(text, regexes), context_units))
+                if summary_only or len(records) == limit:
+                    continue
+                if skip:
+                    skip -= 1
+                    continue
+                text = _projected_text(unit, args.view)
+                context_before, context_after, context_group = loaded.context_for(
+                    unit, before, after, args.context_scope, context_units
+                )
+                records.append(
+                    _result_record(
+                        loaded,
+                        unit,
+                        text,
+                        None if args.listing else _matches(text, regexes),
+                        context_before,
+                        context_after,
+                        max_chars=max_chars,
+                        context_group=context_group,
+                    )
+                )
             counts.append((source, input_hits))
         except DclqError as exc:
             errors = True
@@ -399,30 +419,6 @@ def _search(args: SimpleNamespace) -> int:
         _render_summary(counts, files_only=args.files_with_matches, output_format=args.format)
         return 2 if errors else (0 if any_match else 1)
 
-    limit = args.limit if args.limit is not None else (HARD_LIMIT if args.all_results else DEFAULT_LIMIT)
-    selected = hits[args.offset : args.offset + limit]
-    max_chars = (
-        min(args.max_chars, HARD_MAX_CHARS)
-        if args.max_chars is not None
-        else (HARD_MAX_CHARS if args.all_results else DEFAULT_MAX_CHARS)
-    )
-    records: list[dict[str, Any]] = []
-    for loaded, unit, text, matches, context_units in selected:
-        context_before, context_after, context_group = loaded.context_for(
-            unit, before, after, args.context_scope, context_units
-        )
-        records.append(
-            _result_record(
-                loaded,
-                unit,
-                text,
-                matches,
-                context_before,
-                context_after,
-                max_chars=max_chars,
-                context_group=context_group,
-            )
-        )
     max_output = (
         min(args.max_output_chars, HARD_MAX_OUTPUT_CHARS)
         if args.max_output_chars is not None
@@ -436,7 +432,7 @@ def _search(args: SimpleNamespace) -> int:
         with_filename=len(inputs) > 1,
         context_requested=bool(before or after),
     )
-    any_output = bool(selected) if args.listing else any_match
+    any_output = bool(records) if args.listing else any_match
     return 2 if errors else (0 if any_output else 1)
 
 
@@ -724,6 +720,21 @@ def _compile_patterns(patterns: Iterable[str], *, fixed: bool, ignore_case: bool
 def _matches(text: str, regexes: Iterable[re.Pattern[str]]) -> list[dict[str, Any]]:
     matches = {(match.start(), match.end(), match.group(0)) for regex in regexes for match in regex.finditer(text)}
     return [{"start": start, "end": end, "text": value} for start, end, value in sorted(matches)]
+
+
+def _matching_units(
+    loaded: LoadedDocument, candidates: Iterable[Unit], args: SimpleNamespace, regexes: list[re.Pattern[str]]
+) -> Iterable[Unit]:
+    seen: set[str] = set()
+    for unit in candidates:
+        if not args.listing:
+            text = _projected_text(unit, args.view)
+            if not any(regex.search(text) for regex in regexes):
+                continue
+        display = loaded.display_unit(unit)
+        if display.xpath not in seen:
+            seen.add(display.xpath)
+            yield display
 
 
 def _filtered_units(
