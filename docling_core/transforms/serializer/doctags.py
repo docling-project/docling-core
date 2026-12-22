@@ -612,8 +612,11 @@ class DocTagsDocSerializer(DocSerializer):
 
         if params.add_page_break:
             page_sep = f"<{DocumentToken.PAGE_BREAK.value}>"
-            for full_match, _, _ in self._get_page_breaks(text=text_res):
-                text_res = text_res.replace(full_match, page_sep)
+            # a part of the document, or its meta data alone, does not span the declared pages
+            pad_edges = params.include_non_meta and self._serializes_all_pages(params)
+            text_res = self._align_page_breaks(
+                text_res, page_sep=page_sep, pad_edges=pad_edges, delim=delim, layers=params.layers
+            )
 
         wrap_tag = DocumentToken.DOCUMENT.value
         text_res = f"<{wrap_tag}>{text_res}{delim}</{wrap_tag}>"
