@@ -72,14 +72,13 @@ def test_track_source():
         identifier="test",
         voice="Mary",
     )
-
     assert valid_track
     assert valid_track.start_time == 11.0
     assert valid_track.end_time == 12.0
     assert valid_track.identifier == "test"
     assert valid_track.voice == "Mary"
 
-    with pytest.raises(ValidationError, match="end_time"):
+    with pytest.raises(ValidationError, match="both a start and an end time"):
         TrackSource(start_time=11.0)
 
     with pytest.raises(ValidationError, match="should be a valid string"):
@@ -102,6 +101,17 @@ def test_track_source():
     assert item.source
     assert len(item.source) == 1
     assert item.source[0] == valid_track
+
+
+def test_cue_without_times_survives_a_dict_round_trip():
+    """#1139: export drops the None times, so they must have a default on load."""
+    doc = DoclingDocument(name="talk")
+    item = doc.add_text(label=DocItemLabel.TEXT, text="hello")
+    item.source = [TrackSource(start_time=None, end_time=None, voice="A")]
+
+    reloaded = DoclingDocument.model_validate(doc.export_to_dict())
+
+    assert reloaded.texts[0].source == [TrackSource(start_time=None, end_time=None, voice="A")]
 
 
 def test_add_doc_items_with_source():
