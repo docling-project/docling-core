@@ -1,5 +1,5 @@
 from pathlib import Path
-from typing import ClassVar
+from typing import Any, ClassVar
 
 import pytest
 from pydantic import Field
@@ -20,8 +20,12 @@ from docling_core.types.doc import (
     DocItemLabel,
     DoclingDocument,
     DocumentOrigin,
+    NodeItem,
     PictureItem,
+    RichTableCell,
+    TableCell,
     TableData,
+    TableItem,
     TextItem,
 )
 
@@ -142,7 +146,7 @@ def test_chunk_caption_stays_with_owner(kind: str, caption: str, expected: str, 
         chunk = chunks[0]
         assert chunk.text.count(expected) == 1
         if kind == "table":
-            assert chunk.text == expected + "\n\nA, 1 = B. 1, 1 = 2"
+            assert chunk.text == expected + "\n\nrow_0, col_0 = A. row_0, col_1 = B. row_1, col_0 = 1. row_1, col_1 = 2"
         else:
             assert chunk.text == expected
         refs = {item.self_ref for item in chunk.meta.doc_items}
@@ -303,29 +307,61 @@ def test_chunk_multiple_content_layers(doc_with_layers: DoclingDocument):
     )
 
 
-def test_triplet_table_serializer_single_column():
-    """Test TripletTableSerializer with a single-column table."""
-    # Create a document with a single-column table
-    doc = DoclingDocument(name="test_single_column")
-    table_data = TableData(num_cols=1)
-    table_data.add_row(["Country"])  # Header row
-    table_data.add_row(["Italy"])
-    table_data.add_row(["Canada"])
-    table_data.add_row(["Switzerland"])
-    doc.add_table(data=table_data)
-
-    serializer = ChunkingDocSerializer(doc=doc)
-    table_serializer = TripletTableSerializer()
-    table_item = next(iter(doc.iterate_items()))[0]
-
-    result = table_serializer.serialize(
-        item=table_item,
-        doc_serializer=serializer,
-        doc=doc,
+def _add_cell(
+    doc: DoclingDocument,
+    table: TableItem,
+    text: str,
+    row: int,
+    col: int,
+    *,
+    row_span: int = 1,
+    col_span: int = 1,
+    column_header: bool = False,
+    row_header: bool = False,
+    row_section: bool = False,
+    ref: NodeItem | None = None,
+) -> None:
+    """Add a cell anchored at `(row, col)`; passing `ref` makes it a `RichTableCell`."""
+    fields: dict[str, Any] = dict(
+        text=text,
+        start_row_offset_idx=row,
+        end_row_offset_idx=row + row_span,
+        start_col_offset_idx=col,
+        end_col_offset_idx=col + col_span,
+        row_span=row_span,
+        col_span=col_span,
+        column_header=column_header,
+        row_header=row_header,
+        row_section=row_section,
     )
+    cell = TableCell(**fields) if ref is None else RichTableCell(**fields, ref=ref.get_ref())
+    doc.add_table_cell(table_item=table, cell=cell)
 
-    expected = "Country = Italy. Country = Canada. Country = Switzerland"
-    assert result.text == expected, f"Expected '{expected}', got '{result.text}'"
+
+def _build_table(rows: list[list[str]], header_rows: int = 0) -> tuple[DoclingDocument, TableItem]:
+    """Build a doc with one table of single-span cells, the first `header_rows` rows flagged `column_header`."""
+    doc = DoclingDocument(name="triplet_table")
+    table = doc.add_table(data=TableData(num_rows=len(rows), num_cols=len(rows[0])))
+    for i, row in enumerate(rows):
+        for j, text in enumerate(row):
+            _add_cell(doc, table, text, i, j, column_header=i < header_rows)
+    return doc, table
+
+
+def _triplet_text(doc: DoclingDocument, table: TableItem) -> str:
+    return TripletTableSerializer().serialize(item=table, doc_serializer=ChunkingDocSerializer(doc=doc), doc=doc).text
+
+
+class _HTMLTripletSerializerProvider(ChunkingSerializerProvider):
+    def get_serializer(self, doc: DoclingDocument) -> HTMLDocSerializer:
+        return HTMLDocSerializer(doc=doc, table_serializer=TripletTableSerializer())
+
+
+def test_triplet_table_serializer_single_column():
+    """Column headers without row headers label each body row by its grid index."""
+    doc, table = _build_table([["Country"], ["Italy"], ["Canada"], ["Switzerland"]], header_rows=1)
+    expected = "row_1, Country = Italy. row_2, Country = Canada. row_3, Country = Switzerland"
+    assert _triplet_text(doc, table) == expected
 
 
 def test_triplet_table_serializer_handles_empty_table_output():
@@ -414,6 +450,183 @@ def test_triplet_table_serializer_handles_empty_table_output():
     assert [item.self_ref for item in rich_chunks[0].meta.doc_items] == [rich_doc.tables[0].self_ref]
 
 
+@pytest.mark.parametrize(
+    ("row_header", "expected"),
+    [
+        (False, "row_2, Model = m1. row_2, native backend - TTS = 0.1. row_2, native backend - ASR = 0.2"),
+        (True, "m1, native backend - TTS = 0.1. m1, native backend - ASR = 0.2"),
+    ],
+)
+def test_triplet_table_serializer_stacked_column_headers(row_header: bool, expected: str) -> None:
+    """Stacked header rows join into one column label; a spanning header labels every column it covers."""
+    doc = DoclingDocument(name="stacked_headers")
+    table = doc.add_table(data=TableData(num_rows=3, num_cols=3))
+    _add_cell(doc, table, "Model", 0, 0, row_span=2, column_header=True)
+    _add_cell(doc, table, "native backend", 0, 1, col_span=2, column_header=True)
+    _add_cell(doc, table, "TTS", 1, 1, column_header=True)
+    _add_cell(doc, table, "ASR", 1, 2, column_header=True)
+    _add_cell(doc, table, "m1", 2, 0, row_header=row_header)
+    _add_cell(doc, table, "0.1", 2, 1)
+    _add_cell(doc, table, "0.2", 2, 2)
+    assert _triplet_text(doc, table) == expected
+
+
+def test_triplet_table_serializer_row_header_outside_first_column() -> None:
+    """The row label comes from the `row_header` cell wherever it sits in the row."""
+    doc = DoclingDocument(name="row_header_last")
+    table = doc.add_table(data=TableData(num_rows=2, num_cols=2))
+    _add_cell(doc, table, "Value", 0, 0, column_header=True)
+    _add_cell(doc, table, "Name", 0, 1, column_header=True)
+    _add_cell(doc, table, "10", 1, 0)
+    _add_cell(doc, table, "alpha", 1, 1, row_header=True)
+    assert _triplet_text(doc, table) == "alpha, Value = 10"
+
+
+def test_triplet_table_serializer_without_flags() -> None:
+    """Without a `column_header` flag no row is promoted; every cell is labelled by its grid indices."""
+    doc, table = _build_table([["A", "B"], ["1", "2"]])
+    assert _triplet_text(doc, table) == "row_0, col_0 = A. row_0, col_1 = B. row_1, col_0 = 1. row_1, col_1 = 2"
+
+
+def test_triplet_table_serializer_column_header_below_first_row() -> None:
+    """A `column_header` cell that does not open the table starts no header block and stays a value."""
+    doc = DoclingDocument(name="late_header")
+    table = doc.add_table(data=TableData(num_rows=3, num_cols=2))
+    _add_cell(doc, table, "a", 0, 0)
+    _add_cell(doc, table, "b", 0, 1)
+    _add_cell(doc, table, "c", 1, 0, column_header=True)
+    _add_cell(doc, table, "d", 1, 1)
+    _add_cell(doc, table, "e", 2, 0)
+    _add_cell(doc, table, "f", 2, 1)
+    assert _triplet_text(doc, table) == (
+        "row_0, col_0 = a. row_0, col_1 = b. row_1, col_0 = c. row_1, col_1 = d. row_2, col_0 = e. row_2, col_1 = f"
+    )
+
+
+def test_triplet_table_serializer_single_rich_cell() -> None:
+    """A 1x1 table holding one `RichTableCell` serializes to the referenced text."""
+    doc = build_single_cell_rich_table_doc("Important body text inside layout table")
+    assert _triplet_text(doc, doc.tables[0]) == "Important body text inside layout table"
+
+
+def test_triplet_table_serializer_section_rows() -> None:
+    """A `row_section` cell prefixes the labels of its following rows up to the next section."""
+    doc = DoclingDocument(name="sections")
+    table = doc.add_table(data=TableData(num_rows=5, num_cols=2))
+    _add_cell(doc, table, "Item", 0, 0, column_header=True)
+    _add_cell(doc, table, "Price", 0, 1, column_header=True)
+    _add_cell(doc, table, "Fruits", 1, 0, col_span=2, row_section=True)
+    _add_cell(doc, table, "apple", 2, 0, row_header=True)
+    _add_cell(doc, table, "1", 2, 1)
+    _add_cell(doc, table, "Veg", 3, 0, col_span=2, row_section=True)
+    _add_cell(doc, table, "carrot", 4, 0, row_header=True)
+    _add_cell(doc, table, "2", 4, 1)
+    assert _triplet_text(doc, table) == "Fruits, apple, Price = 1. Veg, carrot, Price = 2"
+
+
+def test_triplet_table_serializer_spanned_body_cell() -> None:
+    """A body cell spanning several columns is emitted once, at its anchor."""
+    doc = DoclingDocument(name="spanned_body")
+    table = doc.add_table(data=TableData(num_rows=2, num_cols=3))
+    _add_cell(doc, table, "a", 0, 0, col_span=2)
+    _add_cell(doc, table, "b", 0, 2)
+    _add_cell(doc, table, "c", 1, 0)
+    _add_cell(doc, table, "d", 1, 1)
+    _add_cell(doc, table, "e", 1, 2)
+    assert _triplet_text(doc, table) == (
+        "row_0, col_0 = a. row_0, col_2 = b. row_1, col_0 = c. row_1, col_1 = d. row_1, col_2 = e"
+    )
+
+
+def test_triplet_table_serializer_rich_cells_and_inner_table(rich_table_doc: DoclingDocument) -> None:
+    """Rich cells keep their content, inner triplets carry the outer label, and nothing is chunked twice."""
+    doc = rich_table_doc
+    expected = (
+        "row_0, col_0 = cell 0,0. row_0, col_1 = cell 0,1. "
+        "row_1, col_0 = cell 1,0. row_1, col_1 = <p><em>text in italic</em></p>. "
+        "row_2, col_0 = <ul>\n<li>list item 1</li>\n<li>list item 2</li>\n</ul>. row_2, col_1 = cell 2,1. "
+        "row_3, col_0 = cell 3,0. "
+        "row_3, col_1 -> row_0, col_0 = inner cell 0,0. "
+        "row_3, col_1 -> row_0, col_1 = inner cell 0,1. "
+        "row_3, col_1 -> row_0, col_2 = inner cell 0,2. "
+        "row_3, col_1 -> row_1, col_0 = inner cell 1,0. "
+        "row_3, col_1 -> row_1, col_1 = inner cell 1,1. "
+        "row_3, col_1 -> row_1, col_2 = inner cell 1,2. "
+        "row_4, col_0 = <p>Some text in a generic group.</p>\n<p>More text in the group.</p>. "
+        "row_4, col_1 = cell 4,1"
+    )
+    serializer = HTMLDocSerializer(doc=doc, table_serializer=TripletTableSerializer())
+    assert serializer.serialize(item=doc.tables[0]).text == expected
+
+    chunker = HierarchicalChunker(serializer_provider=_HTMLTripletSerializerProvider())
+    chunks = [DocChunk.model_validate(chunk) for chunk in chunker.chunk(dl_doc=doc)]
+    assert [chunk.text for chunk in chunks] == [expected]
+    assert [item.self_ref for item in chunks[0].meta.doc_items] == [doc.tables[0].self_ref]
+    assert chunks[0].meta.headings == ["Rich tables"]
+
+
+def test_triplet_table_serializer_inner_table_with_headers() -> None:
+    """An inner table labels its triplets with its own headers, under the outer cell label."""
+    doc = DoclingDocument(name="inner_headers")
+    outer = doc.add_table(data=TableData(num_rows=1, num_cols=2))
+    inner = doc.add_table(data=TableData(num_rows=2, num_cols=2), parent=outer)
+    _add_cell(doc, inner, "k", 0, 0, column_header=True)
+    _add_cell(doc, inner, "v", 0, 1, column_header=True)
+    _add_cell(doc, inner, "w", 1, 0)
+    _add_cell(doc, inner, "5", 1, 1)
+    _add_cell(doc, outer, "Specs", 0, 0)
+    _add_cell(doc, outer, "", 0, 1, ref=inner)
+    expected = "row_0, col_0 = Specs. row_0, col_1 -> row_1, k = w. row_0, col_1 -> row_1, v = 5"
+    assert _triplet_text(doc, outer) == expected
+    assert [chunk.text for chunk in HierarchicalChunker().chunk(dl_doc=doc)] == [expected]
+
+
+def test_triplet_table_serializer_nested_table_depth_limit() -> None:
+    """Tables nested down to level 3 yield triplets, and a table on level 4 is flattened into a value.
+
+    Past the limit the rich cells are not resolved, so their content is chunked on its own instead of being lost.
+    """
+    doc = DoclingDocument(name="nested_depth")
+    tables = [doc.add_table(data=TableData(num_rows=1, num_cols=2))]
+    for _ in range(3):
+        tables.append(doc.add_table(data=TableData(num_rows=1, num_cols=2), parent=tables[-1]))
+    deepest = doc.add_table(data=TableData(num_rows=1, num_cols=3), parent=tables[-1])
+    for level, (table, inner) in enumerate(zip(tables, [*tables[1:], deepest])):
+        _add_cell(doc, table, f"level {level}", 0, 0)
+        _add_cell(doc, table, "", 0, 1, ref=inner)
+    _add_cell(doc, deepest, "leaf", 0, 0)
+    _add_cell(doc, deepest, "plain", 0, 1)
+    _add_cell(doc, deepest, "", 0, 2, ref=doc.add_text(parent=deepest, label=DocItemLabel.TEXT, text="deep text"))
+    expected = (
+        "row_0, col_0 = level 0. "
+        "row_0, col_1 -> row_0, col_0 = level 1. "
+        "row_0, col_1 -> row_0, col_1 -> row_0, col_0 = level 2. "
+        "row_0, col_1 -> row_0, col_1 -> row_0, col_1 -> row_0, col_0 = level 3. "
+        "row_0, col_1 -> row_0, col_1 -> row_0, col_1 -> row_0, col_1 = leaf. plain"
+    )
+    assert _triplet_text(doc, tables[0]) == expected
+    assert [chunk.text for chunk in HierarchicalChunker().chunk(dl_doc=doc)] == [expected, "deep text"]
+
+
+def test_triplet_table_serializer_triplet_shaped_body_text() -> None:
+    """Body text that looks like a triplet is an ordinary value, not an inner table."""
+    doc, table = _build_table([["row_0, col_0 = x", "y"]])
+    assert _triplet_text(doc, table) == "row_0, col_0 = row_0, col_0 = x. row_0, col_1 = y"
+
+
+def test_triplet_table_serializer_converted_table_chunk() -> None:
+    """A converted table with a flagged header row chunks into one triplet per body cell."""
+    dl_doc = DoclingDocument.load_from_json("tests/data/chunker/2_inp_dl_doc.json")
+    chunks = [DocChunk.model_validate(chunk) for chunk in HierarchicalChunker().chunk(dl_doc=dl_doc)]
+    table_chunks = [chunk for chunk in chunks if "#/tables/0" in {item.self_ref for item in chunk.meta.doc_items}]
+    assert [chunk.text for chunk in table_chunks] == [
+        "row_1, Year = 2014. row_1, Revenue  (US$ bn) = 92.7. row_1, Net income  (US$ bn) = 12.0. "
+        "row_1, Employees = 379,592. row_2, Year = 2015. row_2, Revenue  (US$ bn) = 81.7. "
+        "row_2, Net income  (US$ bn) = 13.1. row_2, Employees = 377,757"
+    ]
+    assert [item.self_ref for item in table_chunks[0].meta.doc_items] == ["#/tables/0"]
+
+
 def test_chunk_table_keeps_footnotes():
     """Table, picture and code footnotes reach the chunk text once, after the item (#496)."""
     doc = DoclingDocument(name="t")
@@ -429,7 +642,7 @@ def test_chunk_table_keeps_footnotes():
 
     chunks = list(HierarchicalChunker().chunk(dl_doc=doc))
     assert [c.text for c in chunks] == [
-        "Country = Italy\n\nCountry footnote",
+        "row_0, col_0 = Country. row_1, col_0 = Italy\n\nCountry footnote",
         "Picture footnote",
         "```\nx = 1\n```\n\nCode footnote",
     ]
