@@ -582,6 +582,26 @@ def test_shadowed_headings_wout_content():
         )
 
 
+def test_split_keeps_text_of_headings_nested_in_group():
+    # The DOCX backend nests headings in a list that opens a document; they are body content then,
+    # not part of meta.headings, so splitting the chunk must not drop their text.
+    doc = DoclingDocument(name="")
+    lst = doc.add_list_group()
+    doc.add_list_item(text="Built test automation for a web shop.", parent=lst)
+    doc.add_heading(text="Work Experience", parent=lst)
+    doc.add_text(label=DocItemLabel.TEXT, text="Software engineer at Example Corp from 2021 to 2023.", parent=lst)
+    doc.add_heading(text="Education", parent=lst)
+    doc.add_text(label=DocItemLabel.TEXT, text="Bachelor of Science in Computer Science.", parent=lst)
+
+    chunker = HybridChunker(tokenizer=HuggingFaceTokenizer(tokenizer=INNER_TOKENIZER, max_tokens=24))
+    chunks = list(chunker.chunk(dl_doc=doc))
+
+    assert len(chunks) > 1
+    text = "\n".join(c.text for c in chunks)
+    assert "Work Experience" in text
+    assert "Education" in text
+
+
 def test_chunk_with_repeat_table_header(dl_doc_0, markdown_chunker_250):
     """Test that table headers are repeated when a table is split across chunks."""
     EXPECTED_OUT_FILE = "tests/data/chunker/0d_out_chunks.json"
