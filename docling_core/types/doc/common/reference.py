@@ -327,6 +327,10 @@ class ProvenanceItem(BaseModel):
     A `ProvenanceItem` object acts as a lightweight pointer back into the original
     document for an extracted element. It applies to documents with an explicit
     or implicit layout, such as PDF, HTML, docx, or pptx.
+
+    Groups have no own text buffer and use ``charspan=(0, 0)``. Their provenance
+    describes the group itself: its bounding box is not inherited, but in page
+    selection a descendant without provenance is on the group's pages.
     """
 
     page_no: Annotated[int, Field(description="Page number")]
