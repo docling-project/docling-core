@@ -65,6 +65,43 @@ from docling_core.types.doc import (
 from docling_core.types.doc.document import DOCUMENT_TOKENS_EXPORT_LABELS
 
 _DEFAULT_LABELS = DOCUMENT_TOKENS_EXPORT_LABELS
+
+
+def _is_page_splittable(item: NodeItem) -> bool:
+    """Whether a text item continues across pages and can be split by its charspans.
+
+    Such an item has one `prov` entry per page region, each with a `charspan` into
+    `orig` (the convention the DocLang serializer already follows). Items with
+    inline children, or with charspans that do not fit `orig`, are left whole.
+    """
+    return (
+        isinstance(item, TextItem)
+        and not item.children
+        and bool(item.orig)
+        and len({prov.page_no for prov in item.prov}) > 1
+        and all(0 <= prov.charspan[0] <= prov.charspan[1] <= len(item.orig) for prov in item.prov)
+    )
+
+
+def _page_fragment(item: TextItem, pages: set[int]) -> TextItem:
+    """Copy of `item` holding only the text and provenance on `pages`."""
+    provs = [prov for prov in item.prov if prov.page_no in pages]
+    pieces: list[str] = []
+    new_provs = []
+    offset = 0
+    for prov in provs:
+        piece = item.orig[prov.charspan[0] : prov.charspan[1]].strip()
+        if not piece:
+            continue
+        if pieces:
+            offset += 1  # joining space
+        new_provs.append(prov.model_copy(update={"charspan": (offset, offset + len(piece))}))
+        pieces.append(piece)
+        offset += len(piece)
+    text = " ".join(pieces)
+    return item.model_copy(update={"text": text, "orig": text, "prov": new_provs})
+
+
 _DEFAULT_LAYERS = set(ContentLayer)
 
 
@@ -497,8 +534,14 @@ class DocSerializer(BaseModel, BaseDocSerializer):
                             or item.content_layer not in params.layers
                             or (
                                 params.pages is not None
-                                and (item.prov[0].page_no if item.prov else track_pages.get(item.self_ref))
-                                not in params.pages
+                                and not (
+                                    # a text item continuing across pages belongs to each
+                                    # of its pages; it is split when serialized
+                                    any(prov.page_no in params.pages for prov in item.prov)
+                                    if _is_page_splittable(item)
+                                    else (item.prov[0].page_no if item.prov else track_pages.get(item.self_ref))
+                                    in params.pages
+                                )
                             )
                         )
                     )
@@ -655,9 +698,14 @@ class DocSerializer(BaseModel, BaseDocSerializer):
                     # those footnotes will be handled by the floating item holding them
                     return empty_res
                 else:
+                    text_item = (
+                        _page_fragment(my_item, my_params.pages)
+                        if my_params.pages is not None and _is_page_splittable(my_item)
+                        else my_item
+                    )
                     part = (
                         self.text_serializer.serialize(
-                            item=my_item,
+                            item=text_item,
                             doc_serializer=self,
                             doc=self.doc,
                             is_inline_scope=is_inline_scope,
