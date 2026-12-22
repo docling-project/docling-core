@@ -42,6 +42,8 @@ _SEMCHUNK_INSTALL_HINT = (
     "`pip install 'docling-core[chunking-openai]'`."
 )
 
+_MIN_AVAILABLE_TOKENS: int = 8
+
 
 def _get_default_tokenizer():
     """Get default tokenizer instance.
@@ -273,6 +275,26 @@ class HybridChunker(BaseChunker):
 
         return chunks
 
+    @staticmethod
+    def _has_context_metadata(doc_chunk: DocChunk) -> bool:
+        return doc_chunk.meta.headings is not None or doc_chunk.meta.captions is not None
+
+    def _min_available_tokens(self, doc_chunk: DocChunk) -> int:
+        if self._has_context_metadata(doc_chunk):
+            return min(_MIN_AVAILABLE_TOKENS, max(1, self.max_tokens // 2))
+        return 1
+
+    def _check_min_content_budget(self, available_length: int, prefix: str, min_content_tokens: int) -> None:
+        if min_content_tokens <= 0:
+            return
+        prefix_tokens = self.tokenizer.count_tokens(prefix)
+        remaining_budget = available_length - prefix_tokens if prefix_tokens < self.max_tokens else available_length
+        if remaining_budget < min_content_tokens:
+            raise ValueError(
+                f"Remaining token budget ({remaining_budget}) after table prefix is below "
+                f"minimum viable budget ({min_content_tokens})"
+            )
+
     def _split_using_plain_text(
         self,
         doc_chunk: DocChunk,
@@ -308,17 +330,24 @@ class HybridChunker(BaseChunker):
         if lengths.total_len <= self.max_tokens:
             return [DocChunk(**doc_chunk.export_json_dict())]
 
+        has_context = self._has_context_metadata(doc_chunk)
+        min_available = self._min_available_tokens(doc_chunk)
         available_length = self.max_tokens - lengths.other_len
 
-        while available_length > 0:
-            segments = self.segment(doc_chunk, available_length, doc_serializer)
+        while available_length >= min_available:
+            try:
+                segments = self.segment(doc_chunk, available_length, doc_serializer)
+            except ValueError:
+                if has_context:
+                    break
+                raise
             chunks = [DocChunk(text=s, meta=doc_chunk.meta) for s in segments]
             overflow = max(self._count_chunk_tokens(chunk) - self.max_tokens for chunk in chunks)
             if overflow <= 0:
                 return chunks
             available_length -= overflow
 
-        if doc_chunk.meta.headings is not None or doc_chunk.meta.captions is not None:
+        if has_context:
             warnings.warn(
                 "Headers and captions for this chunk are longer than the total "
                 "available size for the chunk, so they will be ignored: "
@@ -396,11 +425,14 @@ class HybridChunker(BaseChunker):
                 # in every chunk.  Since splitting a Markdown row mid-cell produces
                 # an invalid fragment, split the table vertically (by columns) so
                 # that each sub-table is a complete, valid Markdown table.
+                has_context = self._has_context_metadata(doc_chunk)
+                min_content_tokens = self._min_available_tokens(doc_chunk) if has_context else 0
                 segments = self._split_table_by_columns(
                     header_lines=header_lines,
                     body_lines=body_lines,
                     preamble=preamble,
                     available_length=available_length,
+                    min_content_tokens=min_content_tokens,
                 )
             else:
                 # fallback for rows that don't fit.
@@ -509,6 +541,7 @@ class HybridChunker(BaseChunker):
         body_lines: list[str],
         preamble: str,
         available_length: int,
+        min_content_tokens: int = 0,
     ) -> list[str]:
         """Split a Markdown table into column-wise sub-tables that fit within the token budget.
 
@@ -673,8 +706,10 @@ class HybridChunker(BaseChunker):
 
                 if best_row_end is None:
                     best_row_end = col_start + 1
-
-                sub_header = build_header(col_start, best_row_end, include_preamble=first)
+                    sub_header = build_header(col_start, best_row_end, include_preamble=first)
+                    self._check_min_content_budget(available_length, sub_header, min_content_tokens)
+                else:
+                    sub_header = build_header(col_start, best_row_end, include_preamble=first)
                 sub_body_lines = ["| " + " | ".join(brow[col_start:best_row_end]) + " |\n" for brow in body_cell_rows]
 
                 line_chunker = LineBasedTokenChunker(

@@ -1688,3 +1688,344 @@ def test_split_using_plain_text_no_headings_avoids_infinite_recursion():
         tc = tokenizer.count_tokens(chunker.contextualize(chunk))
         assert tc <= max_tokens, f"Chunk {i} exceeds token limit: {tc} > {max_tokens}"
         assert chunk.meta.headings is None
+
+
+_HYBRID_TOKEN_COST_CANDIDATES = (
+    "a",
+    "b",
+    "ਸ",
+    "\u0a3c",
+    "🙂",
+    "😀",
+    "🫨",
+    "🩻",
+    "🚀",
+    "📄",
+    "𐀀",
+    "𐍈",
+)
+
+
+def _pick_chars_by_measured_cost(
+    tokenizer: BaseTokenizer,
+    target_cost: int,
+    count: int = 1,
+    prefix: str = "",
+) -> list[str]:
+    """Select distinct single-character tokens by their measured cost under `tokenizer`."""
+    prefix_tokens = tokenizer.count_tokens(prefix) if prefix else 0
+    picked: list[str] = []
+    for ch in _HYBRID_TOKEN_COST_CANDIDATES:
+        if (
+            tokenizer.count_tokens(ch) == target_cost
+            and tokenizer.count_tokens(prefix + ch) == prefix_tokens + target_cost
+        ):
+            picked.append(ch)
+            if len(picked) == count:
+                return picked
+    raise AssertionError(f"No {count} candidate character(s) found with measured cost {target_cost}")
+
+
+def _build_table_under_heading_doc(
+    heading_text: str | None,
+    cell_text: str,
+    header_row: list[str] | None = None,
+) -> DoclingDocument:
+    """Build a small 2x3 table optionally placed under a section heading."""
+    doc = DoclingDocument(name="table_budget_repro")
+    if heading_text is not None:
+        doc.add_heading(text=heading_text, level=1)
+    row0 = header_row if header_row is not None else ["1", "a", "b"]
+    rows = [row0, ["2", "c", cell_text]]
+    cells = [
+        TableCell(
+            text=v,
+            start_row_offset_idx=r,
+            end_row_offset_idx=r + 1,
+            start_col_offset_idx=c,
+            end_col_offset_idx=c + 1,
+            column_header=(header_row is not None and r == 0),
+        )
+        for r, row in enumerate(rows)
+        for c, v in enumerate(row)
+    ]
+    doc.add_table(data=TableData(num_rows=2, num_cols=3, table_cells=cells))
+    return doc
+
+
+def _heading_for_available_length(
+    chunker: HybridChunker,
+    max_tokens: int,
+    target_available: int,
+    cell_text: str,
+    header_row: list[str] | None = None,
+) -> str:
+    """Construct a heading whose context overhead leaves exactly `target_available` tokens."""
+    target_other = max_tokens - target_available
+    # Start near target_other - 1 words (accounting for the newline delimiter) and adjust exactly.
+    n_words = max(1, target_other - 1)
+    for _ in range(16):
+        heading = " ".join(["word"] * n_words)
+        doc = _build_table_under_heading_doc(heading, cell_text, header_row=header_row)
+        hier_chunk = next(iter(chunker._inner_chunker.chunk(doc)))
+        assert isinstance(hier_chunk, DocChunk)
+        other_len = chunker._doc_chunk_length(hier_chunk).other_len
+        if other_len == target_other:
+            return heading
+        n_words += target_other - other_len
+        if n_words < 1:
+            break
+    raise AssertionError(f"Could not construct heading leaving available_length={target_available}")
+
+
+def _reconstruct_table_body(chunks: list[DocChunk]) -> str:
+    """Concatenate chunk texts while stripping repeated table separator headers."""
+    return "".join(chunk.text.removeprefix("| - |\n") for chunk in chunks)
+
+
+@pytest.mark.parametrize(
+    ("case", "budget", "cost_spec"),
+    [
+        ("latin-control", 1, "latin"),
+        ("cost-eq-budget-minus-1", 3, "budget-1"),
+        ("cost-eq-budget-equality", 3, "budget"),
+        ("cost-eq-budget-plus-1", 3, "budget+1"),
+        ("multi-token-emoji-repro", 1, "emoji-3"),
+        ("two-char-strands-second", 4, "two-char-strand"),
+        ("combining-mark-nukta", 1, "nukta"),
+    ],
+)
+def test_hybrid_chunker_table_tokens_per_char_budget_matrix(case: str, budget: int, cost_spec: str):
+    """Regression matrix on tokens-per-character vs remaining budget after heading and table prefix."""
+    max_tokens = 256
+    tokenizer = OpenAITokenizer(
+        tokenizer=tiktoken.get_encoding("cl100k_base"),
+        max_tokens=max_tokens,
+    )
+    table_prefix = "| - |\n"
+    prefix_tokens = tokenizer.count_tokens(table_prefix)
+    target_available = prefix_tokens + budget
+
+    if cost_spec == "latin":
+        ch = _pick_chars_by_measured_cost(tokenizer, 1, prefix=table_prefix)[0]
+        assert ch.isascii() and ch.isalpha()
+        cell_text = " ".join([ch * 4] * 6)
+    elif cost_spec == "budget-1":
+        ch = _pick_chars_by_measured_cost(tokenizer, budget - 1, prefix=table_prefix)[0]
+        cell_text = " ".join([ch * 2] * 6)
+    elif cost_spec == "budget":
+        ch = _pick_chars_by_measured_cost(tokenizer, budget, prefix=table_prefix)[0]
+        cell_text = " ".join([ch * 2] * 6)
+    elif cost_spec == "budget+1":
+        ch = _pick_chars_by_measured_cost(tokenizer, budget + 1, prefix=table_prefix)[0]
+        cell_text = " ".join([ch * 2] * 6)
+    elif cost_spec == "emoji-3":
+        c1, c2 = _pick_chars_by_measured_cost(tokenizer, 3, count=2, prefix=table_prefix)
+        cell_text = " ".join([c1 + c2] * 6)
+    elif cost_spec == "two-char-strand":
+        c1, c2 = _pick_chars_by_measured_cost(tokenizer, budget - 1, count=2, prefix=table_prefix)
+        assert tokenizer.count_tokens(c1) + tokenizer.count_tokens(c2) > budget
+        cell_text = " ".join([c1 + c2] * 6)
+    elif cost_spec == "nukta":
+        nukta = "\u0a3c"
+        assert tokenizer.count_tokens(nukta) == 2
+        cell_text = " ".join([f"ਸ{nukta}ਬਦ"] * 6)
+    else:
+        raise AssertionError(f"Unknown cost_spec: {cost_spec}")
+
+    chunker = HybridChunker(tokenizer=tokenizer, merge_peers=True)
+    heading = _heading_for_available_length(chunker, max_tokens, target_available, cell_text)
+    doc = _build_table_under_heading_doc(heading, cell_text)
+
+    with warns_headers_exceed_budget():
+        chunks = [c for c in chunker.chunk(dl_doc=doc) if isinstance(c, DocChunk)]
+
+    assert len(chunks) >= 1
+    for i, chunk in enumerate(chunks):
+        tc = tokenizer.count_tokens(chunker.contextualize(chunk))
+        assert tc <= max_tokens, f"{case}: chunk {i} exceeds max_tokens ({tc} > {max_tokens})"
+    assert cell_text in _reconstruct_table_body(chunks)
+
+
+@pytest.mark.parametrize("target_available", list(range(1, 13)))
+@pytest.mark.parametrize("script_case", ["latin-control", "gurmukhi-nukta", "multi-token-emoji"])
+def test_hybrid_chunker_table_long_heading_sweep(target_available: int, script_case: str):
+    """Sweep heading lengths across the last ~10 tokens of max_tokens for Latin, Gurmukhi, and emoji cells."""
+    max_tokens = 256
+    tokenizer = OpenAITokenizer(
+        tokenizer=tiktoken.get_encoding("cl100k_base"),
+        max_tokens=max_tokens,
+    )
+    table_prefix = "| - |\n"
+    prefix_tokens = tokenizer.count_tokens(table_prefix)
+
+    if script_case == "latin-control":
+        ch = _pick_chars_by_measured_cost(tokenizer, 1, prefix=table_prefix)[0]
+        assert ch.isascii() and ch.isalpha()
+        cell_text = " ".join([ch * 4] * 6)
+    elif script_case == "gurmukhi-nukta":
+        assert tokenizer.count_tokens("\u0a3c") == 2
+        cell_text = " ".join(["ਸ਼ਬਦ"] * 6)
+    else:
+        c1, c2 = _pick_chars_by_measured_cost(tokenizer, 3, count=2, prefix=table_prefix)
+        cell_text = " ".join([c1 + c2] * 6)
+
+    chunker = HybridChunker(tokenizer=tokenizer, merge_peers=True)
+    heading = _heading_for_available_length(chunker, max_tokens, target_available, cell_text)
+    doc = _build_table_under_heading_doc(heading, cell_text)
+
+    expects_heading_drop = target_available < _hybrid_mod._MIN_AVAILABLE_TOKENS + prefix_tokens
+    if expects_heading_drop:
+        with warns_headers_exceed_budget():
+            chunks = [c for c in chunker.chunk(dl_doc=doc) if isinstance(c, DocChunk)]
+    else:
+        chunks = [c for c in chunker.chunk(dl_doc=doc) if isinstance(c, DocChunk)]
+
+    assert len(chunks) >= 1
+    for i, chunk in enumerate(chunks):
+        tc = tokenizer.count_tokens(chunker.contextualize(chunk))
+        assert tc <= max_tokens, f"avail={target_available}, {script_case}: chunk {i} exceeds {max_tokens} ({tc})"
+    assert cell_text in _reconstruct_table_body(chunks)
+    if expects_heading_drop:
+        assert all(chunk.meta.headings is None for chunk in chunks)
+    else:
+        assert all(chunk.meta.headings == [heading] for chunk in chunks)
+
+
+@pytest.mark.parametrize("cell_kind", ["latin-control", "cost-eq-budget", "cost-eq-budget-plus-1", "combining-mark"])
+def test_hybrid_chunker_markdown_table_post_prefix_budget_guard(cell_kind: str):
+    """Drop bloated heading when post-heading budget is >= floor but table header leaves < floor."""
+    max_tokens = 256
+    tokenizer = OpenAITokenizer(
+        tokenizer=tiktoken.get_encoding("cl100k_base"),
+        max_tokens=max_tokens,
+    )
+    header_row = ["ID", "Code", "Quarterly Revenue Summary Notes"]
+    sub_header = f"| {header_row[2]} |\n| - |\n"
+    sub_header_tokens = tokenizer.count_tokens(sub_header)
+    budget = 2
+    target_available = sub_header_tokens + budget
+    assert target_available >= _hybrid_mod._MIN_AVAILABLE_TOKENS
+    assert budget < _hybrid_mod._MIN_AVAILABLE_TOKENS
+
+    if cell_kind == "latin-control":
+        ch = _pick_chars_by_measured_cost(tokenizer, 1, prefix=sub_header)[0]
+        cell_text = " ".join([ch * 4] * 6)
+    elif cell_kind == "cost-eq-budget":
+        ch = _pick_chars_by_measured_cost(tokenizer, budget, prefix=sub_header)[0]
+        cell_text = " ".join([ch * 2] * 6)
+    elif cell_kind == "cost-eq-budget-plus-1":
+        ch = _pick_chars_by_measured_cost(tokenizer, budget + 1, prefix=sub_header)[0]
+        cell_text = " ".join([ch * 2] * 6)
+    else:
+        assert tokenizer.count_tokens("\u0a3c") == 2
+        cell_text = " ".join(["ਸ਼ਬਦ"] * 6)
+
+    chunker = HybridChunker(
+        tokenizer=tokenizer,
+        merge_peers=True,
+        repeat_table_header=True,
+        serializer_provider=CompactMarkdownSerializerProvider(),
+    )
+    heading = _heading_for_available_length(chunker, max_tokens, target_available, cell_text, header_row=header_row)
+    doc = _build_table_under_heading_doc(heading, cell_text, header_row=header_row)
+
+    with warns_headers_exceed_budget():
+        chunks = [c for c in chunker.chunk(dl_doc=doc) if isinstance(c, DocChunk)]
+
+    assert len(chunks) >= 1
+    for i, chunk in enumerate(chunks):
+        tc = tokenizer.count_tokens(chunker.contextualize(chunk))
+        assert tc <= max_tokens, f"{cell_kind}: chunk {i} exceeds max_tokens ({tc} > {max_tokens})"
+    assert all(chunk.meta.headings is None for chunk in chunks)
+    assert cell_text in "".join(chunk.text for chunk in chunks)
+
+
+class _CustomCharCostTokenizer(_TestTokenizer):
+    """Tiktoken-backed test tokenizer assigning exact token costs to sentinel characters."""
+
+    char_costs: dict[str, int] = {}
+
+    def count_tokens(self, text: str) -> int:
+        enc = tiktoken.get_encoding("cl100k_base")
+        total = 0
+        buf: list[str] = []
+        for ch in text:
+            if ch in self.char_costs:
+                if buf:
+                    total += len(enc.encode("".join(buf)))
+                    buf = []
+                total += self.char_costs[ch]
+            else:
+                buf.append(ch)
+        if buf:
+            total += len(enc.encode("".join(buf)))
+        return total
+
+
+@pytest.mark.parametrize(
+    ("case", "costs", "cell_text", "expect_heading_kept"),
+    [
+        ("latin-control", {}, "abcd abcd abcd", True),
+        ("cost-eq-budget-minus-1", {"\ue001": _hybrid_mod._MIN_AVAILABLE_TOKENS - 1}, "\ue001\ue001\ue001", True),
+        ("cost-eq-budget-equality", {"\ue001": _hybrid_mod._MIN_AVAILABLE_TOKENS}, "\ue001\ue001\ue001", True),
+        ("cost-eq-budget-plus-1", {"\ue001": _hybrid_mod._MIN_AVAILABLE_TOKENS + 1}, "\ue001\ue001\ue001", False),
+        (
+            "two-char-strands-second",
+            {
+                "\ue001": _hybrid_mod._MIN_AVAILABLE_TOKENS - 1,
+                "\ue002": _hybrid_mod._MIN_AVAILABLE_TOKENS - 1,
+            },
+            "\ue001\ue002\ue001\ue002",
+            True,
+        ),
+    ],
+)
+def test_hybrid_chunker_table_exact_floor_boundary_matrix(
+    case: str,
+    costs: dict[str, int],
+    cell_text: str,
+    expect_heading_kept: bool,
+):
+    """Pin the exact tokens-per-character boundary when remaining budget equals the floor."""
+    max_tokens = 128
+    tokenizer = _CustomCharCostTokenizer(max_tokens=max_tokens, char_costs=costs)
+    prefix_tokens = tokenizer.count_tokens("| - |\n")
+    budget = _hybrid_mod._MIN_AVAILABLE_TOKENS
+    target_available = prefix_tokens + budget
+
+    chunker = HybridChunker(tokenizer=tokenizer, merge_peers=True)
+    heading = _heading_for_available_length(chunker, max_tokens, target_available, cell_text)
+    doc = _build_table_under_heading_doc(heading, cell_text)
+
+    if expect_heading_kept:
+        chunks = [c for c in chunker.chunk(dl_doc=doc) if isinstance(c, DocChunk)]
+    else:
+        with warns_headers_exceed_budget():
+            chunks = [c for c in chunker.chunk(dl_doc=doc) if isinstance(c, DocChunk)]
+
+    assert len(chunks) >= 1
+    for i, chunk in enumerate(chunks):
+        tc = tokenizer.count_tokens(chunker.contextualize(chunk))
+        assert tc <= max_tokens, f"{case}: chunk {i} exceeds max_tokens ({tc} > {max_tokens})"
+    assert cell_text in _reconstruct_table_body(chunks)
+    if expect_heading_kept:
+        assert all(chunk.meta.headings == [heading] for chunk in chunks)
+    else:
+        assert all(chunk.meta.headings is None for chunk in chunks)
+
+
+def test_hybrid_chunker_no_heading_unfit_character_raises():
+    """Without a heading to drop, an unfittable character raises ValueError instead of spinning."""
+    tokenizer = OpenAITokenizer(
+        tokenizer=tiktoken.get_encoding("cl100k_base"),
+        max_tokens=4,
+    )
+    table_prefix = "| - |\n"
+    assert tokenizer.count_tokens(table_prefix) == 3
+    wide_char = _pick_chars_by_measured_cost(tokenizer, 3, prefix=table_prefix)[0]
+    doc = _build_table_under_heading_doc(heading_text=None, cell_text=wide_char * 3)
+    chunker = HybridChunker(tokenizer=tokenizer, merge_peers=True)
+
+    with pytest.raises(ValueError, match=r"cannot fit within the token budget.*available_length=1"):
+        list(chunker.chunk(dl_doc=doc))
