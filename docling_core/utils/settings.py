@@ -1,8 +1,36 @@
+import json
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Any
 
-from pydantic import AliasChoices, Field
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic import AliasChoices, Field, field_validator
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+
+
+def _parse_str_list(value: Any) -> Any:
+    """Parse a list setting given as a string: a JSON array or comma-separated values.
+
+    A value that starts with ``[`` but is not valid JSON, such as the bracketed
+    IPv6 addresses ``[::1],[fd00::1]``, is read as comma-separated values.
+    Non-string values are returned unchanged for the field validation.
+
+    Raises:
+        ValueError: If the value is JSON but not an array of strings.
+    """
+    if not isinstance(value, str):
+        return value
+    text = value.strip()
+    if not text:
+        return []
+    if text.startswith("["):
+        try:
+            parsed = json.loads(text)
+        except json.JSONDecodeError:
+            pass
+        else:
+            if not isinstance(parsed, list) or not all(isinstance(item, str) for item in parsed):
+                raise ValueError("expected a JSON array of strings")
+            return parsed
+    return [item.strip() for item in text.split(",") if item.strip()]
 
 
 class CoreSettings(BaseSettings):
@@ -31,13 +59,33 @@ class CoreSettings(BaseSettings):
     ] = False
     allowed_private_ips: Annotated[
         list[str],
+        NoDecode,
         Field(
             description=(
                 "List of IP addresses and/or CIDR ranges that bypass SSRF protection. "
+                "In the environment, give a JSON array or a comma-separated list. "
                 "Defaults to empty, which preserves full SSRF protection."
             ),
             examples=[
                 ["192.168.1.0/24", "10.0.0.5", "127.0.0.1"],
+            ],
+        ),
+    ] = []
+    allowed_private_hosts: Annotated[
+        list[str],
+        NoDecode,
+        Field(
+            description=(
+                "List of hostnames, as `host` or `host:port`, whose private addresses "
+                "bypass SSRF protection, e.g. a service name on a Docker Compose network "
+                "or a Kubernetes Service. See the README for the matching rules. "
+                "An entry trusts the DNS answers for that name: whoever controls them "
+                "can point it to any private address. "
+                "In the environment, give a JSON array or a comma-separated list. "
+                "Defaults to empty, which preserves full SSRF protection."
+            ),
+            examples=[
+                ["minio:9000", "my-service.my-namespace.svc.cluster.local"],
             ],
         ),
     ] = []
@@ -80,6 +128,11 @@ class CoreSettings(BaseSettings):
             validation_alias=AliasChoices("DOCLINGCORE_ARTIFACTS_PATH", "DOCLING_ARTIFACTS_PATH"),
         ),
     ] = None
+
+    @field_validator("allowed_private_ips", "allowed_private_hosts", mode="before")
+    @classmethod
+    def _split_str_list(cls, value: Any) -> Any:
+        return _parse_str_list(value)
 
 
 settings = CoreSettings()
