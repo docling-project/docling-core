@@ -66,6 +66,8 @@ class DocumentOrigin(BaseModel):
         "text/markdown",
         "text/vtt",
         "text/x-vcalendar",
+        "video/matroska",
+        "video/x-matroska",
     ]
 
     @field_validator("binary_hash", mode="before")
