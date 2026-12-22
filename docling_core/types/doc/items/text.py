@@ -4,10 +4,11 @@ import typing
 from pathlib import Path
 from typing import TYPE_CHECKING, Optional, Union
 
-from pydantic import AnyUrl, Field
+from pydantic import AnyUrl, Field, SerializerFunctionWrapHandler, field_serializer
 from typing_extensions import deprecated
 
 from docling_core.types.doc.common.formatting import Formatting
+from docling_core.types.doc.common.hyperlink import protect_relative_path
 from docling_core.types.doc.common.scalars import LevelNumber
 from docling_core.types.doc.items.node import DocItem
 from docling_core.types.doc.labels import DocItemLabel
@@ -41,6 +42,12 @@ class TextItem(DocItem):
 
     formatting: Formatting | None = None
     hyperlink: AnyUrl | Path | None = Field(union_mode="left_to_right", default=None)
+
+    @field_serializer("hyperlink", mode="wrap", when_used="json-unless-none")
+    def _serialize_hyperlink(self, value: AnyUrl | Path, handler: SerializerFunctionWrapHandler):
+        """Keep a path distinguishable from a URL when the document is loaded again."""
+        serialized = handler(value)
+        return protect_relative_path(serialized) if isinstance(value, Path) else serialized
 
     def _get_plain_text(self, doc: "DoclingDocument") -> str:
         """Read the item's own text and its descendant text without document-wide scans."""

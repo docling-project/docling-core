@@ -62,6 +62,7 @@ from docling_core.types.doc import (
     TextItem,
     TitleItem,
 )
+from docling_core.types.doc.common.hyperlink import hyperlink_scheme, protect_relative_path
 from docling_core.types.doc.document import DOCUMENT_TOKENS_EXPORT_LABELS
 
 _DEFAULT_LABELS = DOCUMENT_TOKENS_EXPORT_LABELS
@@ -86,10 +87,6 @@ SAFE_HYPERLINK_SCHEMES: Final[frozenset[str]] = frozenset(
     {"http", "https", "ftp", "ftps", "sftp", "mailto", "tel", "file"}
 )
 """URI schemes that are serialized as live hyperlinks; other schemes keep only the link text."""
-
-_URI_SCHEME_RE: Final[re.Pattern[str]] = re.compile(r"([A-Za-z][A-Za-z0-9+.\-]*):")
-_URI_IGNORED_CHARS_RE: Final[re.Pattern[str]] = re.compile(r"[\t\r\n]")
-_URI_LEADING_CHARS: Final[str] = "".join(chr(c) for c in range(0x21))
 
 _MD_DESTINATION_UNSAFE_RE: Final[re.Pattern[str]] = re.compile(r"[\x00-\x20\x7f()<>\"\\]")
 _MD_ENTITY_RE: Final[re.Pattern[str]] = re.compile(r"&(?=#?\w+;)")
@@ -306,8 +303,8 @@ def hyperlink_uri(hyperlink: AnyUrl | PurePath) -> str:
     A `Path` hyperlink that a parser read out of a document is a native path, so
     on Windows `str()` yields backslash separators and the exported destination
     stops being a portable URI. `Path.as_posix()` normalizes separators to `/`
-    and leaves everything else untouched, so `?`/`#` delimiters, percent escapes
-    and spaces keep their meaning. URLs are unaffected by definition.
+    and a leading `./` disambiguates a first segment that looks like a URI scheme.
+    Query and fragment delimiters, percent escapes and spaces keep their meaning.
 
     Args:
         hyperlink: The hyperlink destination. `PurePath` (rather than `Path`) is
@@ -318,7 +315,7 @@ def hyperlink_uri(hyperlink: AnyUrl | PurePath) -> str:
         A portable URI string with `/` path separators.
     """
     if isinstance(hyperlink, PurePath):
-        return hyperlink.as_posix()
+        return protect_relative_path(hyperlink.as_posix())
     return str(hyperlink)
 
 
@@ -340,12 +337,8 @@ def is_safe_hyperlink(uri: str) -> bool:
     Returns:
         `True` if the destination is relative or uses an allowlisted scheme.
     """
-    cleaned = _URI_IGNORED_CHARS_RE.sub("", uri).lstrip(_URI_LEADING_CHARS)
-    match = _URI_SCHEME_RE.match(cleaned)
-    if match is None:
-        return True
-    scheme = match.group(1).lower()
-    return len(scheme) == 1 or scheme in SAFE_HYPERLINK_SCHEMES
+    scheme = hyperlink_scheme(uri)
+    return len(scheme) <= 1 or scheme in SAFE_HYPERLINK_SCHEMES
 
 
 def markdown_link_destination(hyperlink: AnyUrl | PurePath) -> str:

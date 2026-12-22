@@ -5,6 +5,7 @@ from html.parser import HTMLParser
 from pathlib import Path, PurePath, PurePosixPath, PureWindowsPath
 from typing import TypeAlias, Union
 from unittest.mock import MagicMock, patch
+from urllib.parse import unquote, urljoin, urlsplit
 from xml.etree import ElementTree as ET
 
 import pytest
@@ -13,6 +14,7 @@ from PIL import Image
 from pydantic import AnyUrl
 
 from docling_core.transforms.chunker.hierarchical_chunker import TripletTableSerializer
+from docling_core.transforms.deserializer.doclang import DocLangDocDeserializer
 from docling_core.transforms.serializer.common import _DEFAULT_LABELS
 from docling_core.transforms.serializer.doclang import DocLangDocSerializer, DocLangParams
 from docling_core.transforms.serializer.html import (
@@ -2756,6 +2758,12 @@ def test_referenced_image_data_uri_is_not_encoded():
         # treats '\' as a legal filename character, so the foreign spelling
         # must be expressed with PureWindowsPath to stay host-independent.
         (PureWindowsPath("sub\\next.html"), "sub/next.html"),
+        (PureWindowsPath(r".\Category:Countries"), "./Category:Countries"),
+        (PureWindowsPath(r"C:\docs\a.pdf"), "C:/docs/a.pdf"),
+        (Path("a1+.-x:y"), "./a1+.-x:y"),
+        (Path("12:30.html"), "12:30.html"),
+        (Path("/wiki/Category:Ducks"), "/wiki/Category:Ducks"),
+        (Path("ምድብ:አፍሪካ"), "ምድብ:አፍሪካ"),
         # Fragment and query delimiters are part of the URL, not of the path, and must
         # not be percent-encoded the way an image path would be.
         (Path("sub/next.html#section"), "sub/next.html#section"),
@@ -2849,18 +2857,79 @@ def test_html_hyperlink_cannot_break_out_of_attribute():
 
 
 @pytest.mark.parametrize(
-    "hyperlink",
+    "target",
     [
-        Path("javascript:alert(1)"),
-        AnyUrl("javascript:alert(1)"),
-        AnyUrl("JaVaScRiPt:alert(1)"),
-        Path("  javascript:alert(1)"),
-        Path("java\tscript:alert(1)"),
-        AnyUrl("data:text/html,<script>1</script>"),
-        Path("vbscript:msgbox(1)"),
+        "Category:Countries",
+        "javascript:alert(1)",
+        "  javascript:alert(1)",
+        "java\tscript:alert(1)",
+        "vbscript:msgbox(1)",
     ],
 )
-def test_unsafe_hyperlink_scheme_is_dropped(hyperlink: AnyUrl | Path):
+def test_scheme_like_path_exports_as_relative_link(target: str):
+    """The emitted link resolves under the document's base URL."""
+    doc = _doc_with_hyperlink(Path(target))
+    expected = "./" + target
+    html = _TagCollector()
+    html.feed(doc.export_to_html())
+    assert [attrs["href"] for tag, attrs in html.tags if tag == "a"] == [expected]
+
+    markdown = MarkdownIt().parseInline(doc.export_to_markdown())
+    links = [t.attrGet("href") for t in markdown[0].children or [] if t.type == "link_open"]
+    assert len(links) == 1
+    href = links[0]
+    assert isinstance(href, str)
+    assert urlsplit(href).scheme == ""
+    base = "https://example.org/wiki/Uganda"
+    assert unquote(urljoin(base, href)) == "https://example.org/wiki/" + target
+    assert rf"\href{{{expected}}}{{c}}" in LaTeXDocSerializer(doc=doc).serialize().text
+
+
+def test_scheme_like_path_doclang_round_trip():
+    """DocLang retains both the relative reference and its Path type."""
+    path = Path("./Category:Countries")
+    doclang = _doc_with_hyperlink(path).export_to_doclang()
+    assert [el.get("uri") for el in ET.fromstring(doclang).iter("href")] == ["./Category:Countries"]
+    assert DocLangDocDeserializer().deserialize_str(doclang).texts[0].hyperlink == path
+
+
+@pytest.mark.parametrize(
+    ("target", "wire"),
+    [
+        (Path("./Category:Countries"), "./Category:Countries"),
+        (Path("sub/next.html"), str(Path("sub/next.html"))),
+        (AnyUrl("https://example.org/page"), "https://example.org/page"),
+        (AnyUrl("javascript:example"), "javascript:example"),
+    ],
+)
+def test_hyperlink_round_trip_through_json_and_yaml(target: Path | AnyUrl, wire: str, tmp_path: Path):
+    """Serialized links keep their kind and spelling across repeated saves."""
+    doc = _doc_with_hyperlink(target)
+    assert doc.model_dump()["texts"][0]["hyperlink"] == target
+    assert doc.model_dump(mode="json")["texts"][0]["hyperlink"] == wire
+
+    payload = doc.model_dump_json()
+    loaded = DoclingDocument.model_validate_json(payload)
+    assert loaded.texts[0].hyperlink == target
+    assert loaded.model_dump_json() == payload
+
+    first, second = tmp_path / "first.yaml", tmp_path / "second.yaml"
+    doc.save_as_yaml(first)
+    loaded = DoclingDocument.load_from_yaml(first)
+    assert loaded.texts[0].hyperlink == target
+    loaded.save_as_yaml(second)
+    assert first.read_bytes() == second.read_bytes()
+
+
+@pytest.mark.parametrize(
+    "hyperlink",
+    [
+        AnyUrl("javascript:alert(1)"),
+        AnyUrl("JaVaScRiPt:alert(1)"),
+        AnyUrl("data:text/html,<script>1</script>"),
+    ],
+)
+def test_unsafe_hyperlink_scheme_is_dropped(hyperlink: AnyUrl):
     """Hyperlinks with an active scheme keep the link text but are not emitted as links."""
     doc = _doc_with_hyperlink(hyperlink)
 
