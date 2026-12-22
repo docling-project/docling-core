@@ -658,3 +658,24 @@ def test_latex_rich_heading_keeps_inline_content_before_body(level: int | None, 
     assert result.count("Heading eq") == 1
     assert result.count("Body under it.") == 1
     assert result.index(expected_heading) < result.index("Body under it.")
+
+
+def test_latex_list_item_starting_with_bracket_is_not_an_item_label():
+    r"""A list item whose text starts with ``[`` must not become ``\item``'s optional label.
+
+    ``\item [1] Smith`` makes LaTeX use ``1`` as the item label and drop the
+    bracketed text, so the text has to be separated from ``\item`` with ``{}``.
+    """
+    doc = DoclingDocument(name="t")
+    lst = doc.add_list_group()
+    doc.add_list_item(text="[1] Smith, J. A paper.", parent=lst)
+    li = doc.add_list_item(text="", parent=lst)
+    ig = doc.add_inline_group(parent=li)
+    doc.add_text(label=DocItemLabel.TEXT, text="[ ] todo", parent=ig)
+    doc.add_list_item(text="plain item", parent=lst)
+
+    body = LaTeXDocSerializer(doc=doc).serialize().text.split("\\begin{document}")[1]
+
+    assert "\\item {}[1] Smith, J. A paper." in body
+    assert "\\item {}[ ] todo" in body
+    assert "\\item plain item" in body
