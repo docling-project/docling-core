@@ -175,6 +175,7 @@ from docling_core.types.doc.page import (
     SegmentedPage,
     SegmentedPdfPage,
     TextCell,
+    TextCellSequence,
     TextCellUnit,
     TextDirection,
 )
