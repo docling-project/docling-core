@@ -35,6 +35,22 @@ class CoordOrigin(str, Enum):
     BOTTOMLEFT = "BOTTOMLEFT"
 
 
+class Orientation(str, Enum):
+    """Counter-clockwise rotation of content on the page, in degrees.
+
+    Follows the convention used by PIL/Pillow's ``Image.rotate``: positive
+    angles rotate counter-clockwise. For a table, ``ROT_0`` / ``ROT_180`` keep
+    rows running horizontally on the page; ``ROT_90`` / ``ROT_270`` turn
+    rows into vertical stripes. For an OCR region, it is the rotation that
+    makes the region's text upright.
+    """
+
+    ROT_0 = "rot_0"  # no rotation; row 0 at top, rows horizontal
+    ROT_90 = "rot_90"  # 90° CCW; row 0 on the left, rows are vertical stripes
+    ROT_180 = "rot_180"  # 180°; row 0 at bottom (upside-down), rows horizontal
+    ROT_270 = "rot_270"  # 270° CCW (= 90° CW); row 0 on the right, rows are vertical stripes
+
+
 class PydanticSerCtxKey(str, Enum):
     """Pydantic serialization context keys."""
 

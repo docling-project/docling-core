@@ -3,6 +3,7 @@
 import base64
 import mimetypes
 from bisect import bisect_left, bisect_right
+from enum import Enum
 from io import BytesIO
 from pathlib import Path
 from typing import TYPE_CHECKING, Annotated, Optional, Union
@@ -14,7 +15,7 @@ from pydantic import AnyUrl, BaseModel, ConfigDict, Field, field_validator
 from typing_extensions import Self
 
 from docling_core.types.base import _JSON_POINTER_REGEX
-from docling_core.types.doc.base import BoundingBox, Size
+from docling_core.types.doc.base import BoundingBox, Orientation, Size
 from docling_core.types.doc.common.scalars import CharSpan
 from docling_core.types.doc.utils import _ensure_within_size_limit, _normalize_image_for_png
 from docling_core.utils.settings import settings
@@ -334,6 +335,63 @@ class ProvenanceItem(BaseModel):
     charspan: CharSpan
 
 
+class OcrOrientationOutcome(str, Enum):
+    """Why an OCR engine applied the orientation it did to a region."""
+
+    # No second reading was taken: detection reported upright, or failed. This
+    # does not confirm the region is upright: a turn that detection missed is
+    # also recorded as read_once.
+    READ_ONCE = "read_once"
+    TURNED_WON = "turned_won"  # read both ways; the turned reading scored higher
+    UPRIGHT_WON = "upright_won"  # read both ways; the upright reading scored higher
+    TIE = "tie"  # read both ways; equal scores, so the region was kept as it is
+
+
+class OcrOrientationScore(BaseModel):
+    """How well an OCR engine read a region at one orientation."""
+
+    angle: Annotated[Orientation, Field(description="Orientation the region was read at")]
+    score: Annotated[float, Field(description="Reading score; higher is better, comparable within one region only")]
+
+
+class OcrOrientationDecision(BaseModel):
+    """The orientation an OCR engine chose for one region of a page.
+
+    An engine may report that a region is turned and read it both ways before
+    choosing; this records what it reported, how each reading scored, and what
+    it applied, so that a wrong choice can be found without converting again.
+    """
+
+    engine: Annotated[str, Field(description="OCR engine that made the decision, e.g. 'tesserocr'")]
+    engine_version: Annotated[
+        str | None,
+        Field(description="Version of the OCR engine, e.g. the Tesseract version; None if unknown"),
+    ] = None
+    region: Annotated[BoundingBox, Field(description="OCR region in page coordinates")]
+    reported_angle: Annotated[
+        Orientation | None,
+        Field(description="Orientation the engine's detection reported; None if detection failed"),
+    ]
+    reported_confidence: Annotated[
+        float | None,
+        Field(description="Confidence the engine gave for reported_angle, on its own scale; None if not given"),
+    ]
+    scores: Annotated[
+        list[OcrOrientationScore],
+        Field(description="Score of each orientation read; empty if the region was read once"),
+    ] = []
+    applied_angle: Annotated[Orientation, Field(description="Orientation the region was read at for the output")]
+    outcome: Annotated[
+        OcrOrientationOutcome,
+        Field(
+            description=(
+                "Why applied_angle was chosen. read_once means no second reading was taken; "
+                "it does not confirm the region is upright"
+            )
+        ),
+    ]
+
+
 class PageItem(BaseModel):
     """PageItem."""
 
@@ -342,3 +400,7 @@ class PageItem(BaseModel):
     size: Size
     image: ImageRef | None = None
     page_no: int
+    ocr_orientation: Annotated[
+        list[OcrOrientationDecision] | None,
+        Field(description="Orientation decision of each OCR region of the page, if recorded"),
+    ] = None
