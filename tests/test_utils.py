@@ -20,6 +20,7 @@ from docling_core.utils.file import (
     resolve_source_to_path,
     resolve_source_to_stream,
 )
+from docling_core.utils.legacy import docling_document_to_legacy
 
 from .test_data_gen_flag import GEN_TEST_DATA
 
@@ -370,6 +371,22 @@ def test_resolve_remote_filename_sanitizes_content_disposition(monkeypatch):
 
     doc_stream = resolve_source_to_stream("https://example.com/file")
     assert doc_stream.name == "config.txt"
+
+
+def test_legacy_document_shim_is_inert_and_isolated():
+    """The legacy compatibility shim is inert and keeps state per instance."""
+    doc = DoclingDocument(name="test")
+    first = docling_document_to_legacy(doc)
+    second = docling_document_to_legacy(doc)
+
+    assert first.main_text == []
+    assert first._resolve_ref("item") == "item"
+    assert first.export_to_markdown(main_text_start=0, main_text_stop=0) == ""
+    assert first.export_to_document_tokens(main_text_start=0, main_text_stop=0, add_page_index=False) == ""
+
+    first.main_text.append("stale")
+    assert second.main_text == []
+    assert docling_document_to_legacy(doc).main_text == []
 
 
 def test_resolve_source_rejects_non_public_urls(monkeypatch):
