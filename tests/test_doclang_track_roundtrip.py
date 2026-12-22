@@ -358,6 +358,7 @@ CASES: dict[str, tuple[str, str | None]] = {
     "between_texts": (_doc(f"<text>Before</text><track><bdiv/>{_sec(1)}Hello</track><text>After</text>"), None),
     "two_tracks": (_doc(f"<track><bdiv/>{_sec(1)}A</track><track><bdiv/>{_sec(1)}B</track>"), None),
     "in_group_with_text": (_doc(f"<group><text>Intro</text><track><bdiv/>{_sec(1)}Hello</track></group>"), _GROUP),
+    "track_footnote": (_doc(f"<group><track><bdiv/>{_sec(1)}Hello</track><footnote>Note</footnote></group>"), None),
     "in_table_cell": (_doc(f"<table><fcel/><track><bdiv/>{_sec(1)}Hello</track><nl/></table>"), None),
     # 8. Rich transcripts
     "bold_turn": (_track(f"<bdiv/>{_sec(1)}<bold>Hello</bold> there"), _RICH),
