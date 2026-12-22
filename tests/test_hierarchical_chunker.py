@@ -435,6 +435,27 @@ def test_chunk_table_keeps_footnotes():
     ]
 
 
+def test_chunk_table_footnote_with_inline_content():
+    """Nested footnote content must appear exactly once in the table chunk."""
+    doc = DoclingDocument(name="t")
+    table_data = TableData(num_cols=1)
+    table_data.add_row(["Country"])
+    table_data.add_row(["Italy"])
+    table = doc.add_table(data=table_data)
+
+    footnote = doc.add_text(label=DocItemLabel.FOOTNOTE, text="Note:")
+    inline = doc.add_inline_group(parent=footnote)
+    doc.add_text(label=DocItemLabel.TEXT, text="Nested ", parent=inline)
+    doc.add_text(label=DocItemLabel.TEXT, text="content.", parent=inline)
+    table.footnotes.append(footnote.get_ref())
+
+    chunks = list(HierarchicalChunker().chunk(dl_doc=doc))
+
+    assert [c.text for c in chunks] == [
+        "Country = Italy\n\nNote: Nested content.",
+    ]
+
+
 def test_chunk_table_footnotes_496():
     """Real conversion of the PDF from #496: the table chunk ends with its two footnotes."""
     dl_doc = DoclingDocument.load_from_json("tests/data/doc/table_footnotes_496.json")
