@@ -4666,6 +4666,16 @@ class DoclingDocument(BaseModel):
             "code": DocItemLabel.CODE,
             "key_value_region": DocItemLabel.KEY_VALUE_REGION,
             "key_value_map": DocItemLabel.FIELD_REGION,
+            "grading_scale": DocItemLabel.GRADING_SCALE,
+            "empty_value": DocItemLabel.EMPTY_VALUE,
+            "field_region": DocItemLabel.FIELD_REGION,
+            "field_heading": DocItemLabel.FIELD_HEADING,
+            "field_item": DocItemLabel.FIELD_ITEM,
+            "field_key": DocItemLabel.FIELD_KEY,
+            "field_value": DocItemLabel.FIELD_VALUE,
+            "field_hint": DocItemLabel.FIELD_HINT,
+            "marker": DocItemLabel.MARKER,
+            "track": DocItemLabel.TRACK,
         }
 
         doc = DoclingDocument(name=document_name)
@@ -4906,6 +4916,19 @@ class DoclingDocument(BaseModel):
 
             return (GraphData(cells=cells, links=links), overall_prov)
 
+        # Labels _add_text can materialize (TextItem labels plus the heading,
+        # field_value and code dispatches inside it); anything else nested
+        # inside a container or inline run is skipped rather than crashing.
+        _TEXT_ITEM_LABELS = frozenset(typing.get_args(TextItem.model_fields["label"].annotation)) | {
+            DocItemLabel.TITLE,
+            DocItemLabel.LIST_ITEM,
+            DocItemLabel.FORMULA,
+            DocItemLabel.SECTION_HEADER,
+            DocItemLabel.FIELD_HEADING,
+            DocItemLabel.FIELD_VALUE,
+            DocItemLabel.CODE,
+        }
+
         def _add_text(
             full_chunk: str,
             bbox: BoundingBox | None,
@@ -4975,6 +4998,56 @@ class DoclingDocument(BaseModel):
                     content_layer=content_layer,
                 )
 
+        def _add_nested_items(
+            content: str,
+            parent: NodeItem,
+            pg_width: int,
+            pg_height: int,
+            page_no: int,
+            pattern: re.Pattern[str],
+        ) -> None:
+            for item_match in pattern.finditer(content):
+                item_tag = item_match.group("tag")
+                item_bbox = extract_bounding_box(item_match.group(0))
+                item_prov = (
+                    ProvenanceItem(
+                        bbox=item_bbox.resize_by_scale(pg_width, pg_height),
+                        charspan=(0, 0),
+                        page_no=page_no,
+                    )
+                    if item_bbox
+                    else None
+                )
+                if item_tag == DocItemLabel.FIELD_REGION:
+                    container = doc.add_field_region(prov=item_prov, parent=parent)
+                elif item_tag == DocItemLabel.FIELD_ITEM:
+                    container = doc.add_field_item(prov=item_prov, parent=parent)
+                elif item_tag == DocItemLabel.TRACK:
+                    container = doc.add_track(prov=item_prov, parent=parent)
+                elif tag_to_doclabel.get(item_tag, DocItemLabel.TEXT) in _TEXT_ITEM_LABELS:
+                    _add_text(
+                        full_chunk=item_match.group(0),
+                        bbox=item_bbox,
+                        pg_width=pg_width,
+                        pg_height=pg_height,
+                        page_no=page_no,
+                        tag_name=item_tag,
+                        doc_label=tag_to_doclabel.get(item_tag, DocItemLabel.TEXT),
+                        doc=doc,
+                        parent=parent,
+                    )
+                    continue
+                else:
+                    continue
+                _add_nested_items(
+                    item_match.group("content"),
+                    container,
+                    pg_width,
+                    pg_height,
+                    page_no,
+                    pattern,
+                )
+
         # doc = DoclingDocument(name="Document")
         for pg_idx, doctag_page in enumerate(doctag_document.pages):
             page_doctags = doctag_page.tokens
@@ -5017,6 +5090,11 @@ class DoclingDocument(BaseModel):
                 rf"{DocumentToken.ORDERED_LIST.value}|"
                 rf"{DocumentToken.UNORDERED_LIST.value}|"
                 rf"{DocItemLabel.KEY_VALUE_REGION}|"
+                rf"{DocItemLabel.GRADING_SCALE}|{DocItemLabel.EMPTY_VALUE}|"
+                rf"{DocItemLabel.FIELD_REGION}|{DocItemLabel.FIELD_HEADING}|"
+                rf"{DocItemLabel.FIELD_ITEM}|{DocItemLabel.FIELD_KEY}|"
+                rf"{DocItemLabel.FIELD_VALUE}|{DocItemLabel.FIELD_HINT}|"
+                rf"{DocItemLabel.MARKER}|{DocItemLabel.TRACK}|"
                 rf"{DocumentToken.CHART.value}|"
                 rf"{DocumentToken.OTSL.value})>"
                 rf"(?P<content>.*?)"
@@ -5071,6 +5149,8 @@ class DoclingDocument(BaseModel):
                     common_bbox = extract_bounding_box(content)
                     for item_match in pattern.finditer(content):
                         item_tag = item_match.group("tag")
+                        if tag_to_doclabel.get(item_tag, DocItemLabel.TEXT) not in _TEXT_ITEM_LABELS:
+                            continue
                         _add_text(
                             full_chunk=item_match.group(0),
                             bbox=common_bbox,
@@ -5208,6 +5288,23 @@ class DoclingDocument(BaseModel):
                 elif tag_name == DocItemLabel.KEY_VALUE_REGION:
                     key_value_data, kv_item_prov = parse_key_value_item(full_chunk, image)
                     doc.add_key_values(graph=key_value_data, prov=kv_item_prov)
+                elif tag_name in [DocItemLabel.FIELD_REGION, DocItemLabel.FIELD_ITEM, DocItemLabel.TRACK]:
+                    container_prov = (
+                        ProvenanceItem(
+                            bbox=bbox.resize_by_scale(pg_width, pg_height),
+                            charspan=(0, 0),
+                            page_no=page_no,
+                        )
+                        if bbox
+                        else None
+                    )
+                    if tag_name == DocItemLabel.FIELD_REGION:
+                        container = doc.add_field_region(prov=container_prov)
+                    elif tag_name == DocItemLabel.FIELD_ITEM:
+                        container = doc.add_field_item(prov=container_prov)
+                    else:
+                        container = doc.add_track(prov=container_prov)
+                    _add_nested_items(match.group("content"), container, pg_width, pg_height, page_no, pattern)
                 elif tag_name in [
                     DocumentToken.ORDERED_LIST.value,
                     DocumentToken.UNORDERED_LIST.value,

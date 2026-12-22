@@ -30,6 +30,7 @@ class TextItem(DocItem):
         DocItemLabel.REFERENCE,
         DocItemLabel.TEXT,
         DocItemLabel.EMPTY_VALUE,
+        DocItemLabel.GRADING_SCALE,
         DocItemLabel.FIELD_KEY,
         DocItemLabel.FIELD_HINT,
         DocItemLabel.MARKER,
