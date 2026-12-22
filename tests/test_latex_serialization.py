@@ -658,3 +658,85 @@ def test_latex_rich_heading_keeps_inline_content_before_body(level: int | None, 
     assert result.count("Heading eq") == 1
     assert result.count("Body under it.") == 1
     assert result.index(expected_heading) < result.index("Body under it.")
+
+
+def test_latex_does_not_extract_title_from_code_blocks_or_comments() -> None:
+    r"""Literal \title{...} inside verbatim code, inline code, or comments stays untouched."""
+    doc = DoclingDocument(name="code_with_title")
+    doc.add_code(
+        text="\\documentclass{article}\n\\title{Example Title}\n\\begin{document}\nHello\n\\end{document}",
+    )
+    para = doc.add_text(label=DocItemLabel.TEXT, text="")
+    inline = doc.add_inline_group(parent=para)
+    doc.add_text(label=DocItemLabel.TEXT, text="Use ", parent=inline)
+    doc.add_code(text="\\title{Inline Example}", parent=inline)
+    doc.add_text(label=DocItemLabel.TEXT, text=" in the preamble.", parent=inline)
+    commented = doc.add_text(label=DocItemLabel.TEXT, text="Body paragraph.")
+    commented.meta = BaseMeta(summary=SummaryMetaField(text="Example \\title{Comment Title} note"))
+
+    result = LaTeXDocSerializer(doc=doc).serialize().text
+    preamble, body = result.split("\\begin{document}", maxsplit=1)
+
+    assert "\\title{" not in preamble
+    assert "\\maketitle" not in result
+    assert "\\begin{verbatim}\n\\documentclass{article}\n\\title{Example Title}\n\\begin{document}" in body
+    assert "\\texttt{\\title{Inline Example}}" in body
+    assert "% annotation[summary]: Example \\title{Comment Title} note" in body
+
+
+def test_latex_extracts_real_title_without_modifying_verbatim_title() -> None:
+    r"""A real TitleItem is hoisted even when a code block also contains \title{...}."""
+    doc = DoclingDocument(name="mixed_title")
+    doc.add_code(text="\\title{Snippet Before}")
+    doc.add_title(text="Real Paper Title")
+    doc.add_code(text="\\title{Snippet After}")
+
+    result = LaTeXDocSerializer(doc=doc).serialize().text
+    preamble, body = result.split("\\begin{document}", maxsplit=1)
+
+    assert "\\title{Real Paper Title}" in preamble
+    assert preamble.count("\\title{") == 1
+    assert body.count("\\maketitle") == 1
+    assert "\\begin{verbatim}\n\\title{Snippet Before}\n\\end{verbatim}" in body
+    assert "\\begin{verbatim}\n\\title{Snippet After}\n\\end{verbatim}" in body
+
+
+def test_latex_title_containing_inline_code_still_hoists_and_preserves_verbatim_spacing() -> None:
+    r"""A TitleItem containing \texttt{...} is hoisted cleanly, and verbatim blank lines stay intact."""
+    doc = DoclingDocument(name="title_inline_code")
+    title = doc.add_title(text="")
+    inline = doc.add_inline_group(parent=title)
+    doc.add_text(label=DocItemLabel.TEXT, text="Guide to ", parent=inline)
+    doc.add_code(text="docling", parent=inline)
+    doc.add_code(text="line1\n\n\nline2")
+
+    result = LaTeXDocSerializer(doc=doc).serialize().text
+    preamble, body = result.split("\\begin{document}", maxsplit=1)
+
+    assert "\\title{Guide to \\texttt{docling}}" in preamble
+    assert body.count("\\maketitle") == 1
+    assert "\\begin{verbatim}\nline1\n\n\nline2\n\\end{verbatim}" in body
+
+
+def test_latex_post_process_title_handles_escapes_and_comments() -> None:
+    r"""Escaped \% does not hide \title{...}, while \\title{...} and % comments are ignored."""
+    ser = LaTeXDocSerializer(doc=DoclingDocument(name="escapes"))
+
+    # Escaped percent before a real title still extracts the title.
+    title_cmd, body, needs_maketitle = ser._post_process_title("50\\% \\title{Real Title}\n\nAfter.")
+    assert title_cmd == "\\title{Real Title}"
+    assert needs_maketitle is True
+    assert "50\\%" in body
+    assert "After." in body
+
+    # Double backslash (line break) before literal "title{...}" is not a \title command.
+    title_cmd, body, needs_maketitle = ser._post_process_title("Line 1\\\\title{Not a Title}")
+    assert title_cmd is None
+    assert needs_maketitle is False
+    assert body == "Line 1\\\\title{Not a Title}"
+
+    # Double backslash followed by % starts a real comment.
+    title_cmd, body, needs_maketitle = ser._post_process_title("Line 1\\\\% \\title{Commented}")
+    assert title_cmd is None
+    assert needs_maketitle is False
+    assert body == "Line 1\\\\% \\title{Commented}"

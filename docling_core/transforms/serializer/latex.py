@@ -147,6 +147,27 @@ class LaTeXParams(CommonParams):
     ]
 
 
+_TITLE_SCAN_RE = re.compile(
+    r"\\begin\{verbatim(\*?)\}|%|\\texttt\s*\{|\\title\s*\{|\\.",
+    re.DOTALL,
+)
+_BRACE_TOKEN_RE = re.compile(r"\\.|[{}]", re.DOTALL)
+
+
+def _find_balanced_group_end(text: str, start: int) -> int | None:
+    """Return the index after the closing ``}`` matching the ``{`` before ``start``."""
+    depth = 1
+    for token in _BRACE_TOKEN_RE.finditer(text, start):
+        ch = token.group()
+        if ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                return token.end()
+    return None
+
+
 def _escape_latex(text: str) -> str:
     """Escape LaTeX special characters in text.
 
@@ -958,34 +979,62 @@ class LaTeXDocSerializer(DocSerializer):
         - Returns (title_cmd, new_body_text, needs_maketitle).
 
         Nested groups and escaped braces are preserved in the title content.
+        Occurrences inside ``verbatim`` environments, inline ``\texttt{...}``
+        spans, and ``%`` comments are left untouched.
         """
         title_cmd: str | None = None
         body_parts: list[str] = []
         cursor = 0
-        for match in re.finditer(r"\\title\s*\{", body_text):
-            if match.start() < cursor:
-                continue
-            depth = 1
-            for token in re.finditer(r"\\.|[{}]", body_text[match.end() :], re.DOTALL):
-                if token.group() == "{":
-                    depth += 1
-                elif token.group() == "}":
-                    depth -= 1
-                if depth == 0:
-                    end = match.end() + token.end()
+        pos = 0
+        text_len = len(body_text)
+
+        while pos < text_len:
+            match = _TITLE_SCAN_RE.search(body_text, pos)
+            if match is None:
+                break
+            token = match.group()
+            if token == "%":
+                nl = body_text.find("\n", match.end())
+                pos = nl + 1 if nl != -1 else text_len
+            elif token.startswith("\\begin{verbatim"):
+                end_tag = f"\\end{{verbatim{match.group(1)}}}"
+                end_idx = body_text.find(end_tag, match.end())
+                pos = end_idx + len(end_tag) if end_idx != -1 else text_len
+            elif token.startswith("\\texttt"):
+                end = _find_balanced_group_end(body_text, match.end())
+                pos = end if end is not None else match.end()
+            elif token.startswith("\\title"):
+                end = _find_balanced_group_end(body_text, match.end())
+                if end is not None:
                     if title_cmd is None:
                         title_cmd = "\\title{" + body_text[match.end() : end]
                     body_parts.append(body_text[cursor : match.start()])
                     cursor = end
-                    break
+                    pos = end
+                else:
+                    pos = match.end()
+            else:
+                pos = match.end()
+
         if title_cmd is None:
             return None, body_text, False
 
         body_parts.append(body_text[cursor:])
-        new_body = "".join(body_parts)
-        # Trim excess empty lines that might remain
-        new_body = re.sub(r"\n{3,}", "\n\n", new_body).strip()
-        return title_cmd, new_body, True
+        # Collapse excess blank lines only where a \title{...} command was removed
+        # so intentional blank lines inside verbatim blocks remain intact.
+        merged = body_parts[0]
+        for part in body_parts[1:]:
+            trailing = len(merged) - len(merged.rstrip("\n"))
+            leading = len(part) - len(part.lstrip("\n"))
+            if trailing + leading > 2:
+                drop = trailing + leading - 2
+                drop_leading = min(drop, leading)
+                part = part[drop_leading:]
+                drop_trailing = drop - drop_leading
+                if drop_trailing:
+                    merged = merged[:-drop_trailing]
+            merged += part
+        return title_cmd, merged.strip(), True
 
     def post_process(
         self,
