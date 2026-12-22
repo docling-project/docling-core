@@ -11,7 +11,6 @@ class _NullLegacyDocument:
     main_text: list[object]
 
     def __init__(self) -> None:
-        # per-instance, so that state of one shim cannot leak into another
         self.main_text = []
 
     def _resolve_ref(self, item):
