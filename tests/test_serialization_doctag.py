@@ -9,9 +9,9 @@ from docling_core.transforms.serializer.doctags import (
     DocTagsDocSerializer,
     DocTagsParams,
 )
-from docling_core.types.doc import DocItemLabel, DoclingDocument, Formatting, TableData
+from docling_core.types.doc import DocItemLabel, DoclingDocument, DocumentToken, Formatting, TableData
 
-from .test_serialization import build_rich_heading_doc, verify
+from .test_serialization import _make_paged_doc, build_rich_heading_doc, verify
 
 # ===============================
 # DocTags tests
@@ -165,3 +165,19 @@ def test_doctags_rich_heading_keeps_inline_content(level: int | None, following:
     assert "Body under it." not in heading_tag[2]
     assert tokens.count("Heading eq") == 1
     assert tokens.index("Body under it.") > heading_tag.end()
+
+
+@pytest.mark.parametrize("ctor_flag", [False, True])
+def test_doctags_serialize_param_patch_controls_page_break(ctor_flag):
+    """A per-call add_page_break behaves like the same value given at construction."""
+    doc = _make_paged_doc([("page one", 1), ("page two", 2)], as_list=False, num_pages=2)
+    serializer = DocTagsDocSerializer(doc=doc, params=DocTagsParams(add_page_break=ctor_flag))
+    original = serializer.serialize().text
+
+    call_flag = not ctor_flag
+    expected = DocTagsDocSerializer(doc=doc, params=DocTagsParams(add_page_break=call_flag)).serialize().text
+    patched = serializer.serialize(add_page_break=call_flag).text
+    assert (f"<{DocumentToken.PAGE_BREAK.value}>" in expected) == call_flag
+    assert patched == expected
+    assert "DOCLING_DOC_PAGE_BREAK" not in patched
+    assert serializer.serialize().text == original

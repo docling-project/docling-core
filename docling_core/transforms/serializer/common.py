@@ -746,6 +746,10 @@ class DocSerializer(BaseModel, BaseDocSerializer):
             if node.self_ref != ref
         }
 
+    def _requires_page_break_for(self, params: CommonParams) -> bool:
+        """Whether to add page breaks for a call with the given merged params."""
+        return self.requires_page_break()
+
     @override
     def get_parts(
         self,
@@ -771,7 +775,7 @@ class DocSerializer(BaseModel, BaseDocSerializer):
             doc=self.doc,
             layers=params.layers,
             traverse_pictures=params.traverse_pictures,
-            add_page_breaks=self.requires_page_break(),
+            add_page_breaks=self._requires_page_break_for(params=params),
         ):
             if node.self_ref in my_visited or self._skip_in_walk(node=node, root=item):
                 continue
