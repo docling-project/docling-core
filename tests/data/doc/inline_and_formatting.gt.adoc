@@ -1,0 +1,29 @@
+= Contribution guideline example
+:stem: latexmath
+
+This is simple.
+
+Foo __emphasis__ **strong emphasis** __**both**__ .
+
+Create your feature branch: ``+git checkout -b feature/AmazingFeature+`` .
+
+. Pull the **link:https://github.com/docling-project/docling[repository]** .
+. Create your feature branch ( ``+git checkout -b feature/AmazingFeature+`` )
+. Commit your changes ( ``+git commit -m 'Add some AmazingFeature'+`` )
+. Push to the branch ( ``+git push origin feature/AmazingFeature+`` )
+. Open a Pull Request
+. **Whole list item has same formatting**
+. List item has __mixed or partial__ formatting
+
+[discrete]
+= __Whole heading is italic__
+
+Some __``+formatted_code+``__
+
+== __Partially formatted__ heading to_escape ``+not_to_escape+`` link:++https://en.wikipedia.org/wiki/Albert_Einstein++[stem:[E=mc^2]] & ampersand
+
+A hyperlink on link:++#link++[``+code in a line+``]
+
+link:++#test++[``+A hyperlink on code as paragraph+``]
+
+The end.
