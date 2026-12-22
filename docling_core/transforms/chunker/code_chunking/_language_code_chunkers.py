@@ -329,7 +329,7 @@ class _ChunkSizeProcessor:
             line_tokens = self.tokenizer.count_tokens(line)
 
             if current_size + line_tokens > self.max_tokens and len(current_chunk) > 1:
-                chunks.append("".join(current_chunk) + f"{self._get_chunk_suffix()}")
+                chunks.append("\n".join(current_chunk) + f"{self._get_chunk_suffix()}")
                 current_chunk = [f"{signature_line}{self._get_chunk_prefix()}"]
                 current_size = 0
 
@@ -337,7 +337,7 @@ class _ChunkSizeProcessor:
             current_size += line_tokens
 
         if current_chunk:
-            chunks.append("".join(current_chunk) + f"{self._get_chunk_suffix()}")
+            chunks.append("\n".join(current_chunk) + f"{self._get_chunk_suffix()}")
 
         if len(chunks) > 1:
             last_chunk = chunks.pop()
@@ -387,7 +387,7 @@ class _ChunkSizeProcessor:
 
             if current_size + line_tokens > self.max_tokens and current_chunk_lines:
                 chunk_text = "\n".join(current_chunk_lines)
-                if self.tokenizer.count_tokens(chunk_text) >= self.min_chunk_size:
+                if chunk_text.strip():
                     yield (
                         self._create_split_chunk(chunk, chunk_text, chunk_number),
                         ranges,
@@ -402,7 +402,7 @@ class _ChunkSizeProcessor:
 
         if current_chunk_lines:
             chunk_text = "\n".join(current_chunk_lines)
-            if self.tokenizer.count_tokens(chunk_text) >= self.min_chunk_size:
+            if chunk_text.strip():
                 yield self._create_split_chunk(chunk, chunk_text, chunk_number), ranges
 
     def _create_split_chunk(self, original_chunk: CodeChunk, text: str, chunk_number: int) -> CodeChunk:

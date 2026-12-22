@@ -58,6 +58,25 @@ def factorial(n):
         assert hasattr(chunk.meta, "chunk_type")
 
 
+@pytest.mark.parametrize(
+    ("code", "min_chunk_size"),
+    [
+        ("def accumulate(scale):\n" + "".join(f"    total_{i} = {i} * scale\n" for i in range(40)), 0),
+        ("".join(f"LIMIT_{i} = {i}\n" for i in range(40)), 300),
+    ],
+    ids=["function", "module_level"],
+)
+def test_split_code_chunk_keeps_every_line(code, min_chunk_size):
+    doc = DoclingDocument(name="test")
+    code_item = doc.add_code(text=code, code_language=CodeLanguageLabel.PYTHON)
+    strategy = StandardCodeChunkingStrategy(min_chunk_size=min_chunk_size, max_tokens=50)
+    chunks = list(strategy.chunk_code_item(item=code_item, doc=doc))
+
+    assert len(chunks) > 1
+    chunk_lines = {line for chunk in chunks for line in chunk.text.splitlines()}
+    assert set(code.splitlines()) <= chunk_lines
+
+
 def test_hierarchical_chunker_integration():
     """Test HierarchicalChunker with and without code chunking strategy."""
     python_code = '''
