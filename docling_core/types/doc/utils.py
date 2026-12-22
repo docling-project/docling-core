@@ -95,7 +95,7 @@ def relative_path(src: str | Path, target: str | Path) -> Path:
 
 def validate_archive_relative_path(path: str, *, label: str = "archive") -> None:
     """Validate a relative path inside a DocLang archive package."""
-    if not path or path.startswith("/") or "\\" in path:
+    if not path or path.startswith("/") or "\\" in path or "\x00" in path:
         raise ValueError(f"Invalid {label} path: {path!r}")
     parts = Path(path).parts
     if ".." in parts or path in {".", ".."}:

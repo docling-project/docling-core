@@ -1,5 +1,6 @@
 """Unit tests for Doclang create_closing_token helper."""
 
+import random
 import warnings
 import xml.etree.ElementTree as ET
 from itertools import chain
@@ -7,13 +8,17 @@ from pathlib import Path
 from typing import Any, Optional
 
 import pytest
+from PIL import Image as PILImage
 from pydantic import AnyUrl
 
 from docling_core.transforms.deserializer.doclang import DocLangDocDeserializer
 from docling_core.transforms.serializer._doclang_utils import (
+    DOCLANG_NAMESPACE,
     _create_location_tokens_for_bbox,
+    _escape_xml_attr,
     _quantize_to_resolution,
 )
+from docling_core.transforms.serializer.common import encode_iri_reference, is_valid_iri_reference
 from docling_core.transforms.serializer.doclang import (
     ContentType,
     DocLangDocSerializer,
@@ -54,7 +59,9 @@ from docling_core.types.doc.document import (
     TableCell,
 )
 from docling_core.types.doc.labels import GraphCellLabel, GraphLinkLabel
+from docling_core.utils.settings import settings
 from tests.doclang_validation import (
+    ValidationError,
     doclang_validator,
     validate_dclg_xml,
 )
@@ -2238,9 +2245,287 @@ def test_element_head_href_before_layer():
     assert ser_txt.index("<href") < ser_txt.index("<layer")
 
 
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        # a valid IRI reference is kept as it is
+        ("https://example.org/a?b=1#frag", "https://example.org/a?b=1#frag"),
+        ("//[::1]:8080/x", "//[::1]:8080/x"),
+        ("mailto:someone@example.org", "mailto:someone@example.org"),
+        ("docs/page.html", "docs/page.html"),
+        ("100%41ok", "100%41ok"),
+        ("Überblick.pdf", "Überblick.pdf"),
+        ("#details", "#details"),
+        # characters an IRI reference cannot carry are percent-encoded
+        ("my chart.png", "my%20chart.png"),
+        ("report[1].pdf", "report%5B1%5D.pdf"),
+        ("100%/report.pdf", "100%25/report.pdf"),
+        ("page#one#two", "page#one%23two"),
+        ("1ab:c", "1ab%3Ac"),
+        ("a<b>.pdf", "a%3Cb%3E.pdf"),
+        ("a\x01b", "a%01b"),
+        ("Par%20Own%20work%20â•ﬂ%20File:Bee%20dance.png", "Par%20Own%20work%20â•ﬂ%20File%3ABee%20dance.png"),
+        # a non-ASCII character is neither a scheme start nor a hex digit
+        ("Résumé:final.pdf", "Résumé%3Afinal.pdf"),
+        ("é:foo", "é%3Afoo"),
+        ("日本語:資料.pdf", "日本語%3A資料.pdf"),
+        ("5%édition.pdf", "5%25édition.pdf"),
+        ("50%éé", "50%25éé"),
+        # `iprivate` is valid in a query, but is conservatively encoded
+        ("a?\ue000", "a?%EE%80%80"),
+        # a base64 `data:` URI is valid as it is, and is not scanned per character
+        ("data:image/png;base64,iVBORw0KGgo=", "data:image/png;base64,iVBORw0KGgo="),
+        # the shortcut only covers a plain media type; anything else is validated and repaired
+        ("data:a b;base64,AAAA", "data:a%20b;base64,AAAA"),
+        ("data:a#b#c;base64,AAAA", "data:a#b%23c;base64,AAAA"),
+        ("data:%zz;base64,AAAA", "data:%25zz;base64,AAAA"),
+        ("data:[x];base64,AAAA", "data:%5Bx%5D;base64,AAAA"),
+        ("data://a@@;base64,AAAA", None),
+        # known divergence: RFC 3987 allows an empty port, a strict XSD 1.0 validator may not
+        ("//host:/x", "//host:/x"),
+        # nothing can make this one an IRI reference
+        ("fig\ud800.png", None),
+    ],
+)
+def test_encode_iri_reference(value: str, expected: str | None):
+    """A destination is percent-encoded exactly where an IRI reference cannot carry it."""
+    encoded = encode_iri_reference(value)
+
+    assert encoded == expected
+    if encoded is not None:
+        assert is_valid_iri_reference(encoded)
+        assert encode_iri_reference(encoded) == encoded  # idempotent
+
+
+@doclang_validator
+def test_encode_iri_reference_is_total_and_idempotent():
+    """For arbitrary destinations the encoder yields `None` or a stable reference that the XSD accepts."""
+    alphabet = "aZ09:/?#[]@!$&'()*+,;=%-._~ <>\"{}\\\\^`\t\n\x00é日\u2028\ue000\ud800"
+    rng = random.Random(3987)
+    encoded_values: list[str] = []
+    for _ in range(2000):
+        value = "".join(rng.choice(alphabet) for _ in range(rng.randint(0, 24)))
+        encoded = encode_iri_reference(value)
+        if encoded is None:
+            continue
+        assert is_valid_iri_reference(encoded)
+        assert encode_iri_reference(encoded) == encoded
+        encoded_values.append(encoded)
+
+    runs = "".join(f'<text><href uri="{_escape_xml_attr(uri)}"/>linked</text>' for uri in encoded_values)
+    validate_dclg_xml(f'<doclang xmlns="{DOCLANG_NAMESPACE}">{runs}</doclang>')
+
+
+@doclang_validator
+@pytest.mark.parametrize(
+    ("hyperlink", "written"),
+    [
+        (AnyUrl("https://example.org/a?b=1#frag"), "https://example.org/a?b=1#frag"),
+        (Path("docs/page.html"), "docs/page.html"),
+        (Path("Überblick.pdf"), "Überblick.pdf"),
+        (Path("my chart.png"), "my%20chart.png"),
+        (Path("report[1].pdf"), "report%5B1%5D.pdf"),
+        (Path("100%/report.pdf"), "100%25/report.pdf"),
+        (Path("page#one#two"), "page#one%23two"),
+        (Path("Par%20Own%20work%20â•ﬂ%20File:Bee%20dance.png"), "Par%20Own%20work%20â•ﬂ%20File%3ABee%20dance.png"),
+        (Path("Résumé:final.pdf"), "Résumé%3Afinal.pdf"),
+        (Path("5%édition.pdf"), "5%25édition.pdf"),
+    ],
+)
+def test_hyperlink_target_is_written_as_iri_reference(hyperlink: AnyUrl | Path, written: str):
+    """A hyperlink target is written as an IRI reference, percent-encoding what is not allowed."""
+    doc = DoclingDocument(name="iri_reference")
+    doc.add_text(label=DocItemLabel.TEXT, text="linked", hyperlink=hyperlink)
+
+    ser_txt = serialize_doclang(doc)  # also validates the output against the XSD
+
+    assert f'<href uri="{_escape_xml_attr(written)}"/>' in ser_txt
+
+
+@doclang_validator
+def test_unrepairable_hyperlink_has_no_href():
+    """A destination that cannot be made an IRI reference is left out, keeping the document valid."""
+    unrepairable = "a\ud800b"
+    doc = DoclingDocument(name="unrepairable_hyperlink")
+    doc.add_text(label=DocItemLabel.TEXT, text="linked", hyperlink=Path(unrepairable))
+    inline = doc.add_inline_group()
+    doc.add_text(label=DocItemLabel.TEXT, text="a", parent=inline, hyperlink=Path(unrepairable))
+    doc.add_text(label=DocItemLabel.TEXT, text="b", parent=inline, hyperlink=Path(unrepairable))
+
+    ser_txt = serialize_doclang(doc)  # also validates the output against the XSD
+
+    assert "<href" not in ser_txt
+    assert "<text>linked</text>" in ser_txt
+    assert "<text>ab</text>" in ser_txt
+
+
+def test_dropped_hyperlink_is_reported_once_per_destination(caplog: pytest.LogCaptureFixture):
+    """A destination that is dropped is logged once, although each of its runs is serialized more than once."""
+    unrepairable = "a\ud800 reported once"
+    doc = DoclingDocument(name="dropped_hyperlink_log")
+    inline = doc.add_inline_group()
+    for text in ("a", "b", "c"):
+        doc.add_text(label=DocItemLabel.TEXT, text=text, parent=inline, hyperlink=Path(unrepairable))
+
+    with caplog.at_level("WARNING", logger="docling_core.transforms.serializer.doclang"):
+        doc.export_to_doclang()
+        doc.export_to_doclang()
+
+    assert [r.getMessage() for r in caplog.records if "Dropping a hyperlink" in r.getMessage()] == [
+        f"Dropping a hyperlink that is not a valid IRI reference: {unrepairable!r}"
+    ]
+
+
+@pytest.mark.parametrize("image_mode", [ImageRefMode.REFERENCED, ImageRefMode.EMBEDDED])
+def test_picture_without_image_is_not_reported(image_mode: ImageRefMode, caplog: pytest.LogCaptureFixture):
+    """A picture that has no image data is the ordinary case, so it is left out silently."""
+    doc = DoclingDocument(name="no_image")
+    doc.add_picture()
+
+    with caplog.at_level("WARNING", logger="docling_core.transforms.serializer.doclang"):
+        ser_txt = doc.export_to_doclang(image_mode=image_mode)
+
+    assert "<src" not in ser_txt
+    assert not caplog.records
+
+
+@doclang_validator
+@pytest.mark.parametrize("image_mode", [ImageRefMode.REFERENCED, ImageRefMode.EMBEDDED])
+@pytest.mark.parametrize(
+    ("uri", "written"),
+    [
+        ("fig_1.png", "fig_1.png"),
+        ("fig[1].png", "fig%5B1%5D.png"),
+        ("fig#1.png", "fig%231.png"),
+        ("fig?1.png", "fig%3F1.png"),
+        ("a%20b.png", "a%2520b.png"),
+    ],
+)
+def test_picture_image_uri_is_written_as_iri_reference(uri: str, written: str, image_mode: ImageRefMode):
+    """An image URI is written as an IRI reference, percent-encoding what is not allowed."""
+    doc = DoclingDocument(name="src_iri_reference")
+    doc.add_picture(image=ImageRef(uri=Path(uri), mimetype="image/png", dpi=300, size=Size(width=8, height=8)))
+
+    ser_txt = serialize_doclang(doc, params=DocLangParams(include_version=False, image_mode=image_mode))
+
+    assert f'<src uri="{written}"/>' in ser_txt
+
+
+@doclang_validator
+@pytest.mark.parametrize(
+    ("filename", "written"),
+    [
+        ("my chart.png", "my%20chart.png"),
+        ("fig#1.png", "fig%231.png"),
+        ("fig?1.png", "fig%3F1.png"),
+        ("a%20b.png", "a%2520b.png"),
+    ],
+)
+def test_encoded_image_uri_resolves_in_an_archive(tmp_path: Path, filename: str, written: str):
+    """A `<src>` that had to be percent-encoded resolves to the part of the archive that it names."""
+    PILImage.new("RGB", (8, 8)).save(tmp_path / filename)
+    doc = DoclingDocument(name="src_archive")
+    doc.add_picture(image=ImageRef(uri=Path(filename), mimetype="image/png", dpi=300, size=Size(width=8, height=8)))
+
+    ser_txt = serialize_doclang(doc, params=DocLangParams(include_version=False, image_mode=ImageRefMode.REFERENCED))
+    assert f'<src uri="{written}"/>' in ser_txt
+
+    loaded = DocLangDocDeserializer().deserialize_str(ser_txt, media_root=tmp_path)
+
+    image = loaded.pictures[0].image
+    assert image is not None
+    assert image.pil_image is not None
+    assert image.pil_image.size == (8, 8)
+
+
+@doclang_validator
+def test_unrepairable_image_uri_is_embedded_when_readable():
+    """In embedded mode an image URI that cannot be made valid is replaced by the image of the item."""
+    image_ref = ImageRef(uri=Path("fig\ud800.png"), mimetype="image/png", dpi=300, size=Size(width=8, height=8))
+    # No public constructor pairs a readable image with an unrepresentable URI: `from_pil`
+    # sets a valid `data:` URI (and drops `_pil`), so the loaded image is attached here.
+    image_ref._pil = PILImage.new("RGB", (8, 8))
+    doc = DoclingDocument(name="src_fallback")
+    doc.add_picture(image=image_ref)
+
+    ser_txt = serialize_doclang(doc, params=DocLangParams(include_version=False, image_mode=ImageRefMode.EMBEDDED))
+
+    assert 'src uri="data:image/png;base64,' in ser_txt
+
+
+@doclang_validator
+def test_unrepairable_image_uri_is_omitted_when_unreadable():
+    """An image that cannot be read leaves the document valid instead of failing the serialization."""
+    doc = DoclingDocument(name="src_unreadable")
+    doc.add_picture(
+        image=ImageRef(uri=Path("missing/fig\ud800.png"), mimetype="image/png", dpi=300, size=Size(width=8, height=8))
+    )
+
+    ser_txt = serialize_doclang(doc, params=DocLangParams(include_version=False, image_mode=ImageRefMode.EMBEDDED))
+
+    assert "<src" not in ser_txt
+
+
+def test_page_crop_still_raises_when_local_images_are_disabled(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    """A picture without an image of its own keeps the page-crop error, as on the base branch."""
+    page_image = tmp_path / "page.png"
+    PILImage.new("RGB", (8, 8)).save(page_image)
+    doc = DoclingDocument(name="page_crop")
+    doc.add_page(
+        page_no=1,
+        size=Size(width=8, height=8),
+        image=ImageRef(uri=page_image, mimetype="image/png", dpi=300, size=Size(width=8, height=8)),
+    )
+    doc.add_picture(
+        prov=ProvenanceItem(
+            page_no=1,
+            bbox=BoundingBox.from_tuple((0, 0, 4, 4), origin=CoordOrigin.TOPLEFT),
+            charspan=(0, 0),
+        )
+    )
+
+    monkeypatch.setattr(settings, "allow_image_file_uri", False)
+    with pytest.raises(ValueError, match="Reading local image files"):
+        doc.export_to_doclang(image_mode=ImageRefMode.EMBEDDED)
+
+
+@doclang_validator
+@pytest.mark.parametrize("src", ["%2e%2e/x.png", "%2E%2E%2Fx.png", "%5c..%5cx.png", "a%00b.png"])
+def test_encoded_src_cannot_leave_the_archive(tmp_path: Path, src: str):
+    """A `<src>` is decoded before the traversal check, which still rejects the escape."""
+    doc = DoclingDocument(name="src_traversal")
+    doc.add_picture(image=ImageRef(uri=Path("fig.png"), mimetype="image/png", dpi=300, size=Size(width=8, height=8)))
+    ser_txt = serialize_doclang(doc, params=DocLangParams(include_version=False, image_mode=ImageRefMode.REFERENCED))
+    assert '<src uri="fig.png"/>' in ser_txt
+    tampered = ser_txt.replace('uri="fig.png"', f'uri="{src}"')
+
+    with pytest.raises(ValueError, match="Invalid archive path"):
+        DocLangDocDeserializer().deserialize_str(tampered, media_root=tmp_path)
+
+
+def test_hyperlink_round_trip_keeps_the_encoded_form():
+    """A `<href>` is stored as written, so a round trip returns the encoded destination."""
+    doc = DoclingDocument(name="href_round_trip")
+    doc.add_text(label=DocItemLabel.TEXT, text="linked", hyperlink=Path("my chart.png"))
+
+    loaded = DocLangDocDeserializer().deserialize_str(doc.export_to_doclang())
+
+    assert loaded.texts[0].hyperlink == Path("my%20chart.png")
+
+
 # ===============================
 # Known spec gaps (validator-OK)
 # ===============================
+
+
+@doclang_validator
+def test_empty_port_is_an_iri_reference_but_not_an_xsd_any_uri():
+    """RFC 3987 allows an empty port, but a strict XSD 1.0 `anyURI` validator rejects it."""
+    assert encode_iri_reference("//host:/x") == "//host:/x"
+    xml = f'<doclang xmlns="{DOCLANG_NAMESPACE}"><text><href uri="//host:/x"/>linked</text></doclang>'
+
+    with pytest.raises(ValidationError):
+        validate_dclg_xml(xml)
 
 
 def _doc_multi_prov_text() -> DoclingDocument:
