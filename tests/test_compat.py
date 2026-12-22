@@ -683,6 +683,57 @@ class TestProjector_1_8_to_1_7:
         assert "meta" not in result["texts"][0]
 
 
+class TestProjector_1_14_to_1_13:
+    """Tests for the 1.14 → 1.13 downgrade projector."""
+
+    def _apply(self, data: dict) -> dict:
+        from docling_core.compat import _project_1_14_to_1_13
+
+        return _project_1_14_to_1_13(data)
+
+    def test_version_set(self):
+        result = self._apply(_minimal_doc_dict("1.14.0"))
+        assert result["version"] == "1.13.0"
+
+    def test_strips_prov_from_table_cells(self):
+        bbox = {"l": 1.0, "t": 2.0, "r": 3.0, "b": 4.0, "coord_origin": "TOPLEFT"}
+        cell = {
+            "bbox": bbox,
+            "row_span": 1,
+            "col_span": 1,
+            "start_row_offset_idx": 0,
+            "end_row_offset_idx": 1,
+            "start_col_offset_idx": 0,
+            "end_col_offset_idx": 1,
+            "text": "A",
+            "column_header": False,
+            "row_header": False,
+            "row_section": False,
+            "fillable": False,
+            "prov": [{"page_no": 2, "bbox": bbox, "charspan": [0, 1]}],
+        }
+        data = _minimal_doc_dict("1.14.0")
+        data["tables"] = [
+            {
+                "self_ref": "#/tables/0",
+                "parent": None,
+                "children": [],
+                "content_layer": "body",
+                "label": "table",
+                "prov": [],
+                "data": {"table_cells": [cell], "grid": [[cell]], "num_rows": 1, "num_cols": 1},
+            }
+        ]
+        result = self._apply(data)
+        tdata = result["tables"][0]["data"]
+        for out in (tdata["table_cells"][0], tdata["grid"][0][0]):
+            assert "prov" not in out
+            assert out["bbox"] == bbox
+            assert out["text"] == "A"
+        # The input is not modified.
+        assert "prov" in data["tables"][0]["data"]["table_cells"][0]
+
+
 class TestProjector_1_7_to_1_6:
     """Tests for the 1.7 → 1.6 downgrade projector."""
 

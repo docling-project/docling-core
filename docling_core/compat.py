@@ -194,11 +194,58 @@ def list_projectors() -> list[tuple[int, int]]:
 # ---------------------------------------------------------------------------
 # Projectors — one per schema minor bump within docling-core v2.x
 # ---------------------------------------------------------------------------
-# These cover every schema version step from the current schema (1.13) down
+# These cover every schema version step from the current schema (1.14) down
 # to the oldest v2.x schema (1.5).  Each projector represents the *minimal*
 # structural downgrade that allows an old client's Pydantic model to parse
 # the serialised dict without error.  Full semantic fidelity is not always
 # possible; the goal is a document that validates rather than crashes.
+
+# --- 1.14 → 1.13 ----------------------------------------------------------
+# Schema 1.14 (docling-core v2.111.0):
+#   • Added TableCell.prov: list[ProvenanceItem] | None = None, the page
+#     number and bounding box of each part of a cell.
+#   Old strict clients crash on the unknown "prov" field of a cell.
+#
+# Downgrade strategy:
+#   • Strip "prov" from every table cell dict inside every table, both in
+#     "table_cells" and in the serialised "grid". The cell keeps its "bbox".
+# ---------------------------------------------------------------------------
+
+
+def _strip_cell_prov(cell: Any) -> Any:
+    """Return a table cell dict without its ``prov`` key."""
+    if isinstance(cell, dict):
+        return {k: v for k, v in cell.items() if k != "prov"}
+    return cell
+
+
+@register_projector(from_minor=14, to_minor=13)
+def _project_1_14_to_1_13(data: dict) -> dict:
+    """Downgrade a schema 1.14 document dict to schema 1.13.
+
+    Handles:
+    - Strips ``prov`` field from all ``TableCell`` dicts, in ``table_cells`` and in ``grid``.
+    """
+    data = dict(data)
+
+    new_tables = []
+    for table in data.get("tables", []):
+        table = dict(table)
+        if "data" in table and isinstance(table["data"], dict):
+            tdata = dict(table["data"])
+            if "table_cells" in tdata:
+                tdata["table_cells"] = [_strip_cell_prov(cell) for cell in tdata["table_cells"]]
+            if isinstance(tdata.get("grid"), list):
+                tdata["grid"] = [
+                    [_strip_cell_prov(cell) for cell in row] if isinstance(row, list) else row for row in tdata["grid"]
+                ]
+            table["data"] = tdata
+        new_tables.append(table)
+    data["tables"] = new_tables
+
+    data["version"] = "1.13.0"
+    return data
+
 
 # --- 1.13 → 1.12 ----------------------------------------------------------
 # Schema 1.13 (docling-core v2.110.0):
