@@ -1,0 +1,28 @@
+%PMD-0.1
+%PMD:meta
+%PMD:body
+## KV heading
+
+simple key simple value
+
+### KV sub-heading
+
+my inline key1: :field{name=field-5}
+
+name :field{name=field-7} :field{name=field-8} :check{name=check-10}Clark  **Kent** Select this if you are a Superman fan My first input  :field{name=field-16} and my second input  :field{name=field-18}
+
+I am in the country as a: :check{name=check-21} Visitor :check{name=check-23} Student :check{name=check-25} Other (Specify) :field{name=field-26}
+
+Some final stuff.
+
+The end.
+%PMD:form
+field-5: my inline value1
+field-7: John Doe
+field-8: Max Mustermann
+check-10: no
+field-18: m
+check-21: no
+check-23: no
+check-25: no
+%PMD:end
