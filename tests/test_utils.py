@@ -644,7 +644,19 @@ def test_resolve_remote_filename_content_disposition_wins_over_encoded_path() ->
     )
 
 
-def test_resolve_source_to_path_writes_decoded_name_in_workdir(monkeypatch, tmp_path):
+def test_resolve_remote_filename_unusable_segment_uses_custom_fallback() -> None:
+    """A rejected segment falls back to the name the caller supplied."""
+    assert (
+        resolve_remote_filename(
+            AnyHttpUrl("https://example.com/d/a%2Fsecret.pdf"),
+            {},
+            fallback_filename="doc",
+        )
+        == "doc"
+    )
+
+
+def test_resolve_source_to_path_writes_decoded_name_in_workdir(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
     """A decoded URL name is written directly inside the work directory."""
 
     def get_response(*args, **kwargs):
@@ -661,7 +673,9 @@ def test_resolve_source_to_path_writes_decoded_name_in_workdir(monkeypatch, tmp_
 
 
 @pytest.mark.parametrize("name", ["../escape.txt", "..", "sub/escape.txt"])
-def test_resolve_source_to_path_rejects_name_outside_workdir(monkeypatch, tmp_path, name):
+def test_resolve_source_to_path_rejects_name_outside_workdir(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, name: str
+) -> None:
     """A stream name that would leave the work directory is refused before writing."""
     monkeypatch.setattr(
         "docling_core.utils.file.resolve_source_to_stream",

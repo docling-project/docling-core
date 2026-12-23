@@ -2,7 +2,6 @@
 
 import ipaddress
 import logging
-import os
 import re
 import socket
 import tempfile
@@ -130,6 +129,7 @@ def _is_safe_url(url: str) -> bool:
 
 
 def _is_control_character(char: str) -> bool:
+    """Return whether a character is a C0 or C1 control character, or DEL."""
     return ord(char) < 0x20 or 0x7F <= ord(char) <= 0x9F
 
 
@@ -162,8 +162,8 @@ def resolve_remote_filename(
 
     A filename from ``Content-Disposition`` takes precedence. Otherwise the last
     URL path segment is percent-decoded. A segment that is not valid UTF-8 is kept
-    as it is, and one that decodes to a path separator falls back to
-    ``fallback_filename``.
+    as it is. One that decodes to a path separator, or to a name with a control
+    character, falls back to ``fallback_filename``.
 
     Args:
         http_url: The source HTTP URL.
@@ -414,8 +414,9 @@ def _resolve_source_to_path(
     workdir.mkdir(exist_ok=True, parents=True)
 
     # save result to a local file
+    resolved_workdir = workdir.resolve()
     local_path = workdir / doc_stream.name
-    if Path(os.path.abspath(local_path)).parent != Path(os.path.abspath(workdir)):
+    if local_path.resolve().parent != resolved_workdir:
         raise ValueError(f"File name escapes the work directory: {doc_stream.name!r}")
     with local_path.open("wb") as f:
         f.write(doc_stream.stream.read())
