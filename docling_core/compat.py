@@ -194,11 +194,55 @@ def list_projectors() -> list[tuple[int, int]]:
 # ---------------------------------------------------------------------------
 # Projectors — one per schema minor bump within docling-core v2.x
 # ---------------------------------------------------------------------------
-# These cover every schema version step from the current schema (1.12) down
+# These cover every schema version step from the current schema (1.13) down
 # to the oldest v2.x schema (1.5).  Each projector represents the *minimal*
 # structural downgrade that allows an old client's Pydantic model to parse
 # the serialised dict without error.  Full semantic fidelity is not always
 # possible; the goal is a document that validates rather than crashes.
+
+# --- 1.13 → 1.12 ----------------------------------------------------------
+# Schema 1.13 (docling-core v2.110.0):
+#   • TrackSource times are optional: a cue without timing has neither a
+#     start nor an end time (both null).
+#
+# Downgrade strategy:
+#   • Drop every TrackSource without times: 1.12 requires them, and
+#     inventing times would be wrong. The item itself stays, without that
+#     source.
+# ---------------------------------------------------------------------------
+
+
+def _drop_untimed_sources(node: Any) -> Any:
+    """Return *node* without the untimed ``TrackSource`` entries of any ``source`` list, at any depth."""
+    if isinstance(node, dict):
+        return {
+            key: (
+                [
+                    _drop_untimed_sources(s)
+                    for s in value
+                    if not (isinstance(s, dict) and s.get("kind") == "track" and s.get("start_time") is None)
+                ]
+                if key == "source" and isinstance(value, list)
+                else _drop_untimed_sources(value)
+            )
+            for key, value in node.items()
+        }
+    if isinstance(node, list):
+        return [_drop_untimed_sources(value) for value in node]
+    return node
+
+
+@register_projector(from_minor=13, to_minor=12)
+def _project_1_13_to_1_12(data: dict) -> dict:
+    """Downgrade a schema 1.13 document dict to schema 1.12.
+
+    Handles:
+    - Drops each ``TrackSource`` without times (an untimed cue), which 1.12 clients reject. The item stays.
+    """
+    data = _drop_untimed_sources(dict(data))
+    data["version"] = "1.12.0"
+    return data
+
 
 # --- 1.12 → 1.11 ----------------------------------------------------------
 # Schema 1.12 (docling-core v2.108.0):

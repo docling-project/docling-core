@@ -16,27 +16,33 @@ class BaseSource(BaseModel):
 
 
 class TrackSource(BaseSource):
-    """Source metadata for a cue extracted from a media track.
+    """Source metadata for a cue extracted from a media track or a conversation.
 
     A `TrackSource` instance identifies a cue in a media track (audio, video, subtitles, screen-recording captions,
-    etc.). A *cue* here refers to any discrete segment that was pulled out of the original asset, e.g., a subtitle
-    block, an audio clip, or a timed marker in a screen-recording.
+    etc.) or in a conversation. A *cue* here refers to any discrete segment that was pulled out of the original
+    asset, e.g., a subtitle block, an audio clip, a timed marker in a screen-recording, or a turn of a conversation.
+
+    A cue has both a start and an end time, or neither: a cue without timing (``start_time is None``), e.g. of a
+    conversation or of a transcript whose timing is unknown, has no position on the timeline.
     """
 
     model_config = ConfigDict(regex_engine="python-re")
     kind: Annotated[Literal["track"], Field(description="Identifies this type of source.")] = "track"
     start_time: Annotated[
-        float,
+        float | None,
         Field(
             examples=[11.0, 6.5, 5370.0],
-            description="Start time offset of the track cue in seconds",
+            description="Start time offset of the track cue in seconds, or None for a cue without timing",
         ),
     ]
     end_time: Annotated[
-        float,
+        float | None,
         Field(
             examples=[12.0, 8.2, 5370.1],
-            description="End time offset of the track cue in seconds, equal to the start time for an instant",
+            description=(
+                "End time offset of the track cue in seconds, equal to the start time for an instant, "
+                "or None for a cue without timing"
+            ),
         ),
     ]
     identifier: Annotated[
@@ -44,13 +50,18 @@ class TrackSource(BaseSource):
     ] = None
     voice: Annotated[
         str | None,
-        Field(description="The name of the voice in this track (the speaker)", examples=["John", "Mary", "Speaker 1"]),
+        Field(
+            description="The name of the voice in this track (the speaker or role)",
+            examples=["John", "Mary", "Speaker 1", "user"],
+        ),
     ] = None
 
     @model_validator(mode="after")
-    def check_order(self) -> Self:
-        """Ensure the end time is not earlier than the start time: equal times are an instant."""
-        if self.end_time < self.start_time:
+    def check_times(self) -> Self:
+        """Ensure a cue has both times or neither, and does not end before it starts: equal times are an instant."""
+        if (self.start_time is None) != (self.end_time is None):
+            raise ValueError("A track cue must have both a start and an end time, or neither")
+        if self.start_time is not None and self.end_time is not None and self.end_time < self.start_time:
             raise ValueError("End time must not be earlier than start time")
         return self
 
@@ -63,7 +74,7 @@ extracted elements in a document. The `kind` field is used as a discriminator to
 source type at runtime.
 
 Currently supported source types:
-    - `TrackSource`: For elements extracted from media assets (audio, video, subtitles)
+    - `TrackSource`: For elements extracted from media assets (audio, video, subtitles) or conversations
 
 Notes:
     - Additional source types may be added to this union in the future to support other content sources.

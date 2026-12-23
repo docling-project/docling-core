@@ -42,7 +42,7 @@ class DocItemLabel(str, Enum):
     FIELD_HINT = "field_hint"
     MARKER = "marker"
 
-    TRACK = "track"  # time-aligned media transcript, e.g. of an audio or video recording
+    TRACK = "track"  # sequence of cues, e.g. a media transcript or a conversation
 
     def __str__(self):
         """Get string value."""
