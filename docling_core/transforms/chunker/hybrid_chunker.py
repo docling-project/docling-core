@@ -25,7 +25,7 @@ from docling_core.transforms.serializer.base import (
     BaseSerializerProvider,
 )
 from docling_core.transforms.serializer.markdown import MARKDOWN_SEPARATOR_ROW_RE
-from docling_core.types.doc import DoclingDocument, SectionHeaderItem, TableItem, TitleItem
+from docling_core.types.doc import DocItem, DoclingDocument, SectionHeaderItem, TableItem, TitleItem
 
 _SEMCHUNK_AVAILABLE: bool = False
 _SEMCHUNK_IMPORT_ERROR: ImportError | None = None
@@ -215,18 +215,27 @@ class HybridChunker(BaseChunker):
 
         item_texts: list[str] = []
         item_token_counts: list[int] = []
+        # An item can be serialized with others, e.g. a list item with its child blocks: these stay in one unit.
+        units: list[list[DocItem]] = []
+        visited: set[str] = set()
         for doc_item in doc_items:
-            res_text = doc_serializer.serialize(item=doc_item).text
+            if units and doc_item.self_ref in visited:
+                units[-1].append(doc_item)
+                continue
+            units.append([doc_item])
+            res_text = doc_serializer.serialize(item=doc_item, visited=visited).text
+            visited.add(doc_item.self_ref)
             text = res_text if (res_text and not isinstance(doc_item, TitleItem | SectionHeaderItem)) else ""
             item_texts.append(text)
             item_token_counts.append(self.tokenizer.count_tokens(text=text))
+        num_items = len(units)
 
         # token cost of the delimiter between two joined items
         delim_tokens = self._estimate_delimiter_tokens()
 
         def build_window(window_start: int, window_end: int) -> DocChunk:
             meta = DocMeta(
-                doc_items=doc_items[window_start : window_end + 1],
+                doc_items=[item for unit in units[window_start : window_end + 1] for item in unit],
                 headings=doc_chunk.meta.headings,
                 origin=doc_chunk.meta.origin,
             )

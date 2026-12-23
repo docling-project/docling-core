@@ -1,3 +1,4 @@
+import re
 import subprocess
 import sys
 from collections import Counter
@@ -26,7 +27,7 @@ from docling_core.transforms.serializer.markdown import (
     MarkdownParams,
     MarkdownTableSerializer,
 )
-from docling_core.types.doc import DocItemLabel, DoclingDocument, DocumentOrigin, TableItem
+from docling_core.types.doc import DocItemLabel, DoclingDocument, DocumentOrigin, Formatting, TableItem
 from docling_core.types.doc.common.content_layer import ContentLayer
 from docling_core.types.doc.items.table.table_data import TableCell, TableData
 
@@ -1662,6 +1663,49 @@ def test_tall_and_wide_table_chunks_respect_token_limit():
     ]
     for val in sample_values:
         assert val in all_chunk_text, f"Sample cell value {val!r} not found across chunks"
+
+
+def _doc_with_blocks_in_list_items() -> tuple[DoclingDocument, list[str]]:
+    """A document with blocks inside list items, and its texts in reading order."""
+    doc = DoclingDocument(name="list_item_blocks")
+    steps = doc.add_list_group()
+    first = doc.add_list_item("open", enumerated=True, marker="1.", parent=steps)
+    doc.add_heading("requirements", parent=first)
+    doc.add_text(label=DocItemLabel.TEXT, text="rights", parent=first)
+    doc.add_code(text="sudo", parent=first)
+    caption = doc.add_text(label=DocItemLabel.CAPTION, text="dialog", parent=first)
+    doc.add_picture(caption=caption, parent=first)
+    doc.add_text(label=DocItemLabel.TEXT, text="confirm", parent=first)
+    second = doc.add_list_item("", enumerated=True, marker="2.", parent=steps)
+    inline = doc.add_inline_group(parent=second)
+    doc.add_text(label=DocItemLabel.TEXT, text="press", parent=inline)
+    doc.add_text(label=DocItemLabel.TEXT, text="save", parent=inline, formatting=Formatting(bold=True))
+    nested = doc.add_list_group(parent=second)
+    nested_inline = doc.add_inline_group(parent=doc.add_list_item("", parent=nested))
+    doc.add_text(label=DocItemLabel.TEXT, text="or", parent=nested_inline)
+    doc.add_text(label=DocItemLabel.TEXT, text="cancel", parent=nested_inline, formatting=Formatting(bold=True))
+    doc.add_list_item("close", enumerated=True, marker="3.", parent=steps)
+    texts = "open requirements rights sudo dialog confirm press save or cancel close".split()
+    return doc, texts
+
+
+@pytest.mark.parametrize("merge_peers", [True, False])
+@pytest.mark.parametrize("max_tokens", [500, 12])
+def test_list_item_blocks_are_chunked_once_and_in_order(max_tokens: int, merge_peers: bool) -> None:
+    """A list item is serialized with its blocks, which are doc items of the chunk as well."""
+    doc, texts = _doc_with_blocks_in_list_items()
+    tokenizer = _WordCountTokenizer(max_tokens=max_tokens)
+
+    chunks = list(HybridChunker(tokenizer=tokenizer, merge_peers=merge_peers).chunk(dl_doc=doc))
+
+    assert (len(chunks) > 1) == (max_tokens == 12)
+    assert all(chunk.text and tokenizer.count_tokens(chunk.text) <= max_tokens for chunk in chunks)
+    found = re.findall(r"[a-z]+", " ".join(chunk.text for chunk in chunks))
+    assert [word for word in found if word in texts] == texts
+    # The chunk with the text of a block also refers to it.
+    for chunk in chunks:
+        for item in chunk.meta.doc_items:
+            assert getattr(item, "text", "") in chunk.text
 
 
 def test_split_using_plain_text_no_headings_avoids_infinite_recursion():
