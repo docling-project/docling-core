@@ -16,6 +16,7 @@ import yaml
 from PIL import Image as PILImage
 from pydantic import AnyUrl, BaseModel, ValidationError
 
+from docling_core.transforms.chunker.page_chunker import PageChunker
 from docling_core.transforms.serializer.markdown import MarkdownDocSerializer
 from docling_core.types.doc import (
     BoundingBox,
@@ -2792,10 +2793,27 @@ def test_filter_preserves_document_origin():
     doc = _create_doc_for_filtering()
     doc.origin = DocumentOrigin(filename="doc.pdf", mimetype="application/pdf", binary_hash=123)
 
-    filtered = doc.filter(page_nrs={2})
+    filtered = doc.filter(page_nrs={1})
 
     assert filtered.name == doc.name
     assert filtered.origin == doc.origin
+    assert filtered.origin is not doc.origin
+    chunks = list(PageChunker().chunk(dl_doc=filtered))
+    assert chunks
+    assert all(chunk.meta.origin == doc.origin for chunk in chunks)
+    assert DoclingDocument.concatenate([doc]).origin is None
+
+    filtered.origin.filename = "filtered.pdf"
+    assert doc.origin.filename == "doc.pdf"
+
+
+def test_filter_without_document_origin():
+    doc = _create_doc_for_filtering()
+    assert doc.origin is None
+
+    filtered = doc.filter(page_nrs={1})
+
+    assert filtered.origin is None
 
 
 def test_validate_rules():
