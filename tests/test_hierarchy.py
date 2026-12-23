@@ -249,3 +249,22 @@ def test_flatten_keeps_every_inline_group_on_a_heading(simple_doc: DoclingDocume
     assert heading.children == [group.get_ref()]
     assert doc.body.children == [heading.get_ref(), paragraph.get_ref()]
     _validate_doc(doc)
+
+
+def test_hierarchize_keeps_body_content_out_of_a_furniture_title(simple_doc: DoclingDocument) -> None:
+    """A title in the furniture (for example the HTML `<title>`) is not a section of the body."""
+    doc = simple_doc
+    title = doc.add_title(text="Page title", content_layer=ContentLayer.FURNITURE)
+    paragraph = doc.add_text(label=DocItemLabel.TEXT, text="Body text.")
+    heading = doc.add_heading(text="Section", level=1)
+    under = doc.add_text(label=DocItemLabel.TEXT, text="Section text.")
+    footer = doc.add_text(label=DocItemLabel.PAGE_FOOTER, text="Footer", content_layer=ContentLayer.FURNITURE)
+
+    doc._hierarchize()
+
+    _verify_parent_child_relationship(paragraph, doc.body, "Paragraph")
+    _verify_parent_child_relationship(heading, doc.body, "Section")
+    _verify_parent_child_relationship(under, heading, "Section text")
+    # The furniture title is a section of the furniture only.
+    assert title.children == [footer.get_ref()]
+    _validate_doc(doc)

@@ -1434,8 +1434,15 @@ class DoclingDocument(BaseModel):
         An inline group under a text item is inline content of that item. Thus a
         paragraph that is an inline group gets an owner, a text item with no text of
         its own, before it moves under a title or heading.
+
+        A title or heading is a section only for the items of its own content
+        layer: a title in the furniture (for example the HTML `<title>`) does not
+        take the body content under it.
         """
-        section_root_by_level: dict[int, TitleItem | SectionHeaderItem] = {-1: self.body}
+        roots_by_layer: dict[ContentLayer, dict[int, NodeItem]] = {}
+        # A move can put an item before items that were done already (for example
+        # under a furniture title): the traversal that resumes there skips them.
+        done: set[str] = set()
         resume_node: NodeItem | None = self.body
 
         while resume_node:
@@ -1448,6 +1455,8 @@ class DoclingDocument(BaseModel):
                         continue
                     else:
                         resume_node = None
+                elif item.self_ref in done:
+                    continue
 
                 # Skip items that are descendants of FloatingItem containers (tables, pictures, key-values, forms)
                 # These have structural parent-child relationships that must be preserved:
@@ -1467,6 +1476,7 @@ class DoclingDocument(BaseModel):
                 # determine which section root this item should belong to
                 introduced_level = self._get_heading_level(node=item)
                 target_root_level = -1
+                section_root_by_level = roots_by_layer.setdefault(item.content_layer, {-1: self.body})
                 for level in section_root_by_level.keys():
                     if level > target_root_level and (introduced_level is None or level < introduced_level):
                         target_root_level = level
@@ -1492,6 +1502,7 @@ class DoclingDocument(BaseModel):
                     resume_node = item
                     break
 
+                done.add(item.self_ref)
                 if introduced_level is not None:  # i.e. a heading was found
                     # remove shadowed headings
                     keys_to_delete = [k for k in section_root_by_level if k >= introduced_level]
