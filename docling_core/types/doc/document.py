@@ -6481,10 +6481,26 @@ class DoclingDocument(BaseModel):
         self._update_from_index(doc_index)
 
     def filter(self, page_nrs: set[int] | None = None) -> "DoclingDocument":
-        """Create a new document based on the provided filter parameters."""
+        """Create a new document based on the provided filter parameters.
+
+        Args:
+            page_nrs: Page numbers to keep. If None, all pages are kept.
+
+        Returns:
+            A new document that keeps the pages, page numbering, and origin of
+            the source document.
+
+        Raises:
+            ValueError: If `page_nrs` contains page numbers absent from the document.
+
+        Note:
+            A filtered document still describes a single source document, so it keeps
+            that document's origin. `concatenate()` merges several documents and
+            therefore cannot be represented by a single origin.
+        """
         doc_index = DoclingDocument._DocIndex()
         doc_index.index(doc=self, page_nrs=page_nrs)
-        res_doc = DoclingDocument(name=self.name)
+        res_doc = DoclingDocument(name=self.name, origin=copy.deepcopy(self.origin))
         res_doc._update_from_index(doc_index)
         return res_doc
 
