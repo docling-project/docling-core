@@ -11,6 +11,7 @@ from requests import Response, Session
 
 from docling_core.types.doc import DocItemLabel, DoclingDocument, TableData
 from docling_core.types.doc.document import GroupLabel, RichTableCell
+from docling_core.types.io import DocumentStream
 from docling_core.utils.alias import AliasModel
 from docling_core.utils.file import (
     _MAX_REDIRECTS,
@@ -201,6 +202,11 @@ def test_sanitize_filename_paths():
     assert _sanitize_filename("") is None
     assert _sanitize_filename(".") is None
     assert _sanitize_filename("..") is None
+
+    assert _sanitize_filename("bad\x00name.pdf") is None
+    assert _sanitize_filename("a\nb.pdf") is None
+    assert _sanitize_filename("a\x1b[31mb.pdf") is None
+    assert _sanitize_filename("a\x85b.pdf") is None
 
 
 def _make_getaddrinfo(mapping: dict):
@@ -593,3 +599,91 @@ def test_resolve_remote_filename_quoted_parameters(disposition: str, expected: s
         )
         == expected
     )
+
+
+@pytest.mark.parametrize(
+    ("url", "expected"),
+    [
+        ("https://example.com/papers/annual%20report.pdf", "annual report.pdf"),
+        ("https://example.com/d/%E6%96%87%E6%A1%A3.pdf", "文档.pdf"),
+        ("https://example.com/d/100%2525.pdf", "100%25.pdf"),
+        ("https://example.com/d/r%E9sum%E9.pdf", "r%E9sum%E9.pdf"),
+        ("https://example.com/d/r%E8sum%E8.pdf", "r%E8sum%E8.pdf"),
+        ("https://example.com/d/a%0Ab.pdf", "file"),
+        ("https://example.com/d/a%1B%5B31mb.pdf", "file"),
+        ("https://example.com/d/bad%00name.pdf", "file"),
+    ],
+)
+def test_resolve_remote_filename_decodes_url_path(url: str, expected: str) -> None:
+    """A name taken from the URL path is percent-decoded, then sanitized."""
+    assert resolve_remote_filename(AnyHttpUrl(url), {}) == expected
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://example.com/d/a%2F..%2F..%2Fsecret.pdf",
+        "https://example.com/d/%2E%2E%2Fsecret.pdf",
+        "https://example.com/d/%2e%2e%2f%2e%2e%2fpasswd",
+        "https://example.com/d/a%5C..%5Csecret.pdf",
+    ],
+)
+def test_resolve_remote_filename_encoded_separator_falls_back(url: str) -> None:
+    """A URL path segment that decodes to a path separator falls back to the default name."""
+    assert resolve_remote_filename(AnyHttpUrl(url), {}) == "file"
+
+
+def test_resolve_remote_filename_content_disposition_wins_over_encoded_path() -> None:
+    """A Content-Disposition filename takes precedence over the decoded URL path."""
+    assert (
+        resolve_remote_filename(
+            AnyHttpUrl("https://example.com/d/annual%20report.pdf"),
+            {"Content-Disposition": 'attachment; filename="header.pdf"'},
+        )
+        == "header.pdf"
+    )
+
+
+def test_resolve_remote_filename_unusable_segment_uses_custom_fallback() -> None:
+    """A rejected segment falls back to the name the caller supplied."""
+    assert (
+        resolve_remote_filename(
+            AnyHttpUrl("https://example.com/d/a%2Fsecret.pdf"),
+            {},
+            fallback_filename="doc",
+        )
+        == "doc"
+    )
+
+
+def test_resolve_source_to_path_writes_decoded_name_in_workdir(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """A decoded URL name is written directly inside the work directory."""
+
+    def get_response(*args, **kwargs):
+        return _closeable_response(content=b"test content", headers={})
+
+    monkeypatch.setattr("docling_core.utils.file._is_safe_url", lambda url: True)
+    monkeypatch.setattr("requests.Session.get", get_response)
+
+    result_path = resolve_source_to_path("https://example.com/d/annual%20report.pdf", workdir=tmp_path)
+
+    assert result_path.parent == tmp_path
+    assert result_path.name == "annual report.pdf"
+    assert result_path.read_bytes() == b"test content"
+
+
+@pytest.mark.parametrize("name", ["../escape.txt", "..", "sub/escape.txt"])
+def test_resolve_source_to_path_rejects_name_outside_workdir(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, name: str
+) -> None:
+    """A stream name that would leave the work directory is refused before writing."""
+    monkeypatch.setattr(
+        "docling_core.utils.file.resolve_source_to_stream",
+        lambda source, headers=None: DocumentStream(name=name, stream=BytesIO(b"x")),
+    )
+    workdir = tmp_path / "work"
+
+    with pytest.raises(ValueError, match="escapes the work directory"):
+        resolve_source_to_path("https://example.com/file", workdir=workdir)
+
+    assert not (tmp_path / "escape.txt").exists()
