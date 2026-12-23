@@ -5,6 +5,7 @@ import logging
 import re
 import socket
 import tempfile
+from collections.abc import Mapping
 from email.message import Message
 from io import BytesIO
 from pathlib import Path
@@ -139,7 +140,7 @@ def _sanitize_filename(filename: str) -> str | None:
     return basename
 
 
-def _lowercase_headers(headers: dict[str, str]) -> dict[str, str]:
+def _lowercase_headers(headers: Mapping[str, str]) -> dict[str, str]:
     """Return a copy of headers with lowercase field names."""
     return {key.lower(): value for key, value in headers.items()}
 
@@ -149,11 +150,12 @@ def resolve_remote_filename(
     response_headers: dict[str, str],
     fallback_filename: str = "file",
 ) -> str:
-    """Resolves the filename from a remote url and its response headers, matching header names case-insensitively.
+    """Resolves the filename from a remote url and its response headers.
 
     Args:
         http_url: The source HTTP URL.
-        response_headers: Headers received while fetching the remote file.
+        response_headers: Headers received while fetching the remote file. Field
+            names are matched case-insensitively.
         fallback_filename: Filename to use in case none can be determined.
 
     Returns:
