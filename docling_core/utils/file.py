@@ -5,6 +5,7 @@ import logging
 import re
 import socket
 import tempfile
+from collections.abc import Mapping
 from email.message import Message
 from io import BytesIO
 from pathlib import Path
@@ -139,6 +140,11 @@ def _sanitize_filename(filename: str) -> str | None:
     return basename
 
 
+def _lowercase_headers(headers: Mapping[str, str]) -> dict[str, str]:
+    """Return a copy of headers with lowercase field names."""
+    return {key.lower(): value for key, value in headers.items()}
+
+
 def resolve_remote_filename(
     http_url: AnyHttpUrl,
     response_headers: dict[str, str],
@@ -148,14 +154,17 @@ def resolve_remote_filename(
 
     Args:
         http_url: The source HTTP URL.
-        response_headers: Headers received while fetching the remote file.
+        response_headers: Headers received while fetching the remote file. Field
+            names are matched case-insensitively.
         fallback_filename: Filename to use in case none can be determined.
 
     Returns:
         str: The actual filename of the remote url.
     """
     raw_fname = None
-    if cont_disp := response_headers.get("Content-Disposition"):
+    # HTTP field names are case-insensitive (RFC 9110, Section 5.1).
+    lower_headers = _lowercase_headers(response_headers)
+    if cont_disp := lower_headers.get("content-disposition"):
         message = Message()
         message["Content-Disposition"] = cont_disp
         raw_fname = message.get_filename() or None
@@ -268,7 +277,7 @@ def resolve_source_to_stream(
             raise ValueError(f"URL is not allowed: {url_str}")
 
         _headers = headers or {}
-        req_headers = {k.lower(): v for k, v in _headers.items()}
+        req_headers = _lowercase_headers(_headers)
         if "user-agent" not in req_headers:
             try:
                 import importlib.metadata

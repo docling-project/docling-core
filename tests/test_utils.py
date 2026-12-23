@@ -593,3 +593,34 @@ def test_resolve_remote_filename_quoted_parameters(disposition: str, expected: s
         )
         == expected
     )
+
+
+@pytest.mark.parametrize(
+    "header_name",
+    ["content-disposition", "Content-Disposition", "CONTENT-DISPOSITION", "CoNtEnT-DiSpOsItIoN"],
+)
+def test_resolve_remote_filename_ignores_header_name_case(header_name: str) -> None:
+    """Header names are case-insensitive, so any casing resolves the filename."""
+    assert (
+        resolve_remote_filename(
+            AnyHttpUrl("https://example.com/downloads/xyz"),
+            {header_name: 'attachment; filename="report.pdf"'},
+        )
+        == "report.pdf"
+    )
+
+
+def test_resolve_source_filename_from_lowercase_header(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A server sending the header name in lowercase still names the download."""
+
+    def get_response(*args, **kwargs):
+        return _closeable_response(
+            content=b"test content",
+            headers={"content-disposition": 'attachment; filename="report.pdf"'},
+        )
+
+    monkeypatch.setattr("docling_core.utils.file._is_safe_url", lambda url: True)
+    monkeypatch.setattr(Session, "get", get_response)
+
+    doc_stream = resolve_source_to_stream("https://example.com/downloads/xyz")
+    assert doc_stream.name == "report.pdf"
