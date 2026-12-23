@@ -2,6 +2,7 @@
 
 import ipaddress
 import logging
+import os
 import re
 import socket
 import tempfile
@@ -128,12 +129,25 @@ def _is_safe_url(url: str) -> bool:
         return False
 
 
+def _is_control_character(char: str) -> bool:
+    return ord(char) < 0x20 or 0x7F <= ord(char) <= 0x9F
+
+
 def _sanitize_filename(filename: str) -> str | None:
-    """Return a basename-safe filename, or None if no usable basename remains."""
+    """Return a basename-safe filename, or None if no usable basename remains.
+
+    A basename that contains a control character is not usable as a file name
+    and is rejected as well.
+    """
     normalized = filename.replace("\\", "/")
     basename = Path(normalized).name
 
-    if not basename or basename in (".", "..") or "/" in basename or "\x00" in basename:
+    if (
+        not basename
+        or basename in (".", "..")
+        or "/" in basename
+        or any(_is_control_character(char) for char in basename)
+    ):
         return None
 
     return basename
@@ -145,6 +159,11 @@ def resolve_remote_filename(
     fallback_filename: str = "file",
 ) -> str:
     """Resolves the filename from a remote url and its response headers.
+
+    A filename from ``Content-Disposition`` takes precedence. Otherwise the last
+    URL path segment is percent-decoded. A segment that is not valid UTF-8 is kept
+    as it is, and one that decodes to a path separator falls back to
+    ``fallback_filename``.
 
     Args:
         http_url: The source HTTP URL.
@@ -161,8 +180,14 @@ def resolve_remote_filename(
         raw_fname = message.get_filename() or None
 
     if raw_fname is None:
-        # The URL path is percent-encoded; Content-Disposition values are decoded by get_filename().
-        raw_fname = unquote(Path(http_url.path or "").name) or fallback_filename
+        # URL path segments arrive percent-encoded; Content-Disposition values are decoded by get_filename() above.
+        segment = Path(http_url.path or "").name
+        try:
+            raw_fname = unquote(segment, errors="strict") or fallback_filename
+        except UnicodeDecodeError:
+            raw_fname = segment or fallback_filename
+        if "/" in raw_fname or "\\" in raw_fname:
+            raw_fname = fallback_filename
 
     if fname := _sanitize_filename(raw_fname):
         return fname
@@ -390,6 +415,8 @@ def _resolve_source_to_path(
 
     # save result to a local file
     local_path = workdir / doc_stream.name
+    if Path(os.path.abspath(local_path)).parent != Path(os.path.abspath(workdir)):
+        raise ValueError(f"File name escapes the work directory: {doc_stream.name!r}")
     with local_path.open("wb") as f:
         f.write(doc_stream.stream.read())
 
