@@ -6084,17 +6084,19 @@ class DoclingDocument(BaseModel):
 
         Returns:
             A new document that keeps the pages, page numbering, and origin of
-            the source document. Unlike ``concatenate()``, which combines
-            multiple documents under one result and cannot represent a single
-            origin, a filtered document still describes a single source
-            document and preserves its origin.
+            the source document.
+
+        Raises:
+            ValueError: If `page_nrs` contains page numbers absent from the document.
+
+        Note:
+            A filtered document still describes a single source document, so it keeps
+            that document's origin. `concatenate()` merges several documents and
+            therefore cannot be represented by a single origin.
         """
         doc_index = DoclingDocument._DocIndex()
         doc_index.index(doc=self, page_nrs=page_nrs)
-        res_doc = DoclingDocument(
-            name=self.name,
-            origin=self.origin.model_copy(deep=True) if self.origin is not None else None,
-        )
+        res_doc = DoclingDocument(name=self.name, origin=copy.deepcopy(self.origin))
         res_doc._update_from_index(doc_index)
         return res_doc
 
