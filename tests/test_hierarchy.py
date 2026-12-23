@@ -5,7 +5,15 @@ import pytest
 from pydantic import ValidationError
 
 from docling_core.transforms.serializer.doclang import DocLangDocSerializer, DocLangParams
-from docling_core.types.doc import ContentLayer, DocItemLabel, DoclingDocument, GroupLabel, RichTableCell, TableData
+from docling_core.types.doc import (
+    ContentLayer,
+    DocItemLabel,
+    DoclingDocument,
+    Formatting,
+    GroupLabel,
+    RichTableCell,
+    TableData,
+)
 from tests.test_serialization import verify
 from tests.test_serialization_doclang import _verify_doc
 
@@ -177,4 +185,67 @@ def test_flatten_keeps_the_notes_of_a_heading(simple_doc: DoclingDocument) -> No
     _verify_parent_child_relationship(comments, heading, "Comment group")
     assert doc.body.children == [heading.get_ref(), paragraph.get_ref()]
     _verify_parent_child_relationship(paragraph, doc.body, "Paragraph")
+    _validate_doc(doc)
+
+
+def _serialize_doclang(doc: DoclingDocument) -> str:
+    return DocLangDocSerializer(doc=doc, params=DocLangParams(include_version=False)).serialize().text
+
+
+def _heading_and_rich_paragraph(doc: DoclingDocument):
+    heading = doc.add_heading(text="Head", level=1)
+    paragraph = doc.add_inline_group()
+    doc.add_text(label=DocItemLabel.TEXT, text="Hello ", parent=paragraph)
+    doc.add_text(label=DocItemLabel.TEXT, text="world", parent=paragraph, formatting=Formatting(bold=True))
+    doc.add_text(label=DocItemLabel.TEXT, text=".", parent=paragraph)
+    return heading, paragraph
+
+
+def test_hierarchize_keeps_a_rich_paragraph_out_of_the_heading_text(simple_doc: DoclingDocument) -> None:
+    """An inline group under a heading is heading text, so a paragraph gets an owner."""
+    doc = simple_doc
+    heading, paragraph = _heading_and_rich_paragraph(doc)
+    flat = _serialize_doclang(doc)
+
+    doc._hierarchize()
+
+    assert heading.text == "Head"
+    assert len(heading.children) == 1
+    owner = heading.children[0].resolve(doc=doc)
+    assert owner.label == DocItemLabel.TEXT
+    assert owner.text == ""
+    assert owner.children == [paragraph.get_ref()]
+    _verify_parent_child_relationship(paragraph, owner, "Paragraph")
+    assert "<heading level=" in flat
+    assert _serialize_doclang(doc) == flat
+    assert "<text>Hello <bold>world</bold>.</text>" in flat
+    _validate_doc(doc)
+
+
+def test_flatten_undoes_hierarchize_for_a_rich_paragraph(simple_doc: DoclingDocument) -> None:
+    """The owner of a paragraph is removed again, so the flat document is the original."""
+    doc = simple_doc
+    heading, paragraph = _heading_and_rich_paragraph(doc)
+    before = doc.export_to_dict()
+
+    doc._hierarchize()
+    doc._flatten()
+    doc._normalize_references()
+
+    assert doc.export_to_dict() == before
+    assert doc.body.children == [heading.get_ref(), paragraph.get_ref()]
+
+
+def test_flatten_keeps_every_inline_group_on_a_heading(simple_doc: DoclingDocument) -> None:
+    """Each inline group under a heading is text of the heading, not only a leading one."""
+    doc = simple_doc
+    heading = doc.add_heading(text="Head", level=1)
+    group = doc.add_inline_group(parent=heading)
+    doc.add_text(label=DocItemLabel.TEXT, text="more", parent=group, formatting=Formatting(italic=True))
+    paragraph = doc.add_text(label=DocItemLabel.TEXT, text="Paragraph", parent=heading)
+
+    doc._flatten()
+
+    assert heading.children == [group.get_ref()]
+    assert doc.body.children == [heading.get_ref(), paragraph.get_ref()]
     _validate_doc(doc)
