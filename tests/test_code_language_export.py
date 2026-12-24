@@ -4,9 +4,10 @@
 """Code block exports retain stored language labels without changing inline code."""
 
 import pytest
+from pydantic import ValidationError
 
 from docling_core.transforms.serializer.markdown import MarkdownDocSerializer, MarkdownParams
-from docling_core.types.doc import CodeLanguageLabel, DocItemLabel, DoclingDocument
+from docling_core.types.doc import CodeLanguageLabel, ContentLayer, DocItemLabel, DoclingDocument
 
 
 @pytest.mark.parametrize(
@@ -49,3 +50,52 @@ def test_language_label_does_not_turn_inline_code_into_a_block() -> None:
         MarkdownDocSerializer(doc=doc, params=MarkdownParams(format_code_blocks=False)).serialize().text
         == "Run print(1)"
     )
+
+
+def test_add_code_coerces_language_value_string() -> None:
+    doc = DoclingDocument(name="code-language")
+    item = doc.add_code(text="print(1)", code_language="Python")  # type: ignore[arg-type]
+    assert item.code_language is CodeLanguageLabel.PYTHON
+    assert doc.export_to_markdown() == "```python\nprint(1)\n```"
+
+
+def test_add_code_coerces_content_layer_value_string() -> None:
+    doc = DoclingDocument(name="code-language")
+    item = doc.add_code(text="print(1)", content_layer="furniture")  # type: ignore[arg-type]
+    assert item.content_layer is ContentLayer.FURNITURE
+
+
+def test_add_code_defaults() -> None:
+    doc = DoclingDocument(name="code-language")
+    item = doc.add_code(text="print(1)")
+    assert item.code_language is CodeLanguageLabel.UNKNOWN
+    assert item.content_layer is ContentLayer.BODY
+
+
+def test_add_code_rejects_invalid_language_at_add_time() -> None:
+    doc = DoclingDocument(name="code-language")
+    with pytest.raises(ValidationError):
+        doc.add_code(text="print(1)", code_language="CoffeeScript")  # type: ignore[arg-type]
+    assert doc.texts == []
+    assert doc.body.children == []
+
+
+def test_insert_code_coerces_language_and_content_layer_value_strings() -> None:
+    doc = DoclingDocument(name="code-language")
+    sibling = doc.add_text(label=DocItemLabel.TEXT, text="before")
+    item = doc.insert_code(
+        sibling=sibling,
+        text="print(1)",
+        code_language="Python",  # type: ignore[arg-type]
+        content_layer="furniture",  # type: ignore[arg-type]
+    )
+    assert item.code_language is CodeLanguageLabel.PYTHON
+    assert item.content_layer is ContentLayer.FURNITURE
+
+
+def test_insert_code_rejects_invalid_language_at_insert_time() -> None:
+    doc = DoclingDocument(name="code-language")
+    sibling = doc.add_text(label=DocItemLabel.TEXT, text="before")
+    with pytest.raises(ValidationError):
+        doc.insert_code(sibling=sibling, text="print(1)", code_language="CoffeeScript")  # type: ignore[arg-type]
+    assert len(doc.texts) == 1

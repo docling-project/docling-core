@@ -2078,7 +2078,7 @@ class DoclingDocument(BaseModel):
         hyperlink: AnyUrl | Path | None = None,
         *,
         source: SourceType | None = None,
-    ):
+    ) -> CodeItem:
         """add_code.
 
         :param text: str:
@@ -2097,6 +2097,11 @@ class DoclingDocument(BaseModel):
 
         text_index = len(self.texts)
         cref = f"#/texts/{text_index}"
+        code_kwargs: dict[str, Any] = {}
+        if code_language is not None:
+            code_kwargs["code_language"] = code_language
+        if content_layer is not None:
+            code_kwargs["content_layer"] = content_layer
         code_item = CodeItem(
             text=text,
             orig=orig,
@@ -2104,12 +2109,8 @@ class DoclingDocument(BaseModel):
             parent=parent.get_ref(),
             formatting=formatting,
             hyperlink=hyperlink,
+            **code_kwargs,
         )
-
-        if code_language:
-            code_item.code_language = code_language
-        if content_layer:
-            code_item.content_layer = content_layer
         if prov:
             code_item.prov.append(prov)
         if source is not None:
@@ -3124,6 +3125,11 @@ class DoclingDocument(BaseModel):
         if not orig:
             orig = text
 
+        code_kwargs: dict[str, Any] = {}
+        if code_language is not None:
+            code_kwargs["code_language"] = code_language
+        if content_layer is not None:
+            code_kwargs["content_layer"] = content_layer
         code_item = CodeItem(
             text=text,
             orig=orig,
@@ -3131,12 +3137,8 @@ class DoclingDocument(BaseModel):
             parent=parent_ref,
             formatting=formatting,
             hyperlink=hyperlink,
+            **code_kwargs,
         )
-
-        if code_language:
-            code_item.code_language = code_language
-        if content_layer:
-            code_item.content_layer = content_layer
         if prov:
             code_item.prov.append(prov)
         if caption:
