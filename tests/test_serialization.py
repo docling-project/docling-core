@@ -1246,6 +1246,66 @@ def test_md_pipe_in_table():
     assert ser == "| Fruits &#124; Veggies   |\n|-------------------------|"
 
 
+def test_md_html_escaped_in_plain_table_cells():
+    """escape_html must reach plain table cell text, as it does for text items."""
+    doc = DoclingDocument(name="html_in_table")
+    doc.add_text(label=DocItemLabel.TEXT, text="a<b & c")
+    table = doc.add_table(data=TableData(num_rows=2, num_cols=1))
+    doc.add_table_cell(
+        table,
+        TableCell(
+            start_row_offset_idx=0,
+            end_row_offset_idx=1,
+            start_col_offset_idx=0,
+            end_col_offset_idx=1,
+            text="Expr <x>",
+            column_header=True,
+        ),
+    )
+    doc.add_table_cell(
+        table,
+        TableCell(
+            start_row_offset_idx=1,
+            end_row_offset_idx=2,
+            start_col_offset_idx=0,
+            end_col_offset_idx=1,
+            text="alert & co",
+        ),
+    )
+
+    md = doc.export_to_markdown()
+    assert "a&lt;b &amp; c" in md
+    assert "| Expr &lt;x&gt;" in md
+    assert "| alert &amp; co" in md
+    assert "<x>" not in md
+
+    raw = doc.export_to_markdown(escape_html=False)
+    assert "a<b & c" in raw
+    assert "| Expr <x>" in raw
+    assert "| alert & co" in raw
+
+
+def test_md_rich_table_cell_html_escaped_once():
+    """A rich table cell is already escaped by the text serializer; do not escape it twice."""
+    doc = DoclingDocument(name="rich_html_in_table")
+    table = doc.add_table(data=TableData(num_rows=1, num_cols=1))
+    text_item = doc.add_text(label=DocItemLabel.TEXT, text="a<b", parent=table)
+    doc.add_table_cell(
+        table,
+        RichTableCell(
+            start_row_offset_idx=0,
+            end_row_offset_idx=1,
+            start_col_offset_idx=0,
+            end_col_offset_idx=1,
+            ref=text_item.get_ref(),
+        ),
+    )
+
+    md = doc.export_to_markdown()
+    assert "a&lt;b" in md
+    assert "&amp;lt;" not in md
+
+
 def test_md_heading_in_rich_table_cell_renders_as_plain_text():
     """Test headings inside RichTableCell must not emit `#` markers.
 
