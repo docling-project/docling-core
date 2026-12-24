@@ -925,6 +925,10 @@ class MarkdownTableSerializer(BaseTableSerializer):
                         cell_text = rich_texts[key]
                     else:
                         cell_text = col.text or ""
+                        if params.escape_html:
+                            # Text items get their HTML escaped by the text serializer;
+                            # plain cell text has to match it, or a cell keeps raw tags.
+                            cell_text = html.escape(cell_text, quote=False)
                     # Newlines and pipes must be escaped in every cell so the
                     # markdown table stays valid.
                     rendered_row.append(cell_text.replace("\n", " ").replace("|", "&#124;"))
