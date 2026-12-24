@@ -786,6 +786,9 @@ class WebVTTFile(BaseModel):
         Returns:
             The parsed WebVTT file.
         """
+        # The file may start with a U+FEFF byte order mark before the signature
+        raw = raw.removeprefix("\ufeff")
+
         # Normalize newlines to LF
         raw = raw.replace("\r\n", "\n").replace("\r", "\n")
 

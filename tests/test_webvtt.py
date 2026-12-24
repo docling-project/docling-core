@@ -280,6 +280,14 @@ def test_webvtt_parse_cr_separator() -> None:
     assert component.text == "Hello world"
 
 
+def test_webvtt_parse_byte_order_mark() -> None:
+    """WebVTTFile.parse must accept the optional U+FEFF byte order mark before the signature."""
+    vtt = WebVTTFile.parse("\ufeffWEBVTT\n\n00:00:00.000 --> 00:00:01.000\nHello world\n")
+    assert vtt.title is None
+    assert len(vtt) == 1
+    assert str(vtt[0]) == "00:00:00.000 --> 00:00:01.000\nHello world\n"
+
+
 def test_webvtt_parse_whitespace_only_line() -> None:
     """A line holding only whitespace is cue text unless the next cue starts right after it."""
     # YouTube auto-generated captions start each cue payload with a line holding a single space.
