@@ -1428,6 +1428,143 @@ def test_md_compact_table():
     assert len(compact_result) < len(padded_table)
 
 
+def _document_index_doc(rows: list[list[TableCell]], label: DocItemLabel = DocItemLabel.DOCUMENT_INDEX):
+    doc = DoclingDocument(name="")
+    cells = [cell for row in rows for cell in row]
+    num_cols = max(cell.end_col_offset_idx for cell in cells)
+    doc.add_table(data=TableData(num_rows=len(rows), num_cols=num_cols, table_cells=cells), label=label)
+    return doc
+
+
+def _toc_rows() -> list[list[TableCell]]:
+    title = _cell("Contents", 0, 0)
+    title.end_col_offset_idx = title.col_span = 3
+    intro = _cell("1. Introduction", 1, 0)
+    intro.end_col_offset_idx = intro.col_span = 2
+    return [
+        [title],
+        [intro, _cell("...... 3", 1, 2)],
+        [_cell("1.1", 2, 0), _cell("Scope", 2, 1), _cell("...... 4", 2, 2)],
+    ]
+
+
+def test_md_document_index_is_a_table_by_default():
+    doc = _document_index_doc(_toc_rows())
+    assert doc.export_to_markdown() == _document_index_doc(_toc_rows(), DocItemLabel.TABLE).export_to_markdown()
+    assert doc.export_to_markdown().startswith("| Contents")
+
+
+def test_md_document_index_as_list(tmp_path: Path):
+    doc = _document_index_doc(_toc_rows())
+    expected = "- Contents\n- 1\\. Introduction ...... 3\n- 1.1 Scope ...... 4"
+
+    assert doc.export_to_markdown(document_index_as_list=True) == expected
+    assert MarkdownDocSerializer(doc=doc).serialize(document_index_as_list=True).text == expected
+    doc.save_as_markdown(tmp_path / "toc.md", document_index_as_list=True)
+    assert (tmp_path / "toc.md").read_text(encoding="utf-8") == expected
+
+    # The entry number is part of the text, it does not open a nested ordered list.
+    html = _md_as_html(expected)
+    assert html.count("<li>") == 3
+    assert "<ol" not in html
+    assert "<li>1. Introduction ...... 3</li>" in html
+
+
+def test_md_document_index_as_list_keeps_regular_tables():
+    doc = _document_index_doc(_toc_rows(), DocItemLabel.TABLE)
+    assert doc.export_to_markdown(document_index_as_list=True) == doc.export_to_markdown()
+
+
+def test_md_document_index_as_list_cell_text():
+    spanning = _cell("Part I", 0, 0, row_span=2)
+    rows = [
+        [spanning, _cell("snake_case & more", 0, 1)],
+        [_cell("wrapped\ntitle | 5", 1, 1)],
+        [_cell("", 2, 0), _cell(" ", 2, 1)],
+        [_cell("-----", 3, 0), _cell("", 3, 1)],
+        [_cell("2)", 4, 0), _cell("Usage", 4, 1)],
+    ]
+    doc = _document_index_doc(rows)
+    actual = doc.export_to_markdown(document_index_as_list=True)
+    assert actual == (
+        "- Part I snake\\_case &amp; more\n"  # spanning cell only in its first row, regular escaping
+        "- wrapped title | 5\n"  # one line per entry, no table escaping of the pipe
+        "- \\-----\n"  # the row without text is dropped, the dashes are no thematic break
+        "- 2\\) Usage"
+    )
+    unescaped = doc.export_to_markdown(document_index_as_list=True, escape_html=False, escape_underscores=False)
+    assert unescaped.splitlines()[0] == "- Part I snake_case & more"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "1. Intro",
+        "2)",
+        "- Intro",
+        "+ Intro",
+        "* * *",
+        "---",
+        "# Intro",
+        "> 95% coverage",
+        ">95% coverage",
+        "___",
+        "_ _ _",
+        "~~~ Part I ~~~",
+        "```",
+        "```text",
+        "[1]: Introduction",
+    ],
+)
+@pytest.mark.parametrize("escape", [True, False])
+def test_md_document_index_as_list_shows_block_syntax_as_text(text: str, escape: bool):
+    doc = _document_index_doc([[_cell(text, 0, 0)], [_cell("Next", 1, 0)]])
+    md = doc.export_to_markdown(document_index_as_list=True, escape_html=escape, escape_underscores=escape)
+    assert _md_as_html(md) == f"<ul><li>{text.replace('>', '&gt;')}</li><li>Next</li></ul>"
+
+
+@pytest.mark.parametrize("text", ["1.1 Scope", "-5 degrees", "#hashtag", "[1] Intro", "**bold**", "``` x ``` 3"])
+def test_md_document_index_as_list_adds_no_needless_escapes(text: str):
+    doc = _document_index_doc([[_cell(text, 0, 0)]])
+    assert doc.export_to_markdown(document_index_as_list=True) == f"- {text}"
+
+
+def test_md_document_index_as_list_keeps_overlapping_cells():
+    title = _cell("Part I", 0, 0)
+    title.end_col_offset_idx = title.col_span = 2
+    doc = _document_index_doc([[title, _cell("1.", 0, 0)]])
+    assert doc.export_to_markdown(document_index_as_list=True) == "- 1\\. Part I"
+
+
+def test_md_document_index_as_list_without_text():
+    doc = _document_index_doc([[_cell("", 0, 0), _cell("", 0, 1)]])
+    assert doc.export_to_markdown(document_index_as_list=True) == ""
+
+
+def test_md_document_index_as_list_rich_cell_caption_and_footnote():
+    doc = DoclingDocument(name="")
+    table = doc.add_table(
+        data=TableData(num_rows=1, num_cols=2),
+        label=DocItemLabel.DOCUMENT_INDEX,
+        caption=doc.add_text(label=DocItemLabel.CAPTION, text="Table of contents"),
+    )
+    title = doc.add_text(label=DocItemLabel.TEXT, text="Introduction", formatting=Formatting(bold=True), parent=table)
+    rich = RichTableCell(**_cell("Introduction", 0, 0).model_dump(), ref=title.get_ref())
+    doc.add_table_cell(table_item=table, cell=rich)
+    doc.add_table_cell(table_item=table, cell=_cell("3", 0, 1))
+    footnote = doc.add_text(label=DocItemLabel.FOOTNOTE, text="Draft", parent=table)
+    table.footnotes.append(footnote.get_ref())
+
+    actual = doc.export_to_markdown(document_index_as_list=True)
+    assert actual == "Table of contents\n\n- **Introduction** 3\n\nDraft"
+
+
+def test_plain_text_document_index_as_list_has_no_escapes():
+    doc = _document_index_doc(_toc_rows())
+    actual = PlainTextDocSerializer(doc=doc, params=PlainTextParams(document_index_as_list=True)).serialize().text
+    assert actual == "- Contents\n- 1. Introduction ...... 3\n- 1.1 Scope ...... 4"
+
+
 def test_md_numeric_precision_preserved():
     """Test that numeric values in tables preserve their full precision.
 

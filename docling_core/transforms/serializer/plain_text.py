@@ -6,10 +6,11 @@ from typing import Any, Union
 from pydantic import AnyUrl
 from typing_extensions import override
 
-from docling_core.transforms.serializer.base import BaseTextSerializer
+from docling_core.transforms.serializer.base import BaseTableSerializer, BaseTextSerializer
 from docling_core.transforms.serializer.markdown import (
     MarkdownDocSerializer,
     MarkdownParams,
+    MarkdownTableSerializer,
     MarkdownTextSerializer,
 )
 from docling_core.types.doc.document import (
@@ -59,6 +60,15 @@ class PlainTextTextSerializer(MarkdownTextSerializer):
         return text
 
 
+class PlainTextTableSerializer(MarkdownTableSerializer):
+    """Table serializer that emits document index entries without Markdown escapes."""
+
+    @staticmethod
+    @override
+    def _escape_list_item_start(text: str) -> str:
+        return text
+
+
 class PlainTextDocSerializer(MarkdownDocSerializer):
     """Document serializer that produces clean plain text.
 
@@ -69,6 +79,7 @@ class PlainTextDocSerializer(MarkdownDocSerializer):
     """
 
     text_serializer: BaseTextSerializer = PlainTextTextSerializer()
+    table_serializer: BaseTableSerializer = PlainTextTableSerializer()
     params: PlainTextParams = PlainTextParams()
 
     @override
