@@ -378,6 +378,23 @@ def _text_item_hyperlink_uri(item: DocItem) -> str | None:
     return None
 
 
+def _has_linked_run(*, group: InlineGroup, doc: DoclingDocument) -> bool:
+    """True when a run of ``group``, also in a nested group, is written as a linked ``<text>``.
+
+    A virtual text holds only raw text and inline elements. A ``<text>`` there reads as a
+    block of its own, so the runs of a list item with a link need their ``<text>`` wrapper,
+    as a paragraph has.
+    """
+    for ref in group.children:
+        child = ref.resolve(doc)
+        if isinstance(child, InlineGroup):
+            if _has_linked_run(group=child, doc=doc):
+                return True
+        elif isinstance(child, DocItem) and _text_item_hyperlink_uri(child) is not None:
+            return True
+    return False
+
+
 def _shared_href(*, group: InlineGroup, doc: DoclingDocument) -> str | None:
     """Return the link shared by all runs of ``group``, if its enclosing element can carry it.
 
@@ -2013,7 +2030,11 @@ class DocLangInlineSerializer(BaseInlineSerializer):
         if parent_item is None:
             should_wrap = True
         elif isinstance(parent_item, ListItem):
-            should_wrap = not params.use_virtual_text or _list_item_has_segment_siblings(item=parent_item, doc=doc)
+            should_wrap = (
+                not params.use_virtual_text
+                or _list_item_has_segment_siblings(item=parent_item, doc=doc)
+                or _has_linked_run(group=item, doc=doc)
+            )
         elif isinstance(parent_item, TextItem):
             # The text serializer nests only the first child group in the parent item. A later
             # group has no host element and needs its own <text> wrapper, unless the parent has
