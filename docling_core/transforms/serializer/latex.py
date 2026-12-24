@@ -172,6 +172,18 @@ def _escape_latex(text: str) -> str:
     return "".join(res)
 
 
+def _to_tabular_cell(text: str) -> str:
+    """Make serialized rich content fit in a ``tabular`` cell, which is emitted on one line.
+
+    A comment would swallow the cells that follow it, and a cell cannot hold a float:
+    comment lines and ``figure`` / ``table`` wrappers are dropped, and a caption becomes a group.
+    """
+    text = re.sub(r"^[ \t]*%.*", "", text, flags=re.MULTILINE)
+    text = re.sub(r"\\begin\{(?:figure|table)\}\[h\]|\\end\{(?:figure|table)\}", "", text)
+    text = text.replace(r"\caption{", "{")
+    return text.strip()
+
+
 class LaTeXTextSerializer(BaseModel, BaseTextSerializer):
     """LaTeX-specific text item serializer."""
 
@@ -436,7 +448,8 @@ class LaTeXTableSerializer(BaseTableSerializer):
                     if isinstance(cell, RichTableCell):
                         key = (cell.start_row_offset_idx, cell.start_col_offset_idx)
                         if key not in rich_texts:
-                            rich_texts[key] = doc_serializer.serialize(item=cell.ref.resolve(doc=doc), **kwargs).text
+                            rich_res = doc_serializer.serialize(item=cell.ref.resolve(doc=doc), **kwargs)
+                            rich_texts[key] = _to_tabular_cell(rich_res.text)
                         cell_text = rich_texts[key]
                     else:
                         cell_text = _escape_latex(cell.text) if params.escape_latex else cell.text

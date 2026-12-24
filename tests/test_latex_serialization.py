@@ -33,6 +33,7 @@ from docling_core.types.doc.document import (
     PictureClassificationPrediction,
     PictureMeta,
     PictureTabularChartData,
+    RichTableCell,
     SummaryMetaField,
     TableData,
     TabularChartMetaField,
@@ -658,3 +659,79 @@ def test_latex_rich_heading_keeps_inline_content_before_body(level: int | None, 
     assert result.count("Heading eq") == 1
     assert result.count("Body under it.") == 1
     assert result.index(expected_heading) < result.index("Body under it.")
+
+
+def test_latex_rich_cell_with_floats_keeps_the_rest_of_the_row() -> None:
+    """A float or a comment in a rich cell must not comment out the cells after it."""
+    doc = DoclingDocument(name="rich cells")
+    table = doc.add_table(data=TableData(num_rows=2, num_cols=2))
+    picture = doc.add_picture(parent=table)
+    nested = doc.add_table(
+        data=TableData(
+            num_rows=1,
+            num_cols=1,
+            table_cells=[
+                TableCell(
+                    text="50%",
+                    start_row_offset_idx=0,
+                    end_row_offset_idx=1,
+                    start_col_offset_idx=0,
+                    end_col_offset_idx=1,
+                )
+            ],
+        ),
+        parent=table,
+    )
+    nested.captions.append(doc.add_text(label=DocItemLabel.CAPTION, text="rates", parent=table).get_ref())
+    for row, item in enumerate([picture, nested]):
+        doc.add_table_cell(
+            table_item=table,
+            cell=RichTableCell(
+                ref=item.get_ref(),
+                text="",
+                start_row_offset_idx=row,
+                end_row_offset_idx=row + 1,
+                start_col_offset_idx=0,
+                end_col_offset_idx=1,
+            ),
+        )
+        doc.add_table_cell(
+            table_item=table,
+            cell=TableCell(
+                text=f"after {row}",
+                start_row_offset_idx=row,
+                end_row_offset_idx=row + 1,
+                start_col_offset_idx=1,
+                end_col_offset_idx=2,
+            ),
+        )
+
+    result = LaTeXDocSerializer(doc=doc).serialize(item=table).text
+
+    assert result.count(r"\begin{table}") == 1
+    assert r"\begin{figure}" not in result
+    assert "% image" not in result
+    assert r"\caption" not in result
+    assert r" & after 0 \\ \hline" in result
+    assert r"{rates} \begin{tabular}{|l|}" in result
+    assert r"50\% \\ \hline" in result
+    assert r" & after 1 \\ \hline" in result
+
+
+def test_latex_rich_cell_keeps_percent_sign_in_code() -> None:
+    """Only comment lines are dropped from a rich cell, not a ``%`` in its content."""
+    doc = DoclingDocument(name="rich code cell")
+    table = doc.add_table(data=TableData(num_rows=1, num_cols=1))
+    doc.add_table_cell(
+        table_item=table,
+        cell=RichTableCell(
+            ref=doc.add_code(text="x = 5 % 2", parent=table).get_ref(),
+            text="",
+            start_row_offset_idx=0,
+            end_row_offset_idx=1,
+            start_col_offset_idx=0,
+            end_col_offset_idx=1,
+        ),
+    )
+
+    assert "x = 5 % 2" in LaTeXDocSerializer(doc=doc).serialize(item=table).text
