@@ -89,6 +89,17 @@ _logger = logging.getLogger(__name__)
 MARKDOWN_SEPARATOR_ROW_RE: re.Pattern[str] = re.compile(r"^\|(\s*:?-+:?\s*\|)+\s*$")
 """Matches a Markdown table separator row, e.g. ``| - | :---: | --: |``."""
 
+_MD_BLOCK_START_RE: re.Pattern[str] = re.compile(
+    r"^(?="
+    r">"  # block quote
+    r"|[-+*#]+(?:\s|$)"  # bullet, heading or thematic break
+    r"|(?:_\s*){3,}$"  # thematic break
+    r"|~{3}|`{3,}[^`]*$"  # code fence, but not a code span
+    r"|\[[^\]]+\]:"  # link reference definition
+    r")"
+)
+"""Matches the start of a line that Markdown reads as block syntax, except for ordered list markers."""
+
 
 def _cell_content_has_table(item: NodeItem, doc: DoclingDocument) -> bool:
     """Return True if *item* is, or has a descendant that is, a TableItem."""
@@ -879,9 +890,13 @@ class MarkdownTableSerializer(BaseTableSerializer):
 
     @staticmethod
     def _escape_list_item_start(text: str) -> str:
-        r"""Escape a leading block marker, so that ``1. Intro`` does not open a nested list."""
+        r"""Escape leading block syntax, so that a list item shows its text as it is.
+
+        Otherwise ``1. Intro`` would open a nested list, ``>95%`` a block quote and ``~~~`` a code block, and
+        ``[1]: Intro`` would vanish as a link reference definition.
+        """
         text = re.sub(r"^(\d{1,9})([.)])(?=\s|$)", r"\1\\\2", text)
-        return re.sub(r"^([-+*#>]+(?:\s|$))", r"\\\1", text)
+        return _MD_BLOCK_START_RE.sub(r"\\", text)
 
     def _serialize_document_index(
         self,
@@ -905,14 +920,15 @@ class MarkdownTableSerializer(BaseTableSerializer):
             The Markdown bullet list, or an empty string if the table has no text.
         """
         lines: list[str] = []
-        seen_origins: set[tuple[int, int]] = set()
+        # `grid` repeats the same cell object in every slot it covers. Overlapping cells can share a
+        # start position, so the position does not identify a cell.
+        seen_cells: set[int] = set()
         for row in item.data.grid:
             cell_texts: list[str] = []
             for cell in row:
-                origin = (cell.start_row_offset_idx, cell.start_col_offset_idx)
-                if origin in seen_origins:
+                if id(cell) in seen_cells:
                     continue
-                seen_origins.add(origin)
+                seen_cells.add(id(cell))
                 if isinstance(cell, RichTableCell):
                     inner_kwargs = {**kwargs, "_nested_in_table": True, "in_table_cell": True}
                     text = doc_serializer.serialize(item=cell.ref.resolve(doc=doc), **inner_kwargs).text

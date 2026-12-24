@@ -1496,6 +1496,46 @@ def test_md_document_index_as_list_cell_text():
     assert unescaped.splitlines()[0] == "- Part I snake_case & more"
 
 
+@pytest.mark.parametrize(
+    "text",
+    [
+        "1. Intro",
+        "2)",
+        "- Intro",
+        "+ Intro",
+        "* * *",
+        "---",
+        "# Intro",
+        "> 95% coverage",
+        ">95% coverage",
+        "___",
+        "_ _ _",
+        "~~~ Part I ~~~",
+        "```",
+        "```text",
+        "[1]: Introduction",
+    ],
+)
+@pytest.mark.parametrize("escape", [True, False])
+def test_md_document_index_as_list_shows_block_syntax_as_text(text: str, escape: bool):
+    doc = _document_index_doc([[_cell(text, 0, 0)], [_cell("Next", 1, 0)]])
+    md = doc.export_to_markdown(document_index_as_list=True, escape_html=escape, escape_underscores=escape)
+    assert _md_as_html(md) == f"<ul><li>{text.replace('>', '&gt;')}</li><li>Next</li></ul>"
+
+
+@pytest.mark.parametrize("text", ["1.1 Scope", "-5 degrees", "#hashtag", "[1] Intro", "**bold**", "``` x ``` 3"])
+def test_md_document_index_as_list_adds_no_needless_escapes(text: str):
+    doc = _document_index_doc([[_cell(text, 0, 0)]])
+    assert doc.export_to_markdown(document_index_as_list=True) == f"- {text}"
+
+
+def test_md_document_index_as_list_keeps_overlapping_cells():
+    title = _cell("Part I", 0, 0)
+    title.end_col_offset_idx = title.col_span = 2
+    doc = _document_index_doc([[title, _cell("1.", 0, 0)]])
+    assert doc.export_to_markdown(document_index_as_list=True) == "- 1\\. Part I"
+
+
 def test_md_document_index_as_list_without_text():
     doc = _document_index_doc([[_cell("", 0, 0), _cell("", 0, 1)]])
     assert doc.export_to_markdown(document_index_as_list=True) == ""
