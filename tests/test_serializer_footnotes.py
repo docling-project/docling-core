@@ -7,7 +7,9 @@ import pytest
 from PIL import Image as PILImage
 
 from docling_core.transforms.serializer.doctags import DocTagsDocSerializer, DocTagsParams
+from docling_core.transforms.serializer.html import HTMLDocSerializer, HTMLParams
 from docling_core.transforms.serializer.latex import LaTeXDocSerializer, LaTeXParams
+from docling_core.transforms.serializer.markdown import MarkdownDocSerializer, MarkdownParams
 from docling_core.types.doc import (
     BoundingBox,
     CodeItem,
@@ -145,6 +147,28 @@ def test_footnotes_respect_serializer_filters(serializer_cls, kind, filter_by):
     else:
         assert result.text.count("Included note") == 1
         assert included.self_ref in source_refs
+
+
+@pytest.mark.parametrize(
+    "serializer_cls,params_cls",
+    [
+        (MarkdownDocSerializer, MarkdownParams),
+        (HTMLDocSerializer, HTMLParams),
+    ],
+)
+@pytest.mark.parametrize("kind", ["table", "picture", "code"])
+def test_markdown_and_html_footnotes_respect_layers(serializer_cls, params_cls, kind):
+    doc, item = _floating_doc(kind)
+    included = doc.add_text(label=DocItemLabel.FOOTNOTE, text="Included note", content_layer=ContentLayer.BODY)
+    excluded = doc.add_text(label=DocItemLabel.FOOTNOTE, text="Excluded note", content_layer=ContentLayer.FURNITURE)
+    item.footnotes.extend([included.get_ref(), excluded.get_ref()])
+
+    result = serializer_cls(doc=doc, params=params_cls(layers={ContentLayer.BODY})).serialize(item=item)
+    source_refs = {source.self_ref for source in result.get_unique_doc_items()}
+    assert result.text.count("Included note") == 1
+    assert included.self_ref in source_refs
+    assert "Excluded note" not in result.text
+    assert excluded.self_ref not in source_refs
 
 
 @pytest.mark.parametrize("kind", ["table", "picture", "code"])

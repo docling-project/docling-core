@@ -1386,7 +1386,11 @@ class HTMLDocSerializer(DocSerializer):
 
         if DocItemLabel.FOOTNOTE in params.labels:
             for ftn in item.footnotes:
-                if isinstance(it := ftn.resolve(self.doc), TextItem) and it.self_ref not in excluded_refs:
+                if (
+                    isinstance(it := ftn.resolve(self.doc), TextItem)
+                    and it.content_layer in params.layers
+                    and it.self_ref not in excluded_refs
+                ):
                     text_ftn = it.text
                     text_dir = get_text_direction(text_ftn)
                     dir_str = f' dir="{text_dir}"' if text_dir == "rtl" else ""
