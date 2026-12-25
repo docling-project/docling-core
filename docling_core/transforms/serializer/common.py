@@ -914,11 +914,13 @@ class DocSerializer(BaseModel, BaseDocSerializer):
         params = self.params.merge_with_patch(patch=kwargs)
         results: list[SerializationResult] = []
         if DocItemLabel.FOOTNOTE in params.labels:
+            excluded_refs = self.get_excluded_refs(**kwargs)
             results = [
                 create_ser_result(text=it.text, span_source=it)
                 for ftn in item.footnotes
                 if isinstance(it := ftn.resolve(self.doc), TextItem)
-                and it.self_ref not in self.get_excluded_refs(**kwargs)
+                and it.content_layer in params.layers
+                and it.self_ref not in excluded_refs
             ]
             # FIXME: using the caption_delimiter for now ...
             text_res = params.caption_delim.join([r.text for r in results])
