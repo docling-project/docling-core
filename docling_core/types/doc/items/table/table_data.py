@@ -257,6 +257,8 @@ class TableData(BaseModel):  # TBD
     def remove_rows(self, indices: list[int], doc: Optional["DoclingDocument"] = None) -> list[list[TableCell]]:
         """Remove rows from the table by their indices.
 
+        A cell that also spans rows that stay is kept, with its row span reduced.
+
         Args:
             indices: Zero-based indices of the rows to remove. Duplicate indices are ignored.
             doc: The document that owns the table. Required to also delete the content of
@@ -282,25 +284,31 @@ class TableData(BaseModel):  # TBD
                     f"Row index {row_index} is out of bounds for the current number of rows {self.num_rows}."
                 )
 
-            start_idx = row_index * self.num_cols
-            end_idx = start_idx + self.num_cols
-            removed_cells = self.table_cells[start_idx:end_idx]
+            # Select cells by their offsets: with spanning cells, the position of a cell in
+            # `table_cells` says nothing about its row.
+            removed_cells: list[TableCell] = []
+            kept_cells: list[TableCell] = []
+            for cell in self.table_cells:
+                if cell.start_row_offset_idx > row_index:
+                    cell.start_row_offset_idx -= 1
+                    cell.end_row_offset_idx -= 1
+                elif cell.end_row_offset_idx > row_index:
+                    if cell.end_row_offset_idx - cell.start_row_offset_idx == 1:
+                        removed_cells.append(cell)
+                        continue
+                    cell.end_row_offset_idx -= 1
+                    cell.row_span = cell.end_row_offset_idx - cell.start_row_offset_idx
+                kept_cells.append(cell)
 
             for cell in removed_cells:
                 if isinstance(cell, RichTableCell):
                     refs_to_remove.append(cell.ref)
 
             # Remove the cells from the table
-            self.table_cells = self.table_cells[:start_idx] + self.table_cells[end_idx:]
+            self.table_cells = kept_cells
 
             # Update the number of rows
             self.num_rows -= 1
-
-            # Reassign row offset indices for existing cells
-            for index, cell in enumerate(self.table_cells):
-                new_index = index // self.num_cols
-                cell.start_row_offset_idx = new_index
-                cell.end_row_offset_idx = new_index + 1
 
             all_removed_cells.append(removed_cells)
 
