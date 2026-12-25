@@ -918,6 +918,7 @@ class DocSerializer(BaseModel, BaseDocSerializer):
                 create_ser_result(text=it.text, span_source=it)
                 for ftn in item.footnotes
                 if isinstance(it := ftn.resolve(self.doc), TextItem)
+                and it.content_layer in params.layers
                 and it.self_ref not in self.get_excluded_refs(**kwargs)
             ]
             # FIXME: using the caption_delimiter for now ...

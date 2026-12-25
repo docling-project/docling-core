@@ -7,7 +7,9 @@ import pytest
 from PIL import Image as PILImage
 
 from docling_core.transforms.serializer.doctags import DocTagsDocSerializer, DocTagsParams
+from docling_core.transforms.serializer.html import HTMLDocSerializer, HTMLParams
 from docling_core.transforms.serializer.latex import LaTeXDocSerializer, LaTeXParams
+from docling_core.transforms.serializer.markdown import MarkdownDocSerializer, MarkdownParams
 from docling_core.types.doc import (
     BoundingBox,
     CodeItem,
@@ -265,3 +267,28 @@ def test_doctags_footnote_and_owner_locations_are_independent(kind, located_owne
     assert bool(restored_note.prov) != located_owner
     located_item = restored_item if located_owner else restored_note
     assert located_item.prov[0].bbox == _provenance().bbox
+
+
+@pytest.mark.parametrize(
+    ("serializer_cls", "params_cls"),
+    [(MarkdownDocSerializer, MarkdownParams), (HTMLDocSerializer, HTMLParams)],
+)
+@pytest.mark.parametrize("kind", ["table", "picture", "code"])
+def test_markdown_and_html_footnotes_respect_layers(serializer_cls, params_cls, kind):
+    """A note outside the requested layers is not exported by Markdown or HTML."""
+    doc, item = _floating_doc(kind)
+    included = doc.add_text(label=DocItemLabel.FOOTNOTE, text="Included note", prov=_provenance())
+    excluded = doc.add_text(
+        label=DocItemLabel.FOOTNOTE,
+        text="Excluded note",
+        prov=_provenance(),
+        content_layer=ContentLayer.FURNITURE,
+    )
+    item.footnotes.extend([included.get_ref(), excluded.get_ref()])
+
+    result = serializer_cls(doc=doc, params=params_cls(layers={ContentLayer.BODY})).serialize()
+    source_refs = {source.self_ref for source in result.get_unique_doc_items()}
+    assert result.text.count("Included note") == 1
+    assert included.self_ref in source_refs
+    assert "Excluded note" not in result.text
+    assert excluded.self_ref not in source_refs
