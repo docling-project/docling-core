@@ -438,7 +438,8 @@ class HTMLTableSerializer(BaseTableSerializer):
 
         if item.self_ref not in doc_serializer.get_excluded_refs(**kwargs):
             body = ""
-            span_source: DocItem | list[SerializationResult] = []
+            body_sources: list[SerializationResult] = []
+            has_plain_cell = False
 
             for i, row in enumerate(item.data.grid):
                 body += "<tr>"
@@ -460,10 +461,10 @@ class HTMLTableSerializer(BaseTableSerializer):
                     if isinstance(cell, RichTableCell):
                         ser_res = doc_serializer.serialize(item=cell.ref.resolve(doc=doc), **kwargs)
                         content = ser_res.text
-                        span_source = [ser_res]
+                        body_sources.append(ser_res)
                     else:
                         content = html.escape(cell.text.strip()).replace("\n", "<br>")
-                        span_source = item
+                        has_plain_cell = True
 
                     celltag = "td"
                     if cell.column_header or cell.row_header or cell.row_section:
@@ -484,7 +485,9 @@ class HTMLTableSerializer(BaseTableSerializer):
 
             if body:
                 body = f"<tbody>{body}</tbody>"
-                res_parts.append(create_ser_result(text=body, span_source=span_source))
+                if has_plain_cell:
+                    body_sources.insert(0, create_ser_result(span_source=item))
+                res_parts.append(create_ser_result(text=body, span_source=body_sources))
 
         text_table = "".join([r.text for r in res_parts])
         text_table = f"<table>{text_table}</table>" if text_table else ""

@@ -3326,3 +3326,50 @@ def test_code_footnotes_serialized_to_markdown_and_html():
         '<figure><pre><code>print(1)</code></pre><div class="footnote">Code note.</div></figure>'
         in doc.export_to_html()
     )
+
+
+@pytest.mark.parametrize(
+    "cell_kinds,expect_table",
+    [
+        (["rich", "rich", "plain"], True),
+        (["plain", "rich"], True),
+        (["rich", "rich"], False),
+        (["plain", "plain"], True),
+    ],
+)
+def test_html_table_serializer_preserves_all_cell_spans(cell_kinds, expect_table):
+    """HTMLTableSerializer must accumulate span sources instead of overwriting per cell."""
+    doc = DoclingDocument(name="t")
+    table = doc.add_table(data=TableData(num_rows=1, num_cols=len(cell_kinds)))
+    expected_refs = {table.self_ref} if expect_table else set()
+    cells = []
+    for col, kind in enumerate(cell_kinds):
+        if kind == "rich":
+            rich_item = doc.add_text(label=DocItemLabel.TEXT, text=f"rich {col}", parent=table)
+            expected_refs.add(rich_item.self_ref)
+            cells.append(
+                RichTableCell(
+                    text=rich_item.text,
+                    ref=rich_item.get_ref(),
+                    start_row_offset_idx=0,
+                    end_row_offset_idx=1,
+                    start_col_offset_idx=col,
+                    end_col_offset_idx=col + 1,
+                )
+            )
+        else:
+            cells.append(
+                TableCell(
+                    text=f"plain {col}",
+                    start_row_offset_idx=0,
+                    end_row_offset_idx=1,
+                    start_col_offset_idx=col,
+                    end_col_offset_idx=col + 1,
+                )
+            )
+    table.data.table_cells = cells
+
+    res = HTMLDocSerializer(doc=doc).serialize(item=table)
+    actual_refs = [span.item.self_ref for span in res.spans]
+    assert set(actual_refs) == expected_refs
+    assert len(actual_refs) == len(expected_refs)
