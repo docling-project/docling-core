@@ -1,4 +1,5 @@
 import mimetypes
+from pathlib import Path
 
 import pytest
 from pydantic import ValidationError
@@ -79,8 +80,11 @@ def test_track_source():
     assert valid_track.identifier == "test"
     assert valid_track.voice == "Mary"
 
-    with pytest.raises(ValidationError, match="end_time"):
+    with pytest.raises(ValidationError, match="both a start and an end time"):
         TrackSource(start_time=11.0)
+
+    with pytest.raises(ValidationError, match="both a start and an end time"):
+        TrackSource(end_time=12.0)
 
     with pytest.raises(ValidationError, match="should be a valid string"):
         TrackSource(
@@ -102,6 +106,39 @@ def test_track_source():
     assert item.source
     assert len(item.source) == 1
     assert item.source[0] == valid_track
+
+
+@pytest.mark.parametrize("file_format", ["json", "yaml"])
+def test_untimed_track_source_round_trip(tmp_path: Path, file_format: str):
+    """Test that a cue without timing survives saving and loading, although its times are not written."""
+    untimed = TrackSource(start_time=None, end_time=None, voice="A")
+    doc = DoclingDocument(name="Unknown")
+    doc.add_text(text="Hello world", label=DocItemLabel.TEXT, source=untimed)
+
+    path = tmp_path / f"doc.{file_format}"
+    if file_format == "json":
+        doc.save_as_json(path)
+        loaded = DoclingDocument.load_from_json(path)
+    else:
+        doc.save_as_yaml(path)
+        loaded = DoclingDocument.load_from_yaml(path)
+
+    saved = path.read_text(encoding="utf-8")
+    assert "start_time" not in saved
+    assert "end_time" not in saved
+    assert loaded.texts[0].source == [untimed]
+
+
+@pytest.mark.parametrize("times", [{"start_time": 1.0}, {"end_time": 1.0}])
+def test_load_track_source_with_only_one_time(times: dict[str, float]):
+    """Test that a serialized cue with only one of its two times is rejected on load."""
+    doc = DoclingDocument(name="Unknown")
+    doc.add_text(text="Hello world", label=DocItemLabel.TEXT, source=TrackSource(voice="A"))
+    data = doc.export_to_dict()
+    data["texts"][0]["source"][0].update(times)
+
+    with pytest.raises(ValidationError, match="both a start and an end time"):
+        DoclingDocument.model_validate(data)
 
 
 def test_add_doc_items_with_source():

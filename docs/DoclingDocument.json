@@ -4639,6 +4639,7 @@
               "type": "null"
             }
           ],
+          "default": null,
           "description": "Start time offset of the track cue in seconds, or None for a cue without timing",
           "examples": [
             11.0,
@@ -4656,6 +4657,7 @@
               "type": "null"
             }
           ],
+          "default": null,
           "description": "End time offset of the track cue in seconds, equal to the start time for an instant, or None for a cue without timing",
           "examples": [
             12.0,
@@ -4702,10 +4704,6 @@
           "title": "Voice"
         }
       },
-      "required": [
-        "start_time",
-        "end_time"
-      ],
       "title": "TrackSource",
       "type": "object"
     }
