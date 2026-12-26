@@ -21,6 +21,7 @@ from typer._click.exceptions import ClickException as _ClickException
 
 from dclq import __version__
 from dclq.document import DclqError, LoadedDocument, Unit, _canonical_xpath, _is_element
+from dclq.search import compile_patterns, filter_units, find_matches
 from docling_core.experimental.serializer.outline import (
     OutlineDocSerializer,
     OutlineFormat,
@@ -359,7 +360,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
 def _search(args: SimpleNamespace) -> int:
     patterns, inputs, stdin_bytes = _patterns_and_inputs(args)
-    regexes = _compile_patterns(patterns, fixed=args.fixed_strings, ignore_case=args.ignore_case, word=args.word_regexp)
+    regexes = compile_patterns(patterns, fixed=args.fixed_strings, ignore_case=args.ignore_case, word=args.word_regexp)
     before, after = _context_counts(args.context_events)
     _validate_search_options(args, before, after)
 
@@ -374,11 +375,18 @@ def _search(args: SimpleNamespace) -> int:
             loaded = LoadedDocument.load(
                 source, stdin_bytes=stdin_bytes if source == "-" else None, validate=args.validate
             )
-            candidates, context_units = _filtered_units(loaded, args, requested_types, pages)
+            candidates, context_units = filter_units(
+                loaded,
+                within_xpath=args.within_xpath,
+                section=args.section,
+                layer=args.layer,
+                types=requested_types,
+                pages=pages,
+            )
             input_hits = 0
             seen: set[str] = set()
             for unit in candidates:
-                if not args.listing and not _matches(_projected_text(unit, args.view), regexes):
+                if not args.listing and not find_matches(_projected_text(unit, args.view), regexes):
                     continue
                 display = loaded.display_unit(unit)
                 if display.xpath in seen:
@@ -386,7 +394,9 @@ def _search(args: SimpleNamespace) -> int:
                 seen.add(display.xpath)
                 text = _projected_text(display, args.view)
                 input_hits += 1
-                hits.append((loaded, display, text, None if args.listing else _matches(text, regexes), context_units))
+                hits.append(
+                    (loaded, display, text, None if args.listing else find_matches(text, regexes), context_units)
+                )
             counts.append((source, input_hits))
         except DclqError as exc:
             errors = True
@@ -707,79 +717,6 @@ def _load_command_input(source: str, *, validate: bool) -> LoadedDocument:
     )
 
 
-def _compile_patterns(patterns: Iterable[str], *, fixed: bool, ignore_case: bool, word: bool) -> list[re.Pattern[str]]:
-    flags = re.IGNORECASE if ignore_case else 0
-    regexes: list[re.Pattern[str]] = []
-    for pattern in patterns:
-        expression = re.escape(pattern) if fixed else pattern
-        if word:
-            expression = rf"(?<!\w)(?:{expression})(?!\w)"
-        try:
-            regexes.append(re.compile(expression, flags))
-        except re.error as exc:
-            raise DclqError(f"invalid regular expression {pattern!r}: {exc}") from exc
-    return regexes
-
-
-def _matches(text: str, regexes: Iterable[re.Pattern[str]]) -> list[dict[str, Any]]:
-    matches = {(match.start(), match.end(), match.group(0)) for regex in regexes for match in regex.finditer(text)}
-    return [{"start": start, "end": end, "text": value} for start, end, value in sorted(matches)]
-
-
-def _filtered_units(
-    loaded: LoadedDocument,
-    args: SimpleNamespace,
-    requested_types: set[str],
-    pages: set[int] | None,
-) -> tuple[list[Unit], list[Unit]]:
-    within_paths: set[str] | None = None
-    section_refs: set[str] = set()
-    if args.within_xpath:
-        within_paths = loaded.selected_paths(args.within_xpath)
-        if args.section:
-            for xpath in within_paths:
-                target = loaded.source_map.targets_by_xpath.get(xpath)
-                item = loaded.target_item(target) if target is not None else None
-                if not isinstance(item, (TitleItem, SectionHeaderItem)):
-                    raise DclqError("--section requires --within-xpath to select headings")
-                section_refs.add(item.self_ref)
-    elif args.section:
-        raise DclqError("--section requires --within-xpath")
-
-    def boundary(unit: Unit) -> bool:
-        if args.layer != "all" and unit.layer != args.layer:
-            return False
-        if pages is not None and not (set(unit.pages) & pages):
-            return False
-        if section_refs and not any(loaded.is_descendant(unit.item_ref, ref) for ref in section_refs):
-            return False
-        if (
-            within_paths
-            and not section_refs
-            and not any(
-                xpath == parent or xpath.startswith(parent + "/") for xpath in unit.xpaths for parent in within_paths
-            )
-        ):
-            return False
-        return True
-
-    context_units = [unit for unit in loaded.context_units if boundary(unit)]
-    if not ({"page_header", "page_footer"} & requested_types):
-        context_units = [unit for unit in context_units if unit.logical_type not in {"page_header", "page_footer"}]
-    candidates = [unit for unit in loaded.units if boundary(unit)]
-    if requested_types:
-        candidates = [unit for unit in candidates if _type_matches(unit.logical_type, requested_types)]
-    else:
-        candidates = [
-            unit
-            for unit in candidates
-            if not unit.container
-            and unit.logical_type not in {"page_header", "page_footer"}
-            and loaded.display_unit(unit) is unit
-        ]
-    return candidates, context_units
-
-
 def _requested_types(values: Iterable[str]) -> set[str]:
     aliases = {
         "title": "heading",
@@ -795,10 +732,6 @@ def _requested_types(values: Iterable[str]) -> set[str]:
             if item:
                 result.add(aliases.get(item, item))
     return result
-
-
-def _type_matches(logical_type: str, requested: set[str]) -> bool:
-    return logical_type in requested or ("table_cell" in requested and logical_type in {"index_cell", "chart_cell"})
 
 
 def _projected_text(unit: Unit, view: str) -> str:
