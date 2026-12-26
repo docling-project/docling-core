@@ -558,10 +558,18 @@ class _CodeChunker(BaseChunker):
         module_variable_definitions = ""
         if module_variables:
             used_variables = self._find_used_variables(node)
+            # A node can be both an "import" (e.g. a C #define is collected by
+            # _get_imports through the preprocessor structs) and a module
+            # variable. Emit it once: skip any definition whose ranges were
+            # already added above.
+            emitted_ranges = set(used_ranges)
             for var_name in sorted(used_variables):
                 if var_name in module_variables:
                     var_def_node = module_variables[var_name]
                     var_ranges = self._get_variable_ranges_with_comments(var_def_node)
+                    if all(var_range in emitted_ranges for var_range in var_ranges):
+                        continue
+                    emitted_ranges.update(var_ranges)
                     used_ranges.extend(var_ranges)
                     var_node = self._get_variable_with_comments(var_def_node, root_node)
                     var_text = _to_str(var_node)

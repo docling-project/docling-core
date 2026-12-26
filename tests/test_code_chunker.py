@@ -171,3 +171,27 @@ def test_function_chunkers_repo(name, local_path, repo_url, chunker_factory):
     act_data = {"root": [c.export_json_dict() for c in all_chunks]}
     out_path = DATA / name / "repo_out_chunks.json"
     _dump_or_assert(act_data, out_path)
+
+
+@pytest.mark.parametrize(
+    "code,defines",
+    [
+        ("#define N 10\n\nint f(void) {\n    return N;\n}\n", ["#define N 10"]),
+        (
+            "#define A 1\n#define B 2\n\nint f(void) {\n    return A + B;\n}\n",
+            ["#define A 1", "#define B 2"],
+        ),
+    ],
+)
+def test_c_defines_are_emitted_once(code: str, defines: list[str]) -> None:
+    """A C #define used by a function appears once in its chunk (#1169)."""
+    doc = DoclingDocument(name="defines")
+    doc.add_code(text=code, code_language=CodeLanguageLabel.C)
+    chunker = HierarchicalChunker(code_chunking_strategy=StandardCodeChunkingStrategy(max_tokens=5000))
+
+    chunks = [chunk.text for chunk in chunker.chunk(doc)]
+
+    joined = "\n".join(chunks)
+    for define in defines:
+        assert joined.count(define) == 1, f"{define!r} not emitted exactly once in {chunks}"
+    assert "int f(void)" in joined
