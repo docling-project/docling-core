@@ -2101,6 +2101,28 @@ def test_html_text_formatting_inside_paragraph(formatting, hyperlink, expected):
     assert HTMLDocSerializer(doc=doc).serialize(item=item).text == expected
 
 
+@pytest.mark.parametrize(
+    ("label", "box"),
+    [
+        (DocItemLabel.CHECKBOX_SELECTED, '<input type="checkbox" disabled checked>'),
+        (DocItemLabel.CHECKBOX_UNSELECTED, '<input type="checkbox" disabled>'),
+    ],
+)
+def test_html_checkboxes(label, box):
+    """The HTML export shows whether a checkbox is selected."""
+    doc = DoclingDocument(name="checkboxes")
+    plain = doc.add_text(label=label, text="Yes & no")
+    bold = doc.add_text(label=label, text="Yes", formatting=Formatting(bold=True))
+    inline = doc.add_inline_group()
+    doc.add_text(label=label, text="Yes", parent=inline)
+    doc.add_text(label=DocItemLabel.TEXT, text=", always", parent=inline)
+
+    ser = HTMLDocSerializer(doc=doc)
+    assert ser.serialize(item=plain).text == f"<p>{box} Yes &amp; no</p>"
+    assert ser.serialize(item=bold).text == f"<p>{box} <strong>Yes</strong></p>"
+    assert ser.serialize(item=inline).text == f"<span class='inline-group'>{box} Yes, always</span>"
+
+
 def test_html_heading_formatting_inside_heading_tag():
     """Formatting and hyperlinks of a title or section header go inside its <hN> tag."""
     doc = DoclingDocument(name="formatted_headings")
