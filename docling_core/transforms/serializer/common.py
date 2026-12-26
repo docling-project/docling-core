@@ -65,6 +65,56 @@ from docling_core.types.doc import (
 from docling_core.types.doc.document import DOCUMENT_TOKENS_EXPORT_LABELS
 
 _DEFAULT_LABELS = DOCUMENT_TOKENS_EXPORT_LABELS
+
+
+def _is_page_splittable(item: NodeItem) -> bool:
+    """Whether a text item continues across pages and can be split by its charspans.
+
+    Such an item has one `prov` entry per page region, each with a `charspan` into
+    `orig` (the convention the DocLang serializer already follows). Items with
+    inline children, or with charspans that do not fit `orig`, are left whole.
+    """
+    return (
+        isinstance(item, TextItem)
+        and not item.children
+        and bool(item.orig)
+        and len({prov.page_no for prov in item.prov}) > 1
+        and all(0 <= prov.charspan[0] <= prov.charspan[1] <= len(item.orig) for prov in item.prov)
+    )
+
+
+def _page_fragment(item: TextItem, pages: set[int]) -> TextItem:
+    """Copy of `item` holding only the text and provenance on `pages`.
+
+    Pieces that are adjacent in `orig` are one run and keep their original separators
+    (e.g. the line break at a page boundary); separate runs are joined with a space.
+    """
+    runs: list[list] = []
+    for prov in (p for p in item.prov if p.page_no in pages):
+        if runs and runs[-1][-1].charspan[1] == prov.charspan[0]:
+            runs[-1].append(prov)
+        else:
+            runs.append([prov])
+
+    text = ""
+    new_provs = []
+    for run in runs:
+        start, end = run[0].charspan[0], run[-1].charspan[1]
+        raw = item.orig[start:end]
+        body = raw.strip()
+        if not body:
+            continue
+        base = start + len(raw) - len(raw.lstrip())
+        if text:
+            text += " "
+        for prov in run:
+            lo = min(max(prov.charspan[0] - base, 0), len(body))
+            hi = min(max(prov.charspan[1] - base, 0), len(body))
+            new_provs.append(prov.model_copy(update={"charspan": (len(text) + lo, len(text) + hi)}))
+        text += body
+    return item.model_copy(update={"text": text, "orig": text, "prov": new_provs})
+
+
 _DEFAULT_LAYERS = set(ContentLayer)
 
 
@@ -497,8 +547,14 @@ class DocSerializer(BaseModel, BaseDocSerializer):
                             or item.content_layer not in params.layers
                             or (
                                 params.pages is not None
-                                and (item.prov[0].page_no if item.prov else track_pages.get(item.self_ref))
-                                not in params.pages
+                                and not (
+                                    # a text item continuing across pages belongs to each
+                                    # of its pages; it is split when serialized
+                                    any(prov.page_no in params.pages for prov in item.prov)
+                                    if _is_page_splittable(item)
+                                    else (item.prov[0].page_no if item.prov else track_pages.get(item.self_ref))
+                                    in params.pages
+                                )
                             )
                         )
                     )
@@ -655,9 +711,16 @@ class DocSerializer(BaseModel, BaseDocSerializer):
                     # those footnotes will be handled by the floating item holding them
                     return empty_res
                 else:
+                    text_item = (
+                        _page_fragment(my_item, my_params.pages)
+                        if my_params.pages is not None
+                        and _is_page_splittable(my_item)
+                        and not {prov.page_no for prov in my_item.prov} <= my_params.pages
+                        else my_item
+                    )
                     part = (
                         self.text_serializer.serialize(
-                            item=my_item,
+                            item=text_item,
                             doc_serializer=self,
                             doc=self.doc,
                             is_inline_scope=is_inline_scope,
