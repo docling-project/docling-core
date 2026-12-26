@@ -84,21 +84,34 @@ def _is_page_splittable(item: NodeItem) -> bool:
 
 
 def _page_fragment(item: TextItem, pages: set[int]) -> TextItem:
-    """Copy of `item` holding only the text and provenance on `pages`."""
-    provs = [prov for prov in item.prov if prov.page_no in pages]
-    pieces: list[str] = []
+    """Copy of `item` holding only the text and provenance on `pages`.
+
+    Pieces that are adjacent in `orig` are one run and keep their original separators
+    (e.g. the line break at a page boundary); separate runs are joined with a space.
+    """
+    runs: list[list] = []
+    for prov in (p for p in item.prov if p.page_no in pages):
+        if runs and runs[-1][-1].charspan[1] == prov.charspan[0]:
+            runs[-1].append(prov)
+        else:
+            runs.append([prov])
+
+    text = ""
     new_provs = []
-    offset = 0
-    for prov in provs:
-        piece = item.orig[prov.charspan[0] : prov.charspan[1]].strip()
-        if not piece:
+    for run in runs:
+        start, end = run[0].charspan[0], run[-1].charspan[1]
+        raw = item.orig[start:end]
+        body = raw.strip()
+        if not body:
             continue
-        if pieces:
-            offset += 1  # joining space
-        new_provs.append(prov.model_copy(update={"charspan": (offset, offset + len(piece))}))
-        pieces.append(piece)
-        offset += len(piece)
-    text = " ".join(pieces)
+        base = start + len(raw) - len(raw.lstrip())
+        if text:
+            text += " "
+        for prov in run:
+            lo = min(max(prov.charspan[0] - base, 0), len(body))
+            hi = min(max(prov.charspan[1] - base, 0), len(body))
+            new_provs.append(prov.model_copy(update={"charspan": (len(text) + lo, len(text) + hi)}))
+        text += body
     return item.model_copy(update={"text": text, "orig": text, "prov": new_provs})
 
 
@@ -700,7 +713,9 @@ class DocSerializer(BaseModel, BaseDocSerializer):
                 else:
                     text_item = (
                         _page_fragment(my_item, my_params.pages)
-                        if my_params.pages is not None and _is_page_splittable(my_item)
+                        if my_params.pages is not None
+                        and _is_page_splittable(my_item)
+                        and not {prov.page_no for prov in my_item.prov} <= my_params.pages
                         else my_item
                     )
                     part = (

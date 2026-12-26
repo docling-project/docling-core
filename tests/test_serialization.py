@@ -268,6 +268,41 @@ def test_page_filter_keeps_whole_text_when_all_its_pages_are_selected():
     assert "Bravo starts on page one and continues on page two." in ser.serialize().text
 
 
+def test_page_filter_selecting_all_pages_matches_unfiltered_export_at_line_break():
+    # A text that continues across a page usually breaks at a line break, which sits
+    # exactly on the boundary between the two charspans and must not become a space.
+    doc = DoclingDocument(name="line_break")
+    for n in (1, 2):
+        doc.add_page(page_no=n, size=Size(width=600, height=800))
+    box = BoundingBox(l=50, t=700, r=550, b=680)
+    text = "Line one\nLine two continues here"
+    split = text.index("Line two")
+    item = doc.add_text(DocItemLabel.TEXT, text, prov=ProvenanceItem(page_no=1, bbox=box, charspan=(0, split)))
+    item.prov.append(ProvenanceItem(page_no=2, bbox=box, charspan=(split, len(text))))
+
+    md = MarkdownDocSerializer(doc=doc, params=MarkdownParams(pages={1, 2})).serialize().text
+    assert md == MarkdownDocSerializer(doc=doc).serialize().text
+    plain = PlainTextDocSerializer(doc=doc, params=PlainTextParams(pages={1, 2})).serialize().text
+    assert plain == PlainTextDocSerializer(doc=doc).serialize().text == text
+    assert doc.export_to_text(page_no=1) == "Line one"
+    assert doc.export_to_text(page_no=2) == "Line two continues here"
+
+
+def test_page_filter_keeps_line_break_between_adjacent_selected_pages():
+    doc = DoclingDocument(name="three_pages")
+    for n in (1, 2, 3):
+        doc.add_page(page_no=n, size=Size(width=600, height=800))
+    box = BoundingBox(l=50, t=700, r=550, b=680)
+    text = "One\nTwo\nThree"
+    item = doc.add_text(DocItemLabel.TEXT, text, prov=ProvenanceItem(page_no=1, bbox=box, charspan=(0, 4)))
+    item.prov.append(ProvenanceItem(page_no=2, bbox=box, charspan=(4, 8)))
+    item.prov.append(ProvenanceItem(page_no=3, bbox=box, charspan=(8, 13)))
+    ser = PlainTextDocSerializer(doc=doc, params=PlainTextParams(pages={1, 2}))
+    assert ser.serialize().text == "One\nTwo"
+    ser = PlainTextDocSerializer(doc=doc, params=PlainTextParams(pages={1, 3}))
+    assert ser.serialize().text == "One Three"
+
+
 def test_page_filter_split_leaves_document_unchanged():
     doc = _make_cross_page_text_doc()
     before = doc.export_to_dict()
