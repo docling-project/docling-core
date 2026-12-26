@@ -289,6 +289,26 @@ class TestTreeChunkExpander:
             )
             assert expanded.meta.origin == chunk.meta.origin, "Origin should be preserved"
 
+    def test_expand_includes_content_nested_under_a_heading(self, tree_expander):
+        """Expansion returns the whole top-level item, not only its heading line (#1151)."""
+        doc = DoclingDocument(name="nested")
+        title = doc.add_heading(text="Product Guide", level=1)
+        doc.add_text(text="This guide covers setup.", label=DocItemLabel.PARAGRAPH, parent=title)
+        section = doc.add_heading(text="Installation", level=2, parent=title)
+        doc.add_text(text="Download the installer.", label=DocItemLabel.PARAGRAPH, parent=section)
+
+        serializer = MarkdownSerializerProvider().get_serializer(doc)
+        paragraph = doc.texts[1]
+        chunk = DocChunk(text=paragraph.text, meta=DocMeta(doc_items=[paragraph]))
+
+        expanded = tree_expander.expand(chunk=chunk, dl_doc=doc, serializer=serializer)
+
+        assert isinstance(expanded, DocChunk)
+        assert "Product Guide" in expanded.text
+        assert "This guide covers setup." in expanded.text
+        assert "Installation" in expanded.text
+        assert "Download the installer." in expanded.text
+
     def test_expand_error_handling(self, sample_doc, tree_expander):
         """Test error handling in expand when serialization fails."""
 
