@@ -232,6 +232,33 @@ def _drop_untimed_sources(node: Any) -> Any:
     return node
 
 
+def _rename_abstract_groups(node: Any) -> Any:
+    """Return *node* with every ``abstract`` group label renamed to ``section``.
+
+    No DocItemLabel has the value ``abstract``, so only a group can carry it.
+    """
+    if isinstance(node, dict):
+        renamed = {key: _rename_abstract_groups(value) for key, value in node.items()}
+        if renamed.get("label") == "abstract":
+            renamed["label"] = "section"
+        return renamed
+    if isinstance(node, list):
+        return [_rename_abstract_groups(value) for value in node]
+    return node
+
+
+@register_projector(from_minor=14, to_minor=13)
+def _project_1_14_to_1_13(data: dict) -> dict:
+    """Downgrade a schema 1.14 document dict to schema 1.13.
+
+    Handles:
+    - Turns the ``abstract`` group label into ``section``, so an older client keeps the group content.
+    """
+    data = _rename_abstract_groups(dict(data))
+    data["version"] = "1.13.0"
+    return data
+
+
 @register_projector(from_minor=13, to_minor=12)
 def _project_1_13_to_1_12(data: dict) -> dict:
     """Downgrade a schema 1.13 document dict to schema 1.12.

@@ -95,6 +95,7 @@ class GroupLabel(str, Enum):
     ORDERED_LIST = "ordered_list"  # deprecated
     CHAPTER = "chapter"
     SECTION = "section"
+    ABSTRACT = "abstract"
     SHEET = "sheet"
     SLIDE = "slide"
     FORM_AREA = "form_area"
