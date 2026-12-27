@@ -139,6 +139,22 @@ def test_overlaps_vertically():
         bbox1.overlaps_vertically(bbox4)
 
 
+@pytest.mark.parametrize("origin", [CoordOrigin.TOPLEFT, CoordOrigin.BOTTOMLEFT])
+@pytest.mark.parametrize("width, height", [(0, 4), (4, 0), (0, 0), (4, 4)])
+def test_overlap_of_contained_boxes(origin, width, height):
+    outer = BoundingBox(l=0, t=0, r=10, b=10, coord_origin=CoordOrigin.TOPLEFT)
+    inner = BoundingBox(l=3, t=3, r=3 + width, b=3 + height, coord_origin=CoordOrigin.TOPLEFT)
+    if origin == CoordOrigin.BOTTOMLEFT:
+        outer = outer.to_bottom_left_origin(page_height=100)
+        inner = inner.to_bottom_left_origin(page_height=100)
+
+    for a, b in [(outer, inner), (inner, outer)]:
+        assert a.overlaps_horizontally(b) == (width > 0)
+        assert a.overlaps_vertically(b) == (height > 0)
+        assert a.overlaps(b) == (a.intersection_area_with(b) > 0)
+        assert a.overlaps(b) == (a.get_intersection_bbox(b) is not None)
+
+
 def test_intersection_area_with():
     page_height = 300
 
