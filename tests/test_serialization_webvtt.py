@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 from docling_core.transforms.serializer.webvtt import WebVTTDocSerializer, WebVTTParams
-from docling_core.types.doc import DocItemLabel, DoclingDocument, TrackItem, TrackSource
+from docling_core.types.doc import DocItemLabel, DoclingDocument, Formatting, TrackItem, TrackSource
 from docling_core.types.doc.base import BoundingBox, Size
 from docling_core.types.doc.document import ProvenanceItem
 from docling_core.types.doc.webvtt import (
@@ -185,6 +185,62 @@ def test_webvtt_export_keeps_text_literal(text: str, voice: str | None) -> None:
         component = component.internal_text.components[0].component
     assert isinstance(component, WebVTTCueTextSpan)
     assert component.text == text
+
+
+def test_webvtt_export_keeps_stage_directions_outside_the_voice() -> None:
+    """Adjacent italic runs need separate spans when only one has a speaker."""
+    doc = DoclingDocument(name="captions")
+    group = doc.add_inline_group()
+    for text, voice in [("Run!", "Sam"), (" [door slams]", None)]:
+        doc.add_text(
+            label=DocItemLabel.TEXT,
+            text=text,
+            parent=group,
+            formatting=Formatting(italic=True),
+            source=TrackSource(start_time=0, end_time=2, voice=voice),
+        )
+
+    assert doc.export_to_vtt().endswith("<v Sam><i>Run!</i></v><i> [door slams]</i>")
+
+
+def test_webvtt_export_ends_bold_before_plain_text() -> None:
+    """Starting italics inside a bold phrase must not extend the bold past the phrase."""
+    doc = DoclingDocument(name="captions")
+    group = doc.add_inline_group()
+    for text, formatting in [
+        ("Keep ", Formatting(bold=True)),
+        ("quiet", Formatting(bold=True, italic=True)),
+        (" please", None),
+    ]:
+        doc.add_text(
+            label=DocItemLabel.TEXT,
+            text=text,
+            parent=group,
+            formatting=formatting,
+            source=TrackSource(start_time=0, end_time=2),
+        )
+
+    assert doc.export_to_vtt().endswith("<b>Keep </b><i><b>quiet</b></i> please")
+
+
+def test_webvtt_export_merges_bold_around_italic_run() -> None:
+    """Keep the bold phrase together when only the middle run is italic."""
+    doc = DoclingDocument(name="captions")
+    group = doc.add_inline_group()
+    for text, formatting in [
+        ("A", Formatting(bold=True)),
+        ("B", Formatting(bold=True, italic=True)),
+        ("C", Formatting(bold=True)),
+    ]:
+        doc.add_text(
+            label=DocItemLabel.TEXT,
+            text=text,
+            parent=group,
+            formatting=formatting,
+            source=TrackSource(start_time=0, end_time=2),
+        )
+
+    assert doc.export_to_vtt().endswith("<b>A<i>B</i>C</b>")
 
 
 # ===============================
