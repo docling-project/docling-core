@@ -223,6 +223,26 @@ def test_webvtt_export_ends_bold_before_plain_text() -> None:
     assert doc.export_to_vtt().endswith("<b>Keep </b><i><b>quiet</b></i> please")
 
 
+def test_webvtt_export_merges_bold_around_italic_run() -> None:
+    """Keep the bold phrase together when only the middle run is italic."""
+    doc = DoclingDocument(name="captions")
+    group = doc.add_inline_group()
+    for text, formatting in [
+        ("A", Formatting(bold=True)),
+        ("B", Formatting(bold=True, italic=True)),
+        ("C", Formatting(bold=True)),
+    ]:
+        doc.add_text(
+            label=DocItemLabel.TEXT,
+            text=text,
+            parent=group,
+            formatting=formatting,
+            source=TrackSource(start_time=0, end_time=2),
+        )
+
+    assert doc.export_to_vtt().endswith("<b>A<i>B</i>C</b>")
+
+
 # ===============================
 # Cue order
 # ===============================
