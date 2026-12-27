@@ -65,7 +65,7 @@ def _remove_consecutive_pairs(text: str) -> str:
     This function looks for patterns like </tag><tag> where the tags are identical
     and removes them. It handles two cases:
     1. Direct adjacent tags with content: <tag>content</tag>whitespace<tag>
-    2. Tags with other tags in between: </tag><othertag><tag>
+    2. A nested style shared by the runs on both sides: </i><u><i>text</i></u><i>
 
     Args:
         text: Input string
@@ -99,20 +99,12 @@ def _remove_consecutive_pairs(text: str) -> str:
             # Don't merge - return original
             return match.group(0)
 
-    # Pattern 2: Tags with other tags in between </tag><othertag><tag>
-    # This removes redundant </tag> and <tag> when there's another tag in between
-    pattern2 = re.compile(
-        r"</([bciuv]|lang)>"  # Closing tag
-        r"(<[^>]+>)"  # Any other tag in between
-        r"<\1(?:\.\w+)*(?:\s+[^>]+)?>"  # Same opening tag (with any classes/annotations)
-    )
-
-    def replacer2(match: re.Match[str]) -> str:
-        # Just keep the middle tag, remove the closing and opening of the same type
-        return match.group(2)
+    # Only merge across a complete, balanced formatting span. Removing the two
+    # italics tags in </i></v><i>, for example, would leave the voice open.
+    pattern2 = re.compile(r"</([biu])><([biu])><\1>([^<]*)</\1></\2><\1>")
 
     result = pattern1.sub(replacer1, text)
-    result = pattern2.sub(replacer2, result)
+    result = pattern2.sub(r"<\2>\3</\2>", result)
 
     return result
 
