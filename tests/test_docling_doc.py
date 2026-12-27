@@ -1935,6 +1935,82 @@ def test_table_remove_rows_ignores_duplicate_indices() -> None:
     assert [c.text for row in data.grid for c in row] == ["r0c0", "r0c1", "r2c0", "r2c1", "r3c0", "r3c1"]
 
 
+def _build_table_with_spans() -> TableData:
+    """Build a table with a header spanning both columns and a cell spanning rows 1 and 2."""
+
+    def cell(text: str, row: int, col: int, row_span: int = 1, col_span: int = 1) -> TableCell:
+        return TableCell(
+            text=text,
+            row_span=row_span,
+            col_span=col_span,
+            start_row_offset_idx=row,
+            end_row_offset_idx=row + row_span,
+            start_col_offset_idx=col,
+            end_col_offset_idx=col + col_span,
+        )
+
+    return TableData(
+        num_rows=4,
+        num_cols=2,
+        table_cells=[
+            cell("Stock", 0, 0, col_span=2),
+            cell("Bolt", 1, 0, row_span=2),
+            cell("10", 1, 1),
+            cell("20", 2, 1),
+            cell("Nut", 3, 0),
+            cell("30", 3, 1),
+        ],
+    )
+
+
+@pytest.mark.parametrize(
+    ("indices", "expected_removed", "expected_grid"),
+    [
+        ([0], [["Stock"]], [["Bolt", "10"], ["Bolt", "20"], ["Nut", "30"]]),
+        ([1], [["10"]], [["Stock", "Stock"], ["Bolt", "20"], ["Nut", "30"]]),
+        ([2], [["20"]], [["Stock", "Stock"], ["Bolt", "10"], ["Nut", "30"]]),
+        ([3], [["Nut", "30"]], [["Stock", "Stock"], ["Bolt", "10"], ["Bolt", "20"]]),
+        ([1, 2], [["20"], ["Bolt", "10"]], [["Stock", "Stock"], ["Nut", "30"]]),
+    ],
+)
+def test_table_remove_rows_with_spanning_cells(
+    indices: list[int], expected_removed: list[list[str]], expected_grid: list[list[str]]
+) -> None:
+    data = _build_table_with_spans()
+
+    removed = data.remove_rows(indices)
+
+    assert [[c.text for c in row] for row in removed] == expected_removed
+    assert data.num_rows == len(expected_grid)
+    assert [[c.text for c in row] for row in data.grid] == expected_grid
+    # serializers such as HTML read the span fields rather than the offsets
+    for cell in data.table_cells:
+        assert cell.row_span == cell.end_row_offset_idx - cell.start_row_offset_idx
+        assert cell.col_span == cell.end_col_offset_idx - cell.start_col_offset_idx
+
+
+def test_table_remove_rows_keeps_content_of_spanning_rich_cell() -> None:
+    doc = DoclingDocument(name="rich_span")
+    table = doc.add_table(data=_build_table_with_spans())
+    content = doc.add_text(label=DocItemLabel.TEXT, text="Bolt", parent=table)
+    bolt = table.data.table_cells[1]
+    table.data.table_cells[1] = RichTableCell(**bolt.model_dump(), ref=content.get_ref())
+
+    table.data.remove_rows([1], doc=doc)
+
+    assert [item.text for item in doc.texts] == ["Bolt"]
+    assert [[c._get_text(doc=doc) for c in row] for row in table.data.grid] == [
+        ["Stock", "Stock"],
+        ["Bolt", "20"],
+        ["Nut", "30"],
+    ]
+
+    table.data.remove_rows([1], doc=doc)
+
+    assert doc.texts == []
+    assert [[c._get_text(doc=doc) for c in row] for row in table.data.grid] == [["Stock", "Stock"], ["Nut", "30"]]
+
+
 def test_misplaced_list_items():
     filename = Path("tests/data/doc/misplaced_list_items.yaml")
     doc = DoclingDocument.load_from_yaml(filename)
