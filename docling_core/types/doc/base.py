@@ -278,19 +278,19 @@ class BoundingBox(BaseModel):
         return self.overlaps_horizontally(other=other) and self.overlaps_vertically(other=other)
 
     def overlaps_horizontally(self, other: "BoundingBox") -> bool:
-        """Check if two bounding boxes overlap horizontally."""
-        return not (self.r <= other.l or other.r <= self.l)
+        """Check whether the boxes share a positive horizontal extent."""
+        return max(self.l, other.l) < min(self.r, other.r)
 
     def overlaps_vertically(self, other: "BoundingBox") -> bool:
-        """Check if two bounding boxes overlap vertically."""
+        """Check whether the boxes share a positive vertical extent."""
         if self.coord_origin != other.coord_origin:
             raise ValueError("BoundingBoxes have different CoordOrigin")
 
         # Normalize coordinates if needed
         if self.coord_origin == CoordOrigin.BOTTOMLEFT:
-            return not (self.t <= other.b or other.t <= self.b)
+            return max(self.b, other.b) < min(self.t, other.t)
         elif self.coord_origin == CoordOrigin.TOPLEFT:
-            return not (self.b <= other.t or other.b <= self.t)
+            return max(self.t, other.t) < min(self.b, other.b)
 
     def overlaps_vertically_with_iou(self, other: "BoundingBox", iou: float) -> bool:
         """overlaps_y_with_iou."""
