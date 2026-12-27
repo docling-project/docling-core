@@ -267,6 +267,8 @@ class TableData(BaseModel):  # TBD
 
         Returns:
             The removed rows, each as a list of cells, ordered by descending row index.
+            A spanning cell that is kept is not listed, so a list can be shorter than
+            the number of columns, or empty.
 
         Raises:
             IndexError: If any index is negative or not smaller than the number of rows.
