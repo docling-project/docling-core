@@ -182,6 +182,10 @@ class HTMLTextSerializer(BaseModel, BaseTextSerializer):
                 )
                 post_processed = True
 
+        if item.label in (DocItemLabel.CHECKBOX_SELECTED, DocItemLabel.CHECKBOX_UNSELECTED):
+            checked = " checked" if item.label == DocItemLabel.CHECKBOX_SELECTED else ""
+            text = f'<input type="checkbox" disabled{checked}> {text}'
+
         # Prepare the HTML based on item type
         if isinstance(item, TitleItem | SectionHeaderItem):
             section_level = min(item.level + 1, 6) if isinstance(item, SectionHeaderItem) else 1
