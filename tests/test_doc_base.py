@@ -27,6 +27,25 @@ def test_document_origin_mimetype(mimetype: str):
 @pytest.mark.parametrize(
     "mimetype",
     [
+        "application/pdf",
+        "APPLICATION/PDF",
+        "ApPlIcAtIoN/PdF",
+        "application/vnd.box.boxnote",
+        "APPLICATION/VND.BOX.BOXNOTE",
+        "Application/Vnd.Box.Boxnote",
+    ],
+)
+def test_document_origin_mimetype_case(mimetype: str, monkeypatch: pytest.MonkeyPatch):
+    """Accept case variants from both MIME sources and preserve them in JSON."""
+    monkeypatch.setattr(mimetypes, "types_map", {".pdf": "Application/PDF"})
+    origin = DocumentOrigin(mimetype=mimetype, binary_hash=42, filename="test")
+    assert origin.mimetype == mimetype
+    assert DocumentOrigin.model_validate_json(origin.model_dump_json()).mimetype == mimetype
+
+
+@pytest.mark.parametrize(
+    "mimetype",
+    [
         "application/calendar+json",
         "application/calendar+xml",
         "text/calendar",
@@ -58,10 +77,19 @@ def test_document_origin_zip_mimetype_without_application_zip(monkeypatch: pytes
     assert origin.mimetype == "application/zip"
 
 
-def test_document_origin_invalid_mimetype():
+@pytest.mark.parametrize(
+    "mimetype",
+    [
+        "application/x-not-a-mimetype",
+        "APPLICATION/X-NOT-A-MIMETYPE",
+        "Application/X-Not-A-Mimetype",
+        "text/mar\u212adown",  # Kelvin sign lowercases to ASCII k.
+    ],
+)
+def test_document_origin_invalid_mimetype(mimetype: str):
     """Test that DocumentOrigin rejects unknown MIME types."""
     with pytest.raises(ValidationError, match="is not a valid MIME type"):
-        DocumentOrigin(mimetype="application/x-not-a-mimetype", binary_hash=42, filename="test")
+        DocumentOrigin(mimetype=mimetype, binary_hash=42, filename="test")
 
 
 def test_track_source():

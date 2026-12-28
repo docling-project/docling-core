@@ -89,6 +89,9 @@ class DocumentOrigin(BaseModel):
     def validate_mimetype(cls, v):
         """validate_mimetype."""
         # Check if the provided MIME type is valid using mimetypes module
-        if v not in mimetypes.types_map.values() and v not in cls._extra_mimetypes:
+        supported = (*mimetypes.types_map.values(), *cls._extra_mimetypes)
+        if v not in supported and not (
+            v.isascii() and any(mime.isascii() and v.lower() == mime.lower() for mime in supported)
+        ):
             raise ValueError(f"'{v}' is not a valid MIME type")
         return v
