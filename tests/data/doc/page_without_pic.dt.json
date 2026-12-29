@@ -237,7 +237,22 @@
       "children": [],
       "content_layer": "body",
       "label": "list_item",
-      "prov": [],
+      "prov": [
+        {
+          "page_no": 1,
+          "bbox": {
+            "l": 0.144,
+            "t": 0.444,
+            "r": 0.89,
+            "b": 0.476,
+            "coord_origin": "TOPLEFT"
+          },
+          "charspan": [
+            0,
+            107
+          ]
+        }
+      ],
       "orig": "1. Left-looking cell rule: The left neighbour of an \"L\" cell must be either another \"L\" cell or a \"C\" cell.",
       "text": "1. Left-looking cell rule: The left neighbour of an \"L\" cell must be either another \"L\" cell or a \"C\" cell.",
       "enumerated": false,
@@ -251,7 +266,22 @@
       "children": [],
       "content_layer": "body",
       "label": "list_item",
-      "prov": [],
+      "prov": [
+        {
+          "page_no": 1,
+          "bbox": {
+            "l": 0.144,
+            "t": 0.48,
+            "r": 0.89,
+            "b": 0.514,
+            "coord_origin": "TOPLEFT"
+          },
+          "charspan": [
+            0,
+            105
+          ]
+        }
+      ],
       "orig": "2. Up-looking cell rule: The upper neighbour of a \"U\" cell must be either another \"U\" cell or a \"C\" cell.",
       "text": "2. Up-looking cell rule: The upper neighbour of a \"U\" cell must be either another \"U\" cell or a \"C\" cell.",
       "enumerated": false,
@@ -265,7 +295,22 @@
       "children": [],
       "content_layer": "body",
       "label": "list_item",
-      "prov": [],
+      "prov": [
+        {
+          "page_no": 1,
+          "bbox": {
+            "l": 0.144,
+            "t": 0.518,
+            "r": 0.334,
+            "b": 0.534,
+            "coord_origin": "TOPLEFT"
+          },
+          "charspan": [
+            0,
+            19
+          ]
+        }
+      ],
       "orig": "3. Cross cell rule:",
       "text": "3. Cross cell rule:",
       "enumerated": false,
@@ -306,7 +351,22 @@
       "children": [],
       "content_layer": "body",
       "label": "list_item",
-      "prov": [],
+      "prov": [
+        {
+          "page_no": 1,
+          "bbox": {
+            "l": 0.144,
+            "t": 0.59,
+            "r": 0.89,
+            "b": 0.606,
+            "coord_origin": "TOPLEFT"
+          },
+          "charspan": [
+            0,
+            77
+          ]
+        }
+      ],
       "orig": "4. First row rule: Only \"L\" cells and \"C\" cells are allowed in the first row.",
       "text": "4. First row rule: Only \"L\" cells and \"C\" cells are allowed in the first row.",
       "enumerated": false,
@@ -320,7 +380,22 @@
       "children": [],
       "content_layer": "body",
       "label": "list_item",
-      "prov": [],
+      "prov": [
+        {
+          "page_no": 1,
+          "bbox": {
+            "l": 0.144,
+            "t": 0.608,
+            "r": 0.89,
+            "b": 0.64,
+            "coord_origin": "TOPLEFT"
+          },
+          "charspan": [
+            0,
+            83
+          ]
+        }
+      ],
       "orig": "5. First column rule: Only \"U\" cells and \"C\" cells are allowed in the first column.",
       "text": "5. First column rule: Only \"U\" cells and \"C\" cells are allowed in the first column.",
       "enumerated": false,
@@ -334,7 +409,22 @@
       "children": [],
       "content_layer": "body",
       "label": "list_item",
-      "prov": [],
+      "prov": [
+        {
+          "page_no": 1,
+          "bbox": {
+            "l": 0.144,
+            "t": 0.644,
+            "r": 0.89,
+            "b": 0.676,
+            "coord_origin": "TOPLEFT"
+          },
+          "charspan": [
+            0,
+            143
+          ]
+        }
+      ],
       "orig": "6. Rectangular rule: The table representation is always rectangular - all rows must have an equal number of tokens, terminated with \"NL\" token.",
       "text": "6. Rectangular rule: The table representation is always rectangular - all rows must have an equal number of tokens, terminated with \"NL\" token.",
       "enumerated": false,
