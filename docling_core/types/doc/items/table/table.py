@@ -188,8 +188,8 @@ class TableItem(FloatingItem):
             from docling_core.transforms.serializer.html import HTMLDocSerializer
 
             serializer = HTMLDocSerializer(doc=doc)
-            text = serializer.serialize(item=self).text
-            return text
+            item = self if add_caption else self.model_copy(update={"captions": []})
+            return serializer.serialize(item=item).text
         else:
             _logger.error(
                 "Usage of TableItem.export_to_html() without `doc` argument is deprecated.",

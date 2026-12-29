@@ -217,8 +217,8 @@ class PictureItem(FloatingItem):
                 image_mode=image_mode,
             ),
         )
-        text = serializer.serialize(item=self).text
-        return text
+        item = self if add_caption else self.model_copy(update={"captions": []})
+        return serializer.serialize(item=item).text
 
     @deprecated("Use export_to_doctags() instead.")
     def export_to_document_tokens(self, *args, **kwargs):
