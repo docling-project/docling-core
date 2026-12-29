@@ -1262,7 +1262,22 @@
       "children": [],
       "content_layer": "body",
       "label": "list_item",
-      "prov": [],
+      "prov": [
+        {
+          "page_no": 2,
+          "bbox": {
+            "l": 0.106,
+            "t": 0.738,
+            "r": 0.482,
+            "b": 0.776,
+            "coord_origin": "TOPLEFT"
+          },
+          "charspan": [
+            0,
+            149
+          ]
+        }
+      ],
       "orig": "(1) Human Annotation : In contrast to PubLayNet and DocBank, we relied on human annotation instead of automation approaches to generate the data set.",
       "text": "(1) Human Annotation : In contrast to PubLayNet and DocBank, we relied on human annotation instead of automation approaches to generate the data set.",
       "enumerated": false,
@@ -1276,7 +1291,22 @@
       "children": [],
       "content_layer": "body",
       "label": "list_item",
-      "prov": [],
+      "prov": [
+        {
+          "page_no": 2,
+          "bbox": {
+            "l": 0.106,
+            "t": 0.78,
+            "r": 0.48,
+            "b": 0.804,
+            "coord_origin": "TOPLEFT"
+          },
+          "charspan": [
+            0,
+            109
+          ]
+        }
+      ],
       "orig": "(2) Large Layout Variability : We include diverse and complex layouts from a large variety of public sources.",
       "text": "(2) Large Layout Variability : We include diverse and complex layouts from a large variety of public sources.",
       "enumerated": false,
@@ -1290,7 +1320,22 @@
       "children": [],
       "content_layer": "body",
       "label": "list_item",
-      "prov": [],
+      "prov": [
+        {
+          "page_no": 2,
+          "bbox": {
+            "l": 0.106,
+            "t": 0.808,
+            "r": 0.482,
+            "b": 0.846,
+            "coord_origin": "TOPLEFT"
+          },
+          "charspan": [
+            0,
+            180
+          ]
+        }
+      ],
       "orig": "(3) Detailed Label Set : We define 11 class labels to distinguish layout features in high detail. PubLayNet provides 5 labels; DocBank provides 13, although not a superset of ours.",
       "text": "(3) Detailed Label Set : We define 11 class labels to distinguish layout features in high detail. PubLayNet provides 5 labels; DocBank provides 13, although not a superset of ours.",
       "enumerated": false,
@@ -1304,7 +1349,22 @@
       "children": [],
       "content_layer": "body",
       "label": "list_item",
-      "prov": [],
+      "prov": [
+        {
+          "page_no": 2,
+          "bbox": {
+            "l": 0.106,
+            "t": 0.85,
+            "r": 0.482,
+            "b": 0.874,
+            "coord_origin": "TOPLEFT"
+          },
+          "charspan": [
+            0,
+            115
+          ]
+        }
+      ],
       "orig": "(4) Redundant Annotations : A fraction of the pages in the DocLayNet data set carry more than one human annotation.",
       "text": "(4) Redundant Annotations : A fraction of the pages in the DocLayNet data set carry more than one human annotation.",
       "enumerated": false,
@@ -1372,7 +1432,22 @@
       "children": [],
       "content_layer": "body",
       "label": "list_item",
-      "prov": [],
+      "prov": [
+        {
+          "page_no": 2,
+          "bbox": {
+            "l": 0.538,
+            "t": 0.138,
+            "r": 0.914,
+            "b": 0.204,
+            "coord_origin": "TOPLEFT"
+          },
+          "charspan": [
+            0,
+            280
+          ]
+        }
+      ],
       "orig": "(5) Pre-defined Train-, Test- & Validation-set : Like DocBank, we provide fixed train-, test- & validation-sets to ensure proportional representation of the class-labels. Further, we prevent leakage of unique layouts across sets, which has a large effect on model accuracy scores.",
       "text": "(5) Pre-defined Train-, Test- & Validation-set : Like DocBank, we provide fixed train-, test- & validation-sets to ensure proportional representation of the class-labels. Further, we prevent leakage of unique layouts across sets, which has a large effect on model accuracy scores.",
       "enumerated": false,
@@ -2307,7 +2382,22 @@
       "children": [],
       "content_layer": "body",
       "label": "list_item",
-      "prov": [],
+      "prov": [
+        {
+          "page_no": 5,
+          "bbox": {
+            "l": 0.106,
+            "t": 0.44,
+            "r": 0.48,
+            "b": 0.492,
+            "coord_origin": "TOPLEFT"
+          },
+          "charspan": [
+            0,
+            202
+          ]
+        }
+      ],
       "orig": "(1) Every list-item is an individual object instance with class label List-item . This definition is different from PubLayNet and DocBank, where all list-items are grouped together into one List object.",
       "text": "(1) Every list-item is an individual object instance with class label List-item . This definition is different from PubLayNet and DocBank, where all list-items are grouped together into one List object.",
       "enumerated": false,
@@ -2321,7 +2411,22 @@
       "children": [],
       "content_layer": "body",
       "label": "list_item",
-      "prov": [],
+      "prov": [
+        {
+          "page_no": 5,
+          "bbox": {
+            "l": 0.106,
+            "t": 0.496,
+            "r": 0.482,
+            "b": 0.548,
+            "coord_origin": "TOPLEFT"
+          },
+          "charspan": [
+            0,
+            208
+          ]
+        }
+      ],
       "orig": "(2) A List-item is a paragraph with hanging indentation. Singleline elements can qualify as List-item if the neighbour elements expose hanging indentation. Bullet or enumeration symbols are not a requirement.",
       "text": "(2) A List-item is a paragraph with hanging indentation. Singleline elements can qualify as List-item if the neighbour elements expose hanging indentation. Bullet or enumeration symbols are not a requirement.",
       "enumerated": false,
@@ -2335,7 +2440,22 @@
       "children": [],
       "content_layer": "body",
       "label": "list_item",
-      "prov": [],
+      "prov": [
+        {
+          "page_no": 5,
+          "bbox": {
+            "l": 0.106,
+            "t": 0.552,
+            "r": 0.48,
+            "b": 0.576,
+            "coord_origin": "TOPLEFT"
+          },
+          "charspan": [
+            0,
+            82
+          ]
+        }
+      ],
       "orig": "(3) For every Caption , there must be exactly one corresponding Picture or Table .",
       "text": "(3) For every Caption , there must be exactly one corresponding Picture or Table .",
       "enumerated": false,
@@ -2349,7 +2469,22 @@
       "children": [],
       "content_layer": "body",
       "label": "list_item",
-      "prov": [],
+      "prov": [
+        {
+          "page_no": 5,
+          "bbox": {
+            "l": 0.106,
+            "t": 0.578,
+            "r": 0.48,
+            "b": 0.602,
+            "coord_origin": "TOPLEFT"
+          },
+          "charspan": [
+            0,
+            70
+          ]
+        }
+      ],
       "orig": "(4) Connected sub-pictures are grouped together in one Picture object.",
       "text": "(4) Connected sub-pictures are grouped together in one Picture object.",
       "enumerated": false,
@@ -2363,7 +2498,22 @@
       "children": [],
       "content_layer": "body",
       "label": "list_item",
-      "prov": [],
+      "prov": [
+        {
+          "page_no": 5,
+          "bbox": {
+            "l": 0.106,
+            "t": 0.606,
+            "r": 0.432,
+            "b": 0.616,
+            "coord_origin": "TOPLEFT"
+          },
+          "charspan": [
+            0,
+            53
+          ]
+        }
+      ],
       "orig": "(5) Formula numbers are included in a Formula object.",
       "text": "(5) Formula numbers are included in a Formula object.",
       "enumerated": false,
@@ -2377,7 +2527,22 @@
       "children": [],
       "content_layer": "body",
       "label": "list_item",
-      "prov": [],
+      "prov": [
+        {
+          "page_no": 5,
+          "bbox": {
+            "l": 0.106,
+            "t": 0.62,
+            "r": 0.48,
+            "b": 0.658,
+            "coord_origin": "TOPLEFT"
+          },
+          "charspan": [
+            0,
+            160
+          ]
+        }
+      ],
       "orig": "(6) Emphasised text (e.g. in italic or bold) at the beginning of a paragraph is not considered a Section-header , unless it appears exclusively on its own line.",
       "text": "(6) Emphasised text (e.g. in italic or bold) at the beginning of a paragraph is not considered a Section-header , unless it appears exclusively on its own line.",
       "enumerated": false,
@@ -3480,7 +3645,22 @@
       "children": [],
       "content_layer": "body",
       "label": "list_item",
-      "prov": [],
+      "prov": [
+        {
+          "page_no": 8,
+          "bbox": {
+            "l": 0.524,
+            "t": 0.44,
+            "r": 0.912,
+            "b": 0.468,
+            "coord_origin": "TOPLEFT"
+          },
+          "charspan": [
+            0,
+            191
+          ]
+        }
+      ],
       "orig": "[1] Max G\u00f6bel, Tamir Hassan, Ermelinda Oro, and Giorgio Orsi. Icdar 2013 table competition. In 2013 12th International Conference on Document Analysis and Recognition , pages 1449-1453, 2013.",
       "text": "[1] Max G\u00f6bel, Tamir Hassan, Ermelinda Oro, and Giorgio Orsi. Icdar 2013 table competition. In 2013 12th International Conference on Document Analysis and Recognition , pages 1449-1453, 2013.",
       "enumerated": false,
@@ -3494,7 +3674,22 @@
       "children": [],
       "content_layer": "body",
       "label": "list_item",
-      "prov": [],
+      "prov": [
+        {
+          "page_no": 8,
+          "bbox": {
+            "l": 0.524,
+            "t": 0.47,
+            "r": 0.914,
+            "b": 0.508,
+            "coord_origin": "TOPLEFT"
+          },
+          "charspan": [
+            0,
+            279
+          ]
+        }
+      ],
       "orig": "[2] Christian Clausner, Apostolos Antonacopoulos, and Stefan Pletschacher. Icdar2017 competition on recognition of documents with complex layouts rdcl2017. In 2017 14th IAPR International Conference on Document Analysis and Recognition (ICDAR) , volume 01, pages 1404-1410, 2017.",
       "text": "[2] Christian Clausner, Apostolos Antonacopoulos, and Stefan Pletschacher. Icdar2017 competition on recognition of documents with complex layouts rdcl2017. In 2017 14th IAPR International Conference on Document Analysis and Recognition (ICDAR) , volume 01, pages 1404-1410, 2017.",
       "enumerated": false,
@@ -3508,7 +3703,22 @@
       "children": [],
       "content_layer": "body",
       "label": "list_item",
-      "prov": [],
+      "prov": [
+        {
+          "page_no": 8,
+          "bbox": {
+            "l": 0.524,
+            "t": 0.512,
+            "r": 0.912,
+            "b": 0.538,
+            "coord_origin": "TOPLEFT"
+          },
+          "charspan": [
+            0,
+            213
+          ]
+        }
+      ],
       "orig": "[3] Herv\u00e9 D\u00e9jean, Jean-Luc Meunier, Liangcai Gao, Yilun Huang, Yu Fang, Florian Kleber, and Eva-Maria Lang. ICDAR 2019 Competition on Table Detection and Recognition (cTDaR), April 2019. http://sac.founderit.com/.",
       "text": "[3] Herv\u00e9 D\u00e9jean, Jean-Luc Meunier, Liangcai Gao, Yilun Huang, Yu Fang, Florian Kleber, and Eva-Maria Lang. ICDAR 2019 Competition on Table Detection and Recognition (cTDaR), April 2019. http://sac.founderit.com/.",
       "enumerated": false,
@@ -3522,7 +3732,22 @@
       "children": [],
       "content_layer": "body",
       "label": "list_item",
-      "prov": [],
+      "prov": [
+        {
+          "page_no": 8,
+          "bbox": {
+            "l": 0.524,
+            "t": 0.542,
+            "r": 0.914,
+            "b": 0.58,
+            "coord_origin": "TOPLEFT"
+          },
+          "charspan": [
+            0,
+            251
+          ]
+        }
+      ],
       "orig": "[4] Antonio Jimeno Yepes, Peter Zhong, and Douglas Burdick. Competition on scientific literature parsing. In Proceedings of the International Conference on Document Analysis and Recognition , ICDAR, pages 605-617. LNCS 12824, SpringerVerlag, sep 2021.",
       "text": "[4] Antonio Jimeno Yepes, Peter Zhong, and Douglas Burdick. Competition on scientific literature parsing. In Proceedings of the International Conference on Document Analysis and Recognition , ICDAR, pages 605-617. LNCS 12824, SpringerVerlag, sep 2021.",
       "enumerated": false,
@@ -3536,7 +3761,22 @@
       "children": [],
       "content_layer": "body",
       "label": "list_item",
-      "prov": [],
+      "prov": [
+        {
+          "page_no": 8,
+          "bbox": {
+            "l": 0.524,
+            "t": 0.582,
+            "r": 0.914,
+            "b": 0.62,
+            "coord_origin": "TOPLEFT"
+          },
+          "charspan": [
+            0,
+            261
+          ]
+        }
+      ],
       "orig": "[5] Logan Markewich, Hao Zhang, Yubin Xing, Navid Lambert-Shirzad, Jiang Zhexin, Roy Lee, Zhi Li, and Seok-Bum Ko. Segmentation for document layout analysis: not dead yet. International Journal on Document Analysis and Recognition (IJDAR) , pages 1-11, 01 2022.",
       "text": "[5] Logan Markewich, Hao Zhang, Yubin Xing, Navid Lambert-Shirzad, Jiang Zhexin, Roy Lee, Zhi Li, and Seok-Bum Ko. Segmentation for document layout analysis: not dead yet. International Journal on Document Analysis and Recognition (IJDAR) , pages 1-11, 01 2022.",
       "enumerated": false,
@@ -3550,7 +3790,22 @@
       "children": [],
       "content_layer": "body",
       "label": "list_item",
-      "prov": [],
+      "prov": [
+        {
+          "page_no": 8,
+          "bbox": {
+            "l": 0.524,
+            "t": 0.622,
+            "r": 0.912,
+            "b": 0.65,
+            "coord_origin": "TOPLEFT"
+          },
+          "charspan": [
+            0,
+            235
+          ]
+        }
+      ],
       "orig": "[6] Xu Zhong, Jianbin Tang, and Antonio Jimeno-Yepes. Publaynet: Largest dataset ever for document layout analysis. In Proceedings of the International Conference on Document Analysis and Recognition , ICDAR, pages 1015-1022, sep 2019.",
       "text": "[6] Xu Zhong, Jianbin Tang, and Antonio Jimeno-Yepes. Publaynet: Largest dataset ever for document layout analysis. In Proceedings of the International Conference on Document Analysis and Recognition , ICDAR, pages 1015-1022, sep 2019.",
       "enumerated": false,
@@ -3564,7 +3819,22 @@
       "children": [],
       "content_layer": "body",
       "label": "list_item",
-      "prov": [],
+      "prov": [
+        {
+          "page_no": 8,
+          "bbox": {
+            "l": 0.524,
+            "t": 0.652,
+            "r": 0.914,
+            "b": 0.7,
+            "coord_origin": "TOPLEFT"
+          },
+          "charspan": [
+            0,
+            316
+          ]
+        }
+      ],
       "orig": "[7] Minghao Li, Yiheng Xu, Lei Cui, Shaohan Huang, Furu Wei, Zhoujun Li, and Ming Zhou. Docbank: A benchmark dataset for document layout analysis. In Proceedings of the 28th International Conference on Computational Linguistics , COLING, pages 949-960. International Committee on Computational Linguistics, dec 2020.",
       "text": "[7] Minghao Li, Yiheng Xu, Lei Cui, Shaohan Huang, Furu Wei, Zhoujun Li, and Ming Zhou. Docbank: A benchmark dataset for document layout analysis. In Proceedings of the 28th International Conference on Computational Linguistics , COLING, pages 949-960. International Committee on Computational Linguistics, dec 2020.",
       "enumerated": false,
@@ -3578,7 +3848,22 @@
       "children": [],
       "content_layer": "body",
       "label": "list_item",
-      "prov": [],
+      "prov": [
+        {
+          "page_no": 8,
+          "bbox": {
+            "l": 0.524,
+            "t": 0.702,
+            "r": 0.914,
+            "b": 0.73,
+            "coord_origin": "TOPLEFT"
+          },
+          "charspan": [
+            0,
+            172
+          ]
+        }
+      ],
       "orig": "[8] Riaz Ahmad, Muhammad Tanvir Afzal, and M. Qadir. Information extraction from pdf sources based on rule-based system using integrated formats. In SemWebEval@ESWC , 2016.",
       "text": "[8] Riaz Ahmad, Muhammad Tanvir Afzal, and M. Qadir. Information extraction from pdf sources based on rule-based system using integrated formats. In SemWebEval@ESWC , 2016.",
       "enumerated": false,
@@ -3592,7 +3877,22 @@
       "children": [],
       "content_layer": "body",
       "label": "list_item",
-      "prov": [],
+      "prov": [
+        {
+          "page_no": 8,
+          "bbox": {
+            "l": 0.524,
+            "t": 0.732,
+            "r": 0.914,
+            "b": 0.77,
+            "coord_origin": "TOPLEFT"
+          },
+          "charspan": [
+            0,
+            271
+          ]
+        }
+      ],
       "orig": "[9] Ross B. Girshick, Jeff Donahue, Trevor Darrell, and Jitendra Malik. Rich feature hierarchies for accurate object detection and semantic segmentation. In IEEE Conference on Computer Vision and Pattern Recognition , CVPR, pages 580-587. IEEE Computer Society, jun 2014.",
       "text": "[9] Ross B. Girshick, Jeff Donahue, Trevor Darrell, and Jitendra Malik. Rich feature hierarchies for accurate object detection and semantic segmentation. In IEEE Conference on Computer Vision and Pattern Recognition , CVPR, pages 580-587. IEEE Computer Society, jun 2014.",
       "enumerated": false,
@@ -3606,7 +3906,22 @@
       "children": [],
       "content_layer": "body",
       "label": "list_item",
-      "prov": [],
+      "prov": [
+        {
+          "page_no": 8,
+          "bbox": {
+            "l": 0.52,
+            "t": 0.772,
+            "r": 0.912,
+            "b": 0.79,
+            "coord_origin": "TOPLEFT"
+          },
+          "charspan": [
+            0,
+            149
+          ]
+        }
+      ],
       "orig": "[10] Ross B. Girshick. Fast R-CNN. In 2015 IEEE International Conference on Computer Vision , ICCV, pages 1440-1448. IEEE Computer Society, dec 2015.",
       "text": "[10] Ross B. Girshick. Fast R-CNN. In 2015 IEEE International Conference on Computer Vision , ICCV, pages 1440-1448. IEEE Computer Society, dec 2015.",
       "enumerated": false,
@@ -3620,7 +3935,22 @@
       "children": [],
       "content_layer": "body",
       "label": "list_item",
-      "prov": [],
+      "prov": [
+        {
+          "page_no": 8,
+          "bbox": {
+            "l": 0.52,
+            "t": 0.792,
+            "r": 0.912,
+            "b": 0.82,
+            "coord_origin": "TOPLEFT"
+          },
+          "charspan": [
+            0,
+            227
+          ]
+        }
+      ],
       "orig": "[11] Shaoqing Ren, Kaiming He, Ross Girshick, and Jian Sun. Faster r-cnn: Towards real-time object detection with region proposal networks. IEEE Transactions on Pattern Analysis and Machine Intelligence , 39(6):1137-1149, 2017.",
       "text": "[11] Shaoqing Ren, Kaiming He, Ross Girshick, and Jian Sun. Faster r-cnn: Towards real-time object detection with region proposal networks. IEEE Transactions on Pattern Analysis and Machine Intelligence , 39(6):1137-1149, 2017.",
       "enumerated": false,
@@ -3634,7 +3964,22 @@
       "children": [],
       "content_layer": "body",
       "label": "list_item",
-      "prov": [],
+      "prov": [
+        {
+          "page_no": 8,
+          "bbox": {
+            "l": 0.52,
+            "t": 0.824,
+            "r": 0.914,
+            "b": 0.85,
+            "coord_origin": "TOPLEFT"
+          },
+          "charspan": [
+            0,
+            192
+          ]
+        }
+      ],
       "orig": "[12] Kaiming He, Georgia Gkioxari, Piotr Doll\u00e1r, and Ross B. Girshick. Mask R-CNN. In IEEE International Conference on Computer Vision , ICCV, pages 2980-2988. IEEE Computer Society, Oct 2017.",
       "text": "[12] Kaiming He, Georgia Gkioxari, Piotr Doll\u00e1r, and Ross B. Girshick. Mask R-CNN. In IEEE International Conference on Computer Vision , ICCV, pages 2980-2988. IEEE Computer Society, Oct 2017.",
       "enumerated": false,
@@ -3648,7 +3993,22 @@
       "children": [],
       "content_layer": "body",
       "label": "list_item",
-      "prov": [],
+      "prov": [
+        {
+          "page_no": 8,
+          "bbox": {
+            "l": 0.52,
+            "t": 0.854,
+            "r": 0.914,
+            "b": 0.892,
+            "coord_origin": "TOPLEFT"
+          },
+          "charspan": [
+            0,
+            305
+          ]
+        }
+      ],
       "orig": "[13] Glenn Jocher, Alex Stoken, Ayush Chaurasia, Jirka Borovec, NanoCode012, TaoXie, Yonghye Kwon, Kalen Michael, Liu Changyu, Jiacong Fang, Abhiram V, Laughing, tkianai, yxNONG, Piotr Skalski, Adam Hogan, Jebastin Nadar, imyhxy, Lorenzo Mammana, Alex Wang, Cristi Fati, Diego Montes, Jan Hajek, Laurentiu",
       "text": "[13] Glenn Jocher, Alex Stoken, Ayush Chaurasia, Jirka Borovec, NanoCode012, TaoXie, Yonghye Kwon, Kalen Michael, Liu Changyu, Jiacong Fang, Abhiram V, Laughing, tkianai, yxNONG, Piotr Skalski, Adam Hogan, Jebastin Nadar, imyhxy, Lorenzo Mammana, Alex Wang, Cristi Fati, Diego Montes, Jan Hajek, Laurentiu",
       "enumerated": false,
@@ -3797,7 +4157,22 @@
       "children": [],
       "content_layer": "body",
       "label": "list_item",
-      "prov": [],
+      "prov": [
+        {
+          "page_no": 9,
+          "bbox": {
+            "l": 0.52,
+            "t": 0.666,
+            "r": 0.914,
+            "b": 0.684,
+            "coord_origin": "TOPLEFT"
+          },
+          "charspan": [
+            0,
+            153
+          ]
+        }
+      ],
       "orig": "[20] Shoubin Li, Xuyan Ma, Shuaiqun Pan, Jun Hu, Lin Shi, and Qing Wang. Vtlayout: Fusion of visual and text features for document layout analysis, 2021.",
       "text": "[20] Shoubin Li, Xuyan Ma, Shuaiqun Pan, Jun Hu, Lin Shi, and Qing Wang. Vtlayout: Fusion of visual and text features for document layout analysis, 2021.",
       "enumerated": false,
@@ -3811,7 +4186,22 @@
       "children": [],
       "content_layer": "body",
       "label": "list_item",
-      "prov": [],
+      "prov": [
+        {
+          "page_no": 9,
+          "bbox": {
+            "l": 0.088,
+            "t": 0.696,
+            "r": 0.482,
+            "b": 0.724,
+            "coord_origin": "TOPLEFT"
+          },
+          "charspan": [
+            0,
+            190
+          ]
+        }
+      ],
       "orig": "[14] Nicolas Carion, Francisco Massa, Gabriel Synnaeve, Nicolas Usunier, Alexander Kirillov, and Sergey Zagoruyko. End-to-end object detection with transformers. CoRR , abs/2005.12872, 2020.",
       "text": "[14] Nicolas Carion, Francisco Massa, Gabriel Synnaeve, Nicolas Usunier, Alexander Kirillov, and Sergey Zagoruyko. End-to-end object detection with transformers. CoRR , abs/2005.12872, 2020.",
       "enumerated": false,
@@ -3825,7 +4215,22 @@
       "children": [],
       "content_layer": "body",
       "label": "list_item",
-      "prov": [],
+      "prov": [
+        {
+          "page_no": 9,
+          "bbox": {
+            "l": 0.088,
+            "t": 0.726,
+            "r": 0.48,
+            "b": 0.744,
+            "coord_origin": "TOPLEFT"
+          },
+          "charspan": [
+            0,
+            132
+          ]
+        }
+      ],
       "orig": "[15] Mingxing Tan, Ruoming Pang, and Quoc V. Le. Efficientdet: Scalable and efficient object detection. CoRR , abs/1911.09070, 2019.",
       "text": "[15] Mingxing Tan, Ruoming Pang, and Quoc V. Le. Efficientdet: Scalable and efficient object detection. CoRR , abs/1911.09070, 2019.",
       "enumerated": false,
@@ -3839,7 +4244,22 @@
       "children": [],
       "content_layer": "body",
       "label": "list_item",
-      "prov": [],
+      "prov": [
+        {
+          "page_no": 9,
+          "bbox": {
+            "l": 0.088,
+            "t": 0.746,
+            "r": 0.482,
+            "b": 0.774,
+            "coord_origin": "TOPLEFT"
+          },
+          "charspan": [
+            0,
+            219
+          ]
+        }
+      ],
       "orig": "[16] Tsung-Yi Lin, Michael Maire, Serge J. Belongie, Lubomir D. Bourdev, Ross B. Girshick, James Hays, Pietro Perona, Deva Ramanan, Piotr Doll\u00e1r, and C. Lawrence Zitnick. Microsoft COCO: common objects in context, 2014.",
       "text": "[16] Tsung-Yi Lin, Michael Maire, Serge J. Belongie, Lubomir D. Bourdev, Ross B. Girshick, James Hays, Pietro Perona, Deva Ramanan, Piotr Doll\u00e1r, and C. Lawrence Zitnick. Microsoft COCO: common objects in context, 2014.",
       "enumerated": false,
@@ -3853,7 +4273,22 @@
       "children": [],
       "content_layer": "body",
       "label": "list_item",
-      "prov": [],
+      "prov": [
+        {
+          "page_no": 9,
+          "bbox": {
+            "l": 0.088,
+            "t": 0.776,
+            "r": 0.482,
+            "b": 0.794,
+            "coord_origin": "TOPLEFT"
+          },
+          "charspan": [
+            0,
+            100
+          ]
+        }
+      ],
       "orig": "[17] Yuxin Wu, Alexander Kirillov, Francisco Massa, Wan-Yen Lo, and Ross Girshick. Detectron2, 2019.",
       "text": "[17] Yuxin Wu, Alexander Kirillov, Francisco Massa, Wan-Yen Lo, and Ross Girshick. Detectron2, 2019.",
       "enumerated": false,
@@ -3867,7 +4302,22 @@
       "children": [],
       "content_layer": "body",
       "label": "list_item",
-      "prov": [],
+      "prov": [
+        {
+          "page_no": 9,
+          "bbox": {
+            "l": 0.088,
+            "t": 0.796,
+            "r": 0.482,
+            "b": 0.844,
+            "coord_origin": "TOPLEFT"
+          },
+          "charspan": [
+            0,
+            339
+          ]
+        }
+      ],
       "orig": "[18] Nikolaos Livathinos, Cesar Berrospi, Maksym Lysak, Viktor Kuropiatnyk, Ahmed Nassar, Andre Carvalho, Michele Dolfi, Christoph Auer, Kasper Dinkla, and Peter W. J. Staar. Robust pdf document conversion using recurrent neural networks. In Proceedings of the 35th Conference on Artificial Intelligence , AAAI, pages 1513715145, feb 2021.",
       "text": "[18] Nikolaos Livathinos, Cesar Berrospi, Maksym Lysak, Viktor Kuropiatnyk, Ahmed Nassar, Andre Carvalho, Michele Dolfi, Christoph Auer, Kasper Dinkla, and Peter W. J. Staar. Robust pdf document conversion using recurrent neural networks. In Proceedings of the 35th Conference on Artificial Intelligence , AAAI, pages 1513715145, feb 2021.",
       "enumerated": false,
@@ -3881,7 +4331,22 @@
       "children": [],
       "content_layer": "body",
       "label": "list_item",
-      "prov": [],
+      "prov": [
+        {
+          "page_no": 9,
+          "bbox": {
+            "l": 0.088,
+            "t": 0.848,
+            "r": 0.482,
+            "b": 0.894,
+            "coord_origin": "TOPLEFT"
+          },
+          "charspan": [
+            0,
+            336
+          ]
+        }
+      ],
       "orig": "[19] Yiheng Xu, Minghao Li, Lei Cui, Shaohan Huang, Furu Wei, and Ming Zhou. Layoutlm: Pre-training of text and layout for document image understanding. In Proceedings of the 26th ACM SIGKDD International Conference on Knowledge Discovery and Data Mining , KDD, pages 1192-1200, New York, USA, 2020. Association for Computing Machinery.",
       "text": "[19] Yiheng Xu, Minghao Li, Lei Cui, Shaohan Huang, Furu Wei, and Ming Zhou. Layoutlm: Pre-training of text and layout for document image understanding. In Proceedings of the 26th ACM SIGKDD International Conference on Knowledge Discovery and Data Mining , KDD, pages 1192-1200, New York, USA, 2020. Association for Computing Machinery.",
       "enumerated": false,
@@ -3895,7 +4360,22 @@
       "children": [],
       "content_layer": "body",
       "label": "list_item",
-      "prov": [],
+      "prov": [
+        {
+          "page_no": 9,
+          "bbox": {
+            "l": 0.52,
+            "t": 0.686,
+            "r": 0.914,
+            "b": 0.714,
+            "coord_origin": "TOPLEFT"
+          },
+          "charspan": [
+            0,
+            188
+          ]
+        }
+      ],
       "orig": "[21] Peng Zhang, Can Li, Liang Qiao, Zhanzhan Cheng, Shiliang Pu, Yi Niu, and Fei Wu. Vsr: A unified framework for document layout analysis combining vision, semantics and relations, 2021.",
       "text": "[21] Peng Zhang, Can Li, Liang Qiao, Zhanzhan Cheng, Shiliang Pu, Yi Niu, and Fei Wu. Vsr: A unified framework for document layout analysis combining vision, semantics and relations, 2021.",
       "enumerated": false,
@@ -3909,7 +4389,22 @@
       "children": [],
       "content_layer": "body",
       "label": "list_item",
-      "prov": [],
+      "prov": [
+        {
+          "page_no": 9,
+          "bbox": {
+            "l": 0.52,
+            "t": 0.716,
+            "r": 0.914,
+            "b": 0.754,
+            "coord_origin": "TOPLEFT"
+          },
+          "charspan": [
+            0,
+            290
+          ]
+        }
+      ],
       "orig": "[22] Peter W J Staar, Michele Dolfi, Christoph Auer, and Costas Bekas. Corpus conversion service: A machine learning platform to ingest documents at scale. In Proceedings of the 24th ACM SIGKDD International Conference on Knowledge Discovery and Data Mining , KDD, pages 774-782. ACM, 2018.",
       "text": "[22] Peter W J Staar, Michele Dolfi, Christoph Auer, and Costas Bekas. Corpus conversion service: A machine learning platform to ingest documents at scale. In Proceedings of the 24th ACM SIGKDD International Conference on Knowledge Discovery and Data Mining , KDD, pages 774-782. ACM, 2018.",
       "enumerated": false,
@@ -3923,7 +4418,22 @@
       "children": [],
       "content_layer": "body",
       "label": "list_item",
-      "prov": [],
+      "prov": [
+        {
+          "page_no": 9,
+          "bbox": {
+            "l": 0.52,
+            "t": 0.756,
+            "r": 0.914,
+            "b": 0.774,
+            "coord_origin": "TOPLEFT"
+          },
+          "charspan": [
+            0,
+            138
+          ]
+        }
+      ],
       "orig": "[23] Connor Shorten and Taghi M. Khoshgoftaar. A survey on image data augmentation for deep learning. Journal of Big Data , 6(1):60, 2019.",
       "text": "[23] Connor Shorten and Taghi M. Khoshgoftaar. A survey on image data augmentation for deep learning. Journal of Big Data , 6(1):60, 2019.",
       "enumerated": false,

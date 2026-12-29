@@ -4830,7 +4830,7 @@ class DoclingDocument(BaseModel):
             start_locs_match = re.search(r"<key_value_region>(.*?)<key", tokens)
             if start_locs_match:
                 overall_locs = start_locs_match.group(1)
-                overall_bbox = extract_bounding_box(overall_locs) if image else None
+                overall_bbox = extract_bounding_box(overall_locs)
                 overall_prov = (
                     ProvenanceItem(
                         bbox=overall_bbox.resize_by_scale(pg_width, pg_height),
@@ -4864,7 +4864,7 @@ class DoclingDocument(BaseModel):
                 # link tokens
                 link_matches = re.findall(r"<link_(\d+)>", raw_content)
 
-                cell_bbox = extract_bounding_box(raw_content) if image else None
+                cell_bbox = extract_bounding_box(raw_content)
                 cell_prov = None
                 if cell_bbox is not None:
                     cell_prov = ProvenanceItem(
@@ -5229,7 +5229,7 @@ class DoclingDocument(BaseModel):
                             enum_marker = str(enum_value) + "."
 
                         li_full_chunk = li_match.group(0)
-                        li_bbox = extract_bounding_box(li_full_chunk) if image else None
+                        li_bbox = extract_bounding_box(li_full_chunk)
                         text_content = extract_inner_text(li_full_chunk)
                         # Add list item
                         doc.add_list_item(

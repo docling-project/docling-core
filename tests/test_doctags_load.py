@@ -152,6 +152,74 @@ def test_doctags_load_preserves_angle_brackets_in_text():
     assert [t.text for t in doc.texts] == [original]
 
 
+def test_doctags_load_without_image_list_item_provenance():
+    # Regression for #435: list items loaded from DocTags without page images
+    # should still populate prov from their normalized <loc_...> coordinates.
+    doctags = (
+        "<doctag>"
+        "<unordered_list>"
+        "<list_item><loc_10><loc_20><loc_200><loc_40>First bullet</list_item>"
+        "<list_item><loc_10><loc_45><loc_200><loc_65>Second bullet</list_item>"
+        "</unordered_list>"
+        "<ordered_list>"
+        "<list_item><loc_10><loc_80><loc_250><loc_100>First numbered</list_item>"
+        "</ordered_list>"
+        "</doctag>"
+    )
+
+    doctags_doc = DocTagsDocument.from_doctags_and_image_pairs([doctags], None)
+    doc = DoclingDocument.load_from_doctags(doctags_doc)
+
+    assert len(doc.texts) == 3
+    expected = [
+        ("First bullet", (10 / 500, 20 / 500, 200 / 500, 40 / 500)),
+        ("Second bullet", (10 / 500, 45 / 500, 200 / 500, 65 / 500)),
+        ("First numbered", (10 / 500, 80 / 500, 250 / 500, 100 / 500)),
+    ]
+    for item, (text, coords) in zip(doc.texts, expected):
+        assert item.text == text
+        assert len(item.prov) == 1
+        prov = item.prov[0]
+        assert prov.page_no == 1
+        assert prov.charspan == (0, len(text))
+        assert (prov.bbox.l, prov.bbox.t, prov.bbox.r, prov.bbox.b) == coords
+
+
+def test_doctags_load_without_image_kv_region_provenance():
+    # Regression for #435: key-value regions and cells loaded from DocTags
+    # without page images should still extract normalized <loc_...> bounding boxes.
+    doctags = Path("tests/data/doc/doc_with_kv.dt").read_text(encoding="utf-8")
+    doctags_doc = DocTagsDocument.from_doctags_and_image_pairs([doctags], None)
+    doc = DoclingDocument.load_from_doctags(doctags_doc)
+
+    assert len(doc.key_value_items) == 1
+    kv = doc.key_value_items[0]
+    assert len(kv.prov) == 1
+    overall = kv.prov[0]
+    assert overall.page_no == 1
+    assert overall.charspan == (0, 0)
+    assert (overall.bbox.l, overall.bbox.t, overall.bbox.r, overall.bbox.b) == (
+        30 / 500,
+        50 / 500,
+        434 / 500,
+        444 / 500,
+    )
+
+    assert len(kv.graph.cells) > 0
+    for cell in kv.graph.cells:
+        assert cell.prov is not None
+        assert cell.prov.page_no == 1
+        assert cell.prov.charspan == (0, 0)
+    first_cell = kv.graph.cells[0]
+    assert first_cell.prov is not None
+    assert (first_cell.prov.bbox.l, first_cell.prov.bbox.t, first_cell.prov.bbox.r, first_cell.prov.bbox.b) == (
+        31 / 500,
+        51 / 500,
+        49 / 500,
+        60 / 500,
+    )
+
+
 def test_doctags_inline():
     src_path = Path("tests/data/doc/2408.09869v3_enriched.dt")
     with open(src_path) as f:
