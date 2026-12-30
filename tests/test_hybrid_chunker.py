@@ -867,6 +867,44 @@ def test_table_caption_does_not_shrink_later_chunks(caption_repeats):
         assert lines.count(f"| {region} | {notes.strip()} |") == 1, texts
 
 
+@pytest.mark.parametrize(
+    "num_rows, num_cols",
+    [
+        (1, 2),  # the only row is the header
+        (13, 12),  # wide and tall, so it is split by columns and rows
+    ],
+)
+def test_table_caption_that_fills_a_chunk_keeps_the_table(num_rows, num_cols):
+    """A caption that does not fit next to the header costs the table neither its cells nor its headers."""
+    doc = DoclingDocument(name="long_caption")
+    caption = doc.add_text(label=DocItemLabel.CAPTION, text="Table 1: " + "quarterly revenue by region " * 16)
+    cells = [
+        TableCell(
+            text=f"Column {c}" if r == 0 else f"stable growth {r} {c}",
+            start_row_offset_idx=r,
+            end_row_offset_idx=r + 1,
+            start_col_offset_idx=c,
+            end_col_offset_idx=c + 1,
+            column_header=(r == 0),
+        )
+        for r in range(num_rows)
+        for c in range(num_cols)
+    ]
+    doc.add_table(data=TableData(num_rows=num_rows, num_cols=num_cols, table_cells=cells), caption=caption)
+
+    chunker = HybridChunker(
+        tokenizer=HuggingFaceTokenizer(tokenizer=INNER_TOKENIZER, max_tokens=MAX_TOKENS),
+        serializer_provider=CompactMarkdownSerializerProvider(),
+    )
+    texts = [chunk.text for chunk in chunker.chunk(dl_doc=doc)]
+
+    assert all(chunker.tokenizer.count_tokens(text) <= MAX_TOKENS for text in texts), texts
+    assert sum(text.count("quarterly") for text in texts) == 16, texts
+    for cell in cells:
+        assert any(f"| {cell.text} |" in text for text in texts), (cell.text, texts)
+    assert all("| Column " in text for text in texts if "stable" in text), texts
+
+
 def test_chunk_html_table_serializer(dl_doc_0):
     """Test chunking with HTML table serializer."""
     EXPECTED_OUT_FILE = "tests/data/chunker/0e_out_chunks.json"

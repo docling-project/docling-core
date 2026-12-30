@@ -213,6 +213,9 @@ class LineBasedTokenChunker(BaseChunker):
                     serializer_provider=self.serializer_provider,
                 )
                 chunks = preamble_chunker.chunk_text([preamble]) + chunks
+                if not lines and current:
+                    # No line will follow the prefix, and a prefix without lines is not emitted below
+                    chunks.append(current)
             elif chunks:
                 chunks[0] = first
             else:
