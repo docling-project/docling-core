@@ -343,8 +343,7 @@ class HybridChunker(BaseChunker):
           split line-by-line via ``LineBasedTokenChunker``.  The header rows are
           used as a prefix so they are reproduced at the top of every segment.
           Any preamble text that precedes the first table row (e.g. a caption) is
-          included in the prefix to account for its token cost, but is stripped
-          from every later segment that repeats the prefix so it does not repeat.
+          emitted once, before the rows, and takes no budget from later segments.
 
           When ``omit_header_on_overflow`` is ``False`` and a body row is too
           wide to fit alongside the full header, the table is partitioned vertically
@@ -382,7 +381,6 @@ class HybridChunker(BaseChunker):
             else:
                 preamble = ""
             table_prefix = "".join(header_lines)
-            full_prefix = preamble + table_prefix
 
             # Check whether any body row is too wide to fit alongside the full header.
             # Uses the concatenated token count (not the sum) to match the same
@@ -407,15 +405,11 @@ class HybridChunker(BaseChunker):
                 line_chunker = LineBasedTokenChunker(
                     tokenizer=self.tokenizer,
                     max_tokens_override=available_length,
-                    prefix=full_prefix,
+                    prefix=table_prefix,
                     omit_prefix_on_overflow=self.omit_header_on_overflow,
                     serializer_provider=self.serializer_provider,
                 )
-                segments = line_chunker.chunk_text(lines=body_lines)
-                if preamble:
-                    segments = segments[:1] + [
-                        s[len(preamble) :] if s.startswith(full_prefix) else s for s in segments[1:]
-                    ]
+                segments = line_chunker.chunk_text(lines=body_lines, preamble=preamble)
         else:
             if not _SEMCHUNK_AVAILABLE:
                 raise ImportError(_SEMCHUNK_INSTALL_HINT) from _SEMCHUNK_IMPORT_ERROR

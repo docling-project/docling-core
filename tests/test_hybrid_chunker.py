@@ -825,6 +825,48 @@ def test_table_caption_stripping_keeps_rows_without_repeated_header():
     assert all(caption_text not in text for text in texts[1:]), texts
 
 
+@pytest.mark.parametrize(
+    "caption_repeats",
+    [
+        8,  # fits with the header, but not with the header and a row
+        16,  # does not fit with the header
+    ],
+)
+def test_table_caption_does_not_shrink_later_chunks(caption_repeats):
+    """A caption costs later chunks no tokens, so rows that fit under the header stay whole, with it."""
+    caption_text = "Table 1: " + "quarterly revenue by region " * caption_repeats
+    rows = [["Region", "Notes"]] + [[f"Region {r}", "stable growth " * 8] for r in range(6)]
+
+    doc = DoclingDocument(name="long_caption")
+    caption = doc.add_text(label=DocItemLabel.CAPTION, text=caption_text)
+    cells = [
+        TableCell(
+            text=text,
+            start_row_offset_idx=r,
+            end_row_offset_idx=r + 1,
+            start_col_offset_idx=c,
+            end_col_offset_idx=c + 1,
+            column_header=(r == 0),
+        )
+        for r, row in enumerate(rows)
+        for c, text in enumerate(row)
+    ]
+    doc.add_table(data=TableData(num_rows=len(rows), num_cols=2, table_cells=cells), caption=caption)
+
+    chunker = HybridChunker(
+        tokenizer=HuggingFaceTokenizer(tokenizer=INNER_TOKENIZER, max_tokens=MAX_TOKENS),
+        serializer_provider=CompactMarkdownSerializerProvider(),
+    )
+    texts = [chunk.text for chunk in chunker.chunk(dl_doc=doc)]
+
+    assert all(chunker.tokenizer.count_tokens(text) <= MAX_TOKENS for text in texts), texts
+    assert sum(text.count("quarterly") for text in texts) == caption_repeats, texts
+    assert all("| Region | Notes |" in text for text in texts if "stable" in text), texts
+    lines = [line for text in texts for line in text.splitlines()]
+    for region, notes in rows[1:]:
+        assert lines.count(f"| {region} | {notes.strip()} |") == 1, texts
+
+
 def test_chunk_html_table_serializer(dl_doc_0):
     """Test chunking with HTML table serializer."""
     EXPECTED_OUT_FILE = "tests/data/chunker/0e_out_chunks.json"
