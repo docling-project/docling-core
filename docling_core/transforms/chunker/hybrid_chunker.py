@@ -343,8 +343,7 @@ class HybridChunker(BaseChunker):
           split line-by-line via ``LineBasedTokenChunker``.  The header rows are
           used as a prefix so they are reproduced at the top of every segment.
           Any preamble text that precedes the first table row (e.g. a caption) is
-          included in the prefix to account for its token cost, but is stripped
-          from every later segment that repeats the prefix so it does not repeat.
+          emitted once, before the rows, and takes no budget from later segments.
 
           When ``omit_header_on_overflow`` is ``False`` and a body row is too
           wide to fit alongside the full header, the table is partitioned vertically
@@ -382,7 +381,6 @@ class HybridChunker(BaseChunker):
             else:
                 preamble = ""
             table_prefix = "".join(header_lines)
-            full_prefix = preamble + table_prefix
 
             # Check whether any body row is too wide to fit alongside the full header.
             # Uses the concatenated token count (not the sum) to match the same
@@ -407,15 +405,11 @@ class HybridChunker(BaseChunker):
                 line_chunker = LineBasedTokenChunker(
                     tokenizer=self.tokenizer,
                     max_tokens_override=available_length,
-                    prefix=full_prefix,
+                    prefix=table_prefix,
                     omit_prefix_on_overflow=self.omit_header_on_overflow,
                     serializer_provider=self.serializer_provider,
                 )
-                segments = line_chunker.chunk_text(lines=body_lines)
-                if preamble:
-                    segments = segments[:1] + [
-                        s[len(preamble) :] if s.startswith(full_prefix) else s for s in segments[1:]
-                    ]
+                segments = line_chunker.chunk_text(lines=body_lines, preamble=preamble)
         else:
             if not _SEMCHUNK_AVAILABLE:
                 raise ImportError(_SEMCHUNK_INSTALL_HINT) from _SEMCHUNK_IMPORT_ERROR
@@ -615,19 +609,17 @@ class HybridChunker(BaseChunker):
                 lines.append("| " + " | ".join(brow[col_start:col_end]) + " |\n")
             return "".join(lines)
 
-        def build_header(c_start: int, c_end: int, include_preamble: bool) -> str:
-            """Construct the header text (and optional preamble) for columns [c_start, c_end)."""
+        def build_header(c_start: int, c_end: int) -> str:
+            """Construct the header text for columns [c_start, c_end)."""
             lines: list[str] = []
-            if include_preamble and preamble:
-                lines.append(preamble)
             for hrow in header_cell_rows:
                 lines.append("| " + " | ".join(hrow[c_start:c_end]) + " |\n")
             lines.append("| " + " | ".join(["-"] * (c_end - c_start)) + " |\n")
             return "".join(lines)
 
-        def row_fits_with_header(c_start: int, c_end: int, include_preamble: bool) -> bool:
+        def row_fits_with_header(c_start: int, c_end: int) -> bool:
             """Return True if all individual body rows can fit alongside the sub-table header."""
-            hdr = build_header(c_start, c_end, include_preamble=include_preamble)
+            hdr = build_header(c_start, c_end)
             if self.tokenizer.count_tokens(hdr) >= available_length:
                 return False
             for brow in body_cell_rows:
@@ -665,7 +657,7 @@ class HybridChunker(BaseChunker):
                 best_row_end: int | None = None
                 while lo <= hi:
                     mid = (lo + hi) // 2
-                    if row_fits_with_header(col_start, mid, include_preamble=first):
+                    if row_fits_with_header(col_start, mid):
                         best_row_end = mid
                         lo = mid + 1
                     else:
@@ -674,7 +666,7 @@ class HybridChunker(BaseChunker):
                 if best_row_end is None:
                     best_row_end = col_start + 1
 
-                sub_header = build_header(col_start, best_row_end, include_preamble=first)
+                sub_header = build_header(col_start, best_row_end)
                 sub_body_lines = ["| " + " | ".join(brow[col_start:best_row_end]) + " |\n" for brow in body_cell_rows]
 
                 line_chunker = LineBasedTokenChunker(
@@ -684,12 +676,7 @@ class HybridChunker(BaseChunker):
                     omit_prefix_on_overflow=self.omit_header_on_overflow,
                     serializer_provider=self.serializer_provider,
                 )
-                slice_segments = line_chunker.chunk_text(lines=sub_body_lines)
-                if preamble and first:
-                    slice_segments = slice_segments[:1] + [
-                        s[len(preamble) :] if s.startswith(sub_header) else s for s in slice_segments[1:]
-                    ]
-                segments.extend(slice_segments)
+                segments.extend(line_chunker.chunk_text(lines=sub_body_lines, preamble=preamble if first else ""))
                 col_start = best_row_end
 
             first = False

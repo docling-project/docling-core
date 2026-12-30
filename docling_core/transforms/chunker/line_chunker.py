@@ -164,7 +164,18 @@ class LineBasedTokenChunker(BaseChunker):
                 ),
             )
 
-    def chunk_text(self, lines: list[str]) -> list[str]:
+    def chunk_text(self, lines: list[str], preamble: str = "") -> list[str]:
+        """Split lines into chunks within the token limit, starting each chunk with the prefix.
+
+        Args:
+            lines: The lines to chunk.
+            preamble: Text emitted once, before the first prefix. It shares the first
+                chunk with the prefix and the first line if they fit together, and is
+                emitted on its own otherwise.
+
+        Returns:
+            The chunk texts.
+        """
         chunks = []
 
         # Handle prefix chunks - add them first if prefix is too large
@@ -191,6 +202,25 @@ class LineBasedTokenChunker(BaseChunker):
                 # Normal case: prefix fits in a single chunk or no prefix
                 current = self.prefix
                 current_len = self.prefix_len
+
+        if preamble:
+            # The first chunk is either already complete (prefix only) or takes the first line
+            first = preamble + (chunks[0] if chunks else current + "".join(lines[:1]))
+            if self.tokenizer.count_tokens(first) > self.max_tokens:
+                preamble_chunker = LineBasedTokenChunker(
+                    tokenizer=self.tokenizer,
+                    max_tokens_override=self.max_tokens_override,
+                    serializer_provider=self.serializer_provider,
+                )
+                chunks = preamble_chunker.chunk_text([preamble]) + chunks
+                if not lines and current:
+                    # No line will follow the prefix, and a prefix without lines is not emitted below
+                    chunks.append(current)
+            elif chunks:
+                chunks[0] = first
+            else:
+                current = preamble + current
+                current_len = self.tokenizer.count_tokens(current)
 
         for line in lines:
             remaining = line
