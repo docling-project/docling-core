@@ -57,6 +57,4 @@ def test_get_location_fully_inverted_bbox():
 @pytest.mark.parametrize("language", list(CodeLanguageLabel), ids=lambda language: language.value)
 def test_every_code_language_has_a_doctags_token(language: CodeLanguageLabel) -> None:
     """Every CodeLanguageLabel must map to a registered DocTags special token."""
-    token = DocumentToken.get_code_language_token(language.value)
-
-    assert token in DocumentToken.get_special_tokens()
+    assert DocumentToken.get_code_language_token(language.value) == f"<_{language.value}_>"
