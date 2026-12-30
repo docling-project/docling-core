@@ -1,5 +1,6 @@
 """Optional source bindings collected while deserializing DocLang."""
 
+from collections import Counter
 from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass, field
@@ -62,25 +63,37 @@ class _DocLangSourceRecorder:
 
     source_map: DocLangSourceMap | None = None
     _suspended: bool = False
+    # The last step of the XPath of each element whose parent has been numbered.
+    _steps: dict[Element, str] = field(default_factory=dict)
+
+    def _step(self, el: Element) -> str:
+        """Return the last step of the XPath of ``el``.
+
+        All children of a parent are numbered at once: counting the siblings of each element anew
+        takes quadratic time in a flat document.
+        """
+        parent = el.parentNode
+        if not isinstance(parent, Element):
+            return f"d:{self._local_name(el)}"
+        if el not in self._steps:
+            counts: Counter[str] = Counter()
+            for child in parent.childNodes:
+                if isinstance(child, Element):
+                    name = self._local_name(child)
+                    counts[name] += 1
+                    self._steps[child] = f"d:{name}[{counts[name]}]"
+        return self._steps[el]
 
     @staticmethod
-    def _xpath(el: Element) -> str:
+    def _local_name(el: Element) -> str:
+        return el.localName or el.tagName.rsplit(":", maxsplit=1)[-1]
+
+    def _xpath(self, el: Element) -> str:
         parts: list[str] = []
         current: Node | None = el
         while isinstance(current, Element):
-            name = current.localName or current.tagName.rsplit(":", maxsplit=1)[-1]
-            parent = current.parentNode
-            if isinstance(parent, Element):
-                siblings = [
-                    child
-                    for child in parent.childNodes
-                    if isinstance(child, Element)
-                    and (child.localName or child.tagName.rsplit(":", maxsplit=1)[-1]) == name
-                ]
-                parts.append(f"d:{name}[{siblings.index(current) + 1}]")
-            else:
-                parts.append(f"d:{name}")
-            current = parent
+            parts.append(self._step(current))
+            current = current.parentNode
         return "/" + "/".join(reversed(parts))
 
     def bind_item(self, el: Element, item: NodeItem) -> None:
