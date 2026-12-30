@@ -1209,6 +1209,53 @@ def test_merge_chunks_corrects_token_estimate(tokenizer_cls):
     _assert_chunk_windows(chunker, merged, [it for c in chunks for it in c.meta.doc_items])
 
 
+def test_merge_chunks_separates_markdown_table_from_following_content():
+    """Without a blank line, Markdown reads the content after a table as more table rows."""
+    doc = DoclingDocument(name="t")
+    doc.add_text(label=DocItemLabel.TEXT, text="Before.")
+    for text in ("Between.", "After."):
+        table = TableData(num_rows=0, num_cols=2)
+        table.add_row(["a", "b"])
+        table.add_row(["1", "2"])
+        for cell in table.table_cells[:2]:
+            cell.column_header = True
+        doc.add_table(data=table)
+        doc.add_table(data=table)
+        doc.add_text(label=DocItemLabel.TEXT, text=text)
+        doc.add_text(label=DocItemLabel.TEXT, text="More.")
+
+    chunker = HybridChunker(
+        tokenizer=_WordCountTokenizer(max_tokens=500),
+        serializer_provider=CompactMarkdownSerializerProvider(),
+    )
+    chunks = list(chunker.chunk(dl_doc=doc))
+
+    table_text = "| a | b |\n| - | - |\n| 1 | 2 |"
+    assert [c.text for c in chunks] == [
+        f"Before.\n{table_text}\n\n{table_text}\n\nBetween.\nMore.\n{table_text}\n\n{table_text}\n\nAfter.\nMore."
+    ]
+
+
+@pytest.mark.parametrize(
+    ("next_text", "expected_delim"),
+    [
+        pytest.param("| 3 | 4 |", "\n", id="more-rows"),
+        pytest.param("| c | d |\n| - | - |\n| 3 | 4 |", "\n\n", id="new-header"),
+    ],
+)
+def test_merge_chunks_keeps_split_markdown_table_rows_together(next_text, expected_delim):
+    """Rows cut off from their table rejoin it, unless they repeat a header."""
+    doc = DoclingDocument(name="t")
+    table = doc.add_table(data=TableData())
+    texts = ["| a | b |\n| - | - |\n| 1 | 2 |", next_text]
+    chunks = [DocChunk(text=text, meta=DocMeta(doc_items=[table])) for text in texts]
+    chunker = HybridChunker(tokenizer=_WordCountTokenizer(max_tokens=500))
+
+    merged = chunker._merge_chunks_with_matching_metadata(chunks)
+
+    assert [c.text for c in merged] == [expected_delim.join(texts)]
+
+
 def test_contextualized_markdown_table_chunks_respect_token_limit():
     max_tokens = 64
     doc, _ = _build_wide_header_table()

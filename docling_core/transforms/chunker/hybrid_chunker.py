@@ -3,6 +3,7 @@
 import warnings
 from collections.abc import Iterable, Iterator
 from functools import cached_property
+from itertools import pairwise
 from typing import Any, Optional, Union, cast
 
 from pydantic import BaseModel, ConfigDict, Field, computed_field, model_validator
@@ -424,6 +425,28 @@ class HybridChunker(BaseChunker):
             segments = cast(list[str], sem_segments)
         return segments
 
+    def _get_delimiter(self, text: str, next_text: str) -> str:
+        """Get the delimiter to put between two joined chunk texts.
+
+        Args:
+            text: The first chunk text.
+            next_text: The chunk text that follows.
+
+        Returns:
+            A blank line if ``text`` ends with a Markdown table that ``next_text``
+            would otherwise become part of, ``delim`` in all other cases.
+        """
+        ends_with_table_row = text.rsplit("\n", 1)[-1].startswith("|") and any(
+            MARKDOWN_SEPARATOR_ROW_RE.match(line) for line in text.splitlines()
+        )
+        if not ends_with_table_row or not next_text or "\n\n" in self.delim:
+            return self.delim
+
+        # rows without a header of their own continue the table
+        next_lines = next_text.splitlines()
+        has_header = len(next_lines) > 1 and MARKDOWN_SEPARATOR_ROW_RE.match(next_lines[1]) is not None
+        return self.delim if next_text.startswith("|") and not has_header else "\n\n"
+
     def _merge_chunks_with_matching_metadata(self, chunks: list[DocChunk]) -> list[DocChunk]:
         """Merge neighboring chunks with matching headings, keeping windows within max_tokens.
 
@@ -445,13 +468,18 @@ class HybridChunker(BaseChunker):
         # token cost of the delimiter between two joined chunk texts
         delim_tokens = self._estimate_delimiter_tokens()
         chunk_token_counts = [self.tokenizer.count_tokens(text=chk.text) for chk in chunks]
+        # delimiter in front of each chunk text, except at the start of a window
+        delims = ["", *(self._get_delimiter(a.text, b.text) for a, b in pairwise(chunks))]
 
         def build_candidate(window_start: int, window_end: int) -> DocChunk:
             """Build a merged chunk from the window (window_end is inclusive)."""
             doc_items = [it for chk in chunks[window_start : window_end + 1] for it in chk.meta.doc_items]
+            text = chunks[window_start].text + "".join(
+                delims[i] + chunks[i].text for i in range(window_start + 1, window_end + 1)
+            )
             return DocChunk(
                 # TODO: merging should ideally be done by the serializer:
-                text=self.delim.join([chk.text for chk in chunks[window_start : window_end + 1]]),
+                text=text,
                 meta=DocMeta(
                     doc_items=doc_items,
                     headings=chunks[window_start].meta.headings,
