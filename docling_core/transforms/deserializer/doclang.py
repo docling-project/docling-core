@@ -1712,6 +1712,8 @@ class DocLangDocDeserializer(BaseDocDeserializer, BaseModel):
             and isinstance(existing, TableItem)
         ):
             self._source_recorder.bind_item(otsl_el, existing)
+            if existing.meta is None:  # each fragment repeats the meta of the table
+                self._apply_meta_from_head_nodes(item=existing, head_nodes=head_nodes)
             row_offset, col_offset = _thread_table_merge_offset(existing, tbl_provs[0]) if tbl_provs else (0, 0)
             for prov in tbl_provs:
                 existing.prov.append(prov)
@@ -1761,6 +1763,7 @@ class DocLangDocDeserializer(BaseDocDeserializer, BaseModel):
         if thread_id:
             self._register_thread(thread_id=thread_id, host=table_host, item=tbl)
         self._attach_satellites(item=tbl, captions=captions + extra_captions, footnotes=footnotes)
+        self._apply_meta_from_head_nodes(item=tbl, head_nodes=head_nodes)
 
     def _parse_picture(self, *, doc: DoclingDocument, el: Element, parent: NodeItem | None) -> None:
         """Parse ``<picture>`` or a ``<group>`` wrapping it (with satellites)."""

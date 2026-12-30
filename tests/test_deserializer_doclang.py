@@ -24,6 +24,7 @@ from docling_core.types.doc import (
     DescriptionMetaField,
     DocItemLabel,
     DoclingDocument,
+    FloatingMeta,
     Formatting,
     ImageRefMode,
     MoleculeMetaField,
@@ -2139,6 +2140,75 @@ def test_picture_molecule_meta_roundtrip():
 
     dt2 = _serialize(doc2)
     verify(reserialized_dclg, dt2)
+
+
+@pytest.mark.parametrize("label", [DocItemLabel.TABLE, DocItemLabel.DOCUMENT_INDEX])
+@pytest.mark.parametrize("footnote", [False, True])
+def test_table_meta_roundtrip(label: DocItemLabel, footnote: bool):
+    """The summary and the description of a table survive, also in a group with a footnote."""
+    doc = DoclingDocument(name="t")
+    data = TableData(num_cols=2)
+    data.add_row(["Foo", "Bar"])
+    table = doc.add_table(data=data, label=label, caption=doc.add_text(label=DocItemLabel.CAPTION, text="Caption"))
+    if footnote:
+        table.footnotes.append(doc.add_text(label=DocItemLabel.FOOTNOTE, text="Note", parent=table).get_ref())
+    table.meta = FloatingMeta(
+        summary=SummaryMetaField(text="A summary"),
+        description=DescriptionMetaField(text="Foo < Bar & more"),
+    )
+
+    dt = _serialize(doc)
+    doc2 = _deserialize(dt)
+
+    assert len(doc2.tables) == 1
+    assert doc2.tables[0].label == label
+    assert doc2.tables[0].meta == table.meta
+    assert doc2.tables[0].caption_text(doc2) == "Caption"
+    assert [cell.text for cell in doc2.tables[0].data.table_cells] == ["Foo", "Bar"]
+    assert _serialize(doc2) == dt
+
+
+def test_table_custom_meta_is_read():
+    """The custom fields in the head of a table are read like those of other elements."""
+    doc = _deserialize(
+        "<doclang><table><description>What it shows</description>"
+        "<custom><my_corp__note>a note</my_corp__note></custom><fcel/>A<nl/></table></doclang>"
+    )
+    meta = doc.tables[0].meta
+    assert meta is not None and meta.description is not None
+    assert meta.description.text == "What it shows"
+    assert meta.get_custom_part() == {"my_corp__note": "a note"}
+
+
+def test_threaded_table_meta_roundtrip():
+    """Each fragment of a table repeats its meta, and the merged table has it once."""
+    doc = _doc_cross_page_table()
+    doc.tables[0].meta = FloatingMeta(description=DescriptionMetaField(text="Over two pages"))
+
+    dt = _serialize(doc)
+    assert dt.count("<thread ") == 2
+    doc2 = _deserialize(dt)
+
+    assert len(doc2.tables) == 1
+    assert doc2.tables[0].meta == doc.tables[0].meta
+    assert _serialize(doc2) == dt
+
+
+def test_threaded_table_keeps_the_first_meta():
+    """A later fragment sets the meta only when no earlier one has it, and does not repeat custom fields."""
+
+    def fragment(head: str, cell: str) -> str:
+        return f'<table><thread thread_id="1"/>{head}<fcel/>{cell}<nl/></table>'
+
+    note = "<custom><my_corp__note>a note</my_corp__note></custom>"
+    doc = _deserialize(f"<doclang>{fragment(note, 'A')}{fragment(note, 'B')}</doclang>")
+    assert len(doc.tables) == 1 and doc.tables[0].meta is not None
+    assert doc.tables[0].meta.get_custom_part() == {"my_corp__note": "a note"}
+
+    late = fragment("<description>Late</description>", "B")
+    doc = _deserialize(f"<doclang>{fragment('', 'A')}{late}</doclang>")
+    assert len(doc.tables) == 1 and doc.tables[0].meta is not None
+    assert doc.tables[0].meta == FloatingMeta(description=DescriptionMetaField(text="Late"))
 
 
 def test_roundtrip_with_layers():
