@@ -10,6 +10,7 @@ from docling_core.transforms.serializer.doctags import (
     DocTagsParams,
 )
 from docling_core.types.doc import DocItemLabel, DoclingDocument, Formatting, TableData
+from docling_core.types.doc.labels import CodeLanguageLabel
 
 from .test_serialization import build_rich_heading_doc, verify
 
@@ -165,3 +166,27 @@ def test_doctags_rich_heading_keeps_inline_content(level: int | None, following:
     assert "Body under it." not in heading_tag[2]
     assert tokens.count("Heading eq") == 1
     assert tokens.index("Body under it.") > heading_tag.end()
+
+
+@pytest.mark.parametrize(
+    "language",
+    [
+        CodeLanguageLabel.DOCLANG,
+        CodeLanguageLabel.JSON,
+        CodeLanguageLabel.LATEX,
+        CodeLanguageLabel.TIKZ,
+    ],
+    ids=lambda language: language.value,
+)
+def test_doctags_code_item_keeps_surrounding_text(language: CodeLanguageLabel) -> None:
+    """A code item keeps the text items around it in the export."""
+    doc = DoclingDocument(name="t")
+    doc.add_text(label=DocItemLabel.TEXT, text="before")
+    doc.add_code(text='{"a": 1}', code_language=language)
+    doc.add_text(label=DocItemLabel.TEXT, text="after")
+
+    txt = serialize_doctags(doc)
+
+    assert "<text>before</text>" in txt
+    assert f"<_{language.value}_>" in txt
+    assert "<text>after</text>" in txt
