@@ -507,24 +507,32 @@ class DocLangDocDeserializer(BaseDocDeserializer, BaseModel):
         """Return True when ``element`` is an unthreaded item without any content."""
         return thread_id is None and self._is_empty_text_block(element)
 
-    def _parse_text_like(self, *, doc: DoclingDocument, el: Element, parent: NodeItem | None) -> None:
-        """Parse text-like tokens (text, caption, footnotes, code, formula)."""
+    def _is_mixed_text_like(self, el: Element) -> bool:
+        """Return True when a text-like element holds inline runs rather than one plain or formatted text."""
+        if el.tagName == DocLangToken.TEXT.value and self._checkbox_text_block(el) is not None:
+            return False
         element_children = [
             node for node in el.childNodes if isinstance(node, Element) and not self._is_element_head_tag(node)
         ]
-
         thread_id = self._extract_thread_id(el)
         simple_text = self._get_children_simple_text_block(el)
         # an element without any content is an empty item, not a (childless) inline group
-        is_empty = simple_text is None and self._is_empty_item(el, thread_id=thread_id)
-        checkbox_block = self._checkbox_text_block(el) if el.tagName == DocLangToken.TEXT.value else None
-        if (
-            checkbox_block is None
-            and not is_empty
-            and (len(element_children) > 1 or (simple_text is None and thread_id is None))
-        ):
+        if simple_text is None and self._is_empty_item(el, thread_id=thread_id):
+            return False
+        return len(element_children) > 1 or (simple_text is None and thread_id is None)
+
+    def _parse_text_like(self, *, doc: DoclingDocument, el: Element, parent: NodeItem | None) -> None:
+        """Parse text-like tokens (text, caption, footnotes, code, formula)."""
+        if self._is_mixed_text_like(el):
             self._parse_mixed_text_like(doc=doc, el=el, parent=parent)
             return
+
+        element_children = [
+            node for node in el.childNodes if isinstance(node, Element) and not self._is_element_head_tag(node)
+        ]
+        thread_id = self._extract_thread_id(el)
+        is_empty = self._get_children_simple_text_block(el) is None and self._is_empty_item(el, thread_id=thread_id)
+        checkbox_block = self._checkbox_text_block(el) if el.tagName == DocLangToken.TEXT.value else None
 
         prov_list = self._extract_provenance(doc=doc, el=el)
         content_layer = self._extract_layer(el=el)
@@ -1107,6 +1115,16 @@ class DocLangDocDeserializer(BaseDocDeserializer, BaseModel):
         }
     )
 
+    # Head tokens that do not make the text of a list item complex.
+    _LIST_ITEM_TEXT_HEAD_TAGS: ClassVar[frozenset[str]] = frozenset(
+        {
+            DocLangToken.LOCATION.value,
+            DocLangToken.LAYER.value,
+            DocLangToken.DESCRIPTION.value,
+            DocLangToken.SUMMARY.value,
+            DocLangToken.CUSTOM.value,
+        }
+    )
     _LIST_ITEM_SEGMENT_SIBLING_TAGS: ClassVar[frozenset[str]] = frozenset(
         {
             DocLangToken.LIST.value,
@@ -1192,8 +1210,8 @@ class DocLangDocDeserializer(BaseDocDeserializer, BaseModel):
         rest_elements = [node for node in rest_nodes if isinstance(node, Element)]
 
         if (
-            leading_text
-            and rest_elements
+            rest_elements
+            and len(rest_elements) == len(rest_nodes)
             and all(el.tagName in self._LIST_ITEM_SEGMENT_SIBLING_TAGS for el in rest_elements)
         ):
             li = self._add_list_item_with_provenance(
@@ -1411,8 +1429,7 @@ class DocLangDocDeserializer(BaseDocDeserializer, BaseModel):
                     element_children = [
                         node
                         for node in content_el.childNodes
-                        if isinstance(node, Element)
-                        and node.tagName not in {DocLangToken.LOCATION.value, DocLangToken.LAYER.value}
+                        if isinstance(node, Element) and node.tagName not in self._LIST_ITEM_TEXT_HEAD_TAGS
                     ]
 
                     # If it has complex content (multiple elements or non-simple content), dispatch it
@@ -1424,7 +1441,7 @@ class DocLangDocDeserializer(BaseDocDeserializer, BaseModel):
                             enumerated=ordered,
                             marker=marker_text,
                         )
-                        self._dispatch_element(doc=doc, el=content_el, parent=li)
+                        self._parse_list_item_text(doc=doc, el=content_el, item=li)
                     else:
                         # Simple text item
                         prov_list = self._extract_provenance(doc=doc, el=content_el)
@@ -1465,8 +1482,7 @@ class DocLangDocDeserializer(BaseDocDeserializer, BaseModel):
                     element_children = [
                         node
                         for node in first_el.childNodes
-                        if isinstance(node, Element)
-                        and node.tagName not in {DocLangToken.LOCATION.value, DocLangToken.LAYER.value}
+                        if isinstance(node, Element) and node.tagName not in self._LIST_ITEM_TEXT_HEAD_TAGS
                     ]
 
                     if len(element_children) <= 1 and self._get_children_simple_text_block(first_el) is not None:
@@ -1492,7 +1508,8 @@ class DocLangDocDeserializer(BaseDocDeserializer, BaseModel):
                             enumerated=ordered,
                             marker=marker_text,
                         )
-                        for content_el in content_elements:
+                        self._parse_list_item_text(doc=doc, el=first_el, item=li)
+                        for content_el in remaining_els:
                             self._dispatch_element(doc=doc, el=content_el, parent=li)
                 else:
                     # General case: dispatch all elements as children
@@ -1509,6 +1526,44 @@ class DocLangDocDeserializer(BaseDocDeserializer, BaseModel):
                 item = li_group.children[child_count].resolve(doc)
                 if isinstance(item, ListItem):
                     self._source_recorder.bind_item(ldiv_el, item)
+                    self._apply_list_item_meta(
+                        doc=doc, item=item, content_nodes=all_content_nodes, content_elements=content_elements
+                    )
+
+    def _parse_list_item_text(self, *, doc: DoclingDocument, el: Element, item: ListItem) -> None:
+        """Parse the ``<text>`` that holds the text of a list item, whose content is more than one plain run."""
+        prov_list = self._extract_provenance(doc=doc, el=el)
+        if not prov_list or not self._is_mixed_text_like(el):
+            self._dispatch_element(doc=doc, el=el, parent=item)
+            return
+        # The location is that of the list item: its runs need no text item in between.
+        item.prov = [prov_list[0]]
+        self._apply_initial_text_provenance(item, text="", prov_list=prov_list)
+        self._parse_host_runs(doc=doc, el=el, item=item)
+        self._source_recorder.bind_item(el, item)
+
+    def _apply_list_item_meta(
+        self,
+        *,
+        doc: DoclingDocument,
+        item: ListItem,
+        content_nodes: Sequence[Node],
+        content_elements: Sequence[Element],
+    ) -> None:
+        """Restore the meta of a list item from its head after ``<ldiv>``, or from the ``<text>`` that holds its text."""
+        body_nodes = self._content_nodes_after_list_item_head(content_nodes)
+        self._apply_meta_from_head_nodes(item=item, head_nodes=content_nodes[: len(content_nodes) - len(body_nodes)])
+        if item.meta is not None or not content_elements:
+            return
+        first_el = content_elements[0]
+        if first_el.tagName == DocLangToken.TEXT.value:
+            # A <text> that became an item of its own has its meta already.
+            if item.text or (item.children and isinstance(item.children[0].resolve(doc), InlineGroup)):
+                self._apply_custom_meta_from_element(item=item, el=first_el)
+        elif first_el.tagName == DocLangToken.GROUP.value and self._is_empty_text_block(first_el):
+            # The head of a located item without text of its own, before its nested lists and pictures.
+            item.prov = item.prov or self._extract_provenance(doc=doc, el=first_el)
+            self._apply_custom_meta_from_element(item=item, el=first_el)
 
     # ------------- Inline groups -------------
     @staticmethod
@@ -1657,15 +1712,19 @@ class DocLangDocDeserializer(BaseDocDeserializer, BaseModel):
             content_layer=content_layer,
         )
         self._apply_initial_text_provenance(item, text="", prov_list=prov_list)
-        _, body_nodes = self._split_element_children_head_body(el)
-        self._parse_inline_group(doc=doc, el=el, parent=item, nodes=body_nodes)
-        if content_layer is not None:
-            # Inline runs inherit the host layer, including captions parsed directly.
-            for node, _ in doc.iterate_items(root=item, with_groups=True, included_content_layers=set(ContentLayer)):
-                node.content_layer = content_layer
+        self._parse_host_runs(doc=doc, el=el, item=item)
         self._apply_custom_meta_from_element(item=item, el=el)
         self._source_recorder.bind_item(el, item)
         return item
+
+    def _parse_host_runs(self, *, doc: DoclingDocument, el: Element, item: TextItem) -> None:
+        """Parse the body of ``el`` as the InlineGroup of its host item."""
+        _, body_nodes = self._split_element_children_head_body(el)
+        self._parse_inline_group(doc=doc, el=el, parent=item, nodes=body_nodes)
+        if (content_layer := self._extract_layer(el=el)) is not None:
+            # Inline runs inherit the host layer, including captions parsed directly.
+            for node, _ in doc.iterate_items(root=item, with_groups=True, included_content_layers=set(ContentLayer)):
+                node.content_layer = content_layer
 
     # ------------- Floating items (table / picture) -------------
 

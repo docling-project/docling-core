@@ -450,28 +450,40 @@ def _element_head_prefix(
     if caption_text:
         parts.append(caption_text)
     if include_item_meta_head:
-        if (
-            isinstance(item, FloatingItem)
-            and item.meta
-            and item.meta.description
-            and _meta_field_serialization_allowed(MetaFieldName.DESCRIPTION, params)
-        ):
-            parts.append(
-                _wrap(
-                    text=_escape_text(item.meta.description.text, params),
-                    wrap_tag=DocLangToken.DESCRIPTION.value,
-                )
-            )
-        if item.meta and item.meta.summary and _meta_field_serialization_allowed(MetaFieldName.SUMMARY, params):
-            parts.append(
-                _wrap(
-                    text=_escape_text(item.meta.summary.text, params),
-                    wrap_tag=DocLangToken.SUMMARY.value,
-                )
-            )
+        parts.append(_create_item_meta_tokens(item=item, params=params))
     if custom_text:
         parts.append(custom_text)
     return "".join(parts)
+
+
+def _create_item_meta_tokens(*, item: DocItem, params: DocLangParams) -> str:
+    """Create the ``<description>`` and ``<summary>`` of an element head."""
+    parts: list[str] = []
+    if (
+        isinstance(item, FloatingItem)
+        and item.meta
+        and item.meta.description
+        and _meta_field_serialization_allowed(MetaFieldName.DESCRIPTION, params)
+    ):
+        parts.append(
+            _wrap(
+                text=_escape_text(item.meta.description.text, params),
+                wrap_tag=DocLangToken.DESCRIPTION.value,
+            )
+        )
+    if item.meta and item.meta.summary and _meta_field_serialization_allowed(MetaFieldName.SUMMARY, params):
+        parts.append(
+            _wrap(
+                text=_escape_text(item.meta.summary.text, params),
+                wrap_tag=DocLangToken.SUMMARY.value,
+            )
+        )
+    return "".join(parts)
+
+
+def _runs_hold_list_item_head(*, item: ListItem, doc: DoclingDocument) -> bool:
+    """True when the text of a list item is its leading inline group, which writes its location and meta."""
+    return not item.text and bool(item.children) and isinstance(item.children[0].resolve(doc), InlineGroup)
 
 
 def _serialize_floating_caption_head(
@@ -1116,11 +1128,7 @@ class DocLangTextSerializer(BaseModel, BaseTextSerializer):
         Returns True if the ListItem has empty text, provenance, and its first
         child is an InlineGroup (which will handle location tokens itself).
         """
-        if not item.text and item.prov and item.children:
-            first_child_ref = item.children[0]
-            first_child_item = first_child_ref.resolve(doc)
-            return isinstance(first_child_item, InlineGroup)
-        return False
+        return bool(item.prov) and _runs_hold_list_item_head(item=item, doc=doc)
 
     def _list_item_has_segment_siblings(self, *, item: ListItem, doc: DoclingDocument) -> bool:
         """True when markup besides the list item text is emitted in the same ldiv segment."""
@@ -1282,7 +1290,17 @@ class DocLangTextSerializer(BaseModel, BaseTextSerializer):
                 # Empty ldiv (self-closing)
                 ldiv_element = DocLangVocabulary._create_selfclosing_token(token=DocLangToken.LDIV)
 
-        custom_head = _serialize_item_custom_head(item=item, doc_serializer=doc_serializer, params=params, **kwargs)
+        # The runs of a list item write its meta after its location (see DocLangInlineSerializer).
+        runs_hold_meta = (
+            isinstance(item, ListItem)
+            and ContentType.TEXT_OTHER in params.content_types
+            and _runs_hold_list_item_head(item=item, doc=doc)
+        )
+        custom_head = (
+            ""
+            if runs_hold_meta
+            else _serialize_item_custom_head(item=item, doc_serializer=doc_serializer, params=params, **kwargs)
+        )
 
         # Skip adding location tokens if this is a ListItem with InlineGroup child
         # (InlineSerializer will handle location tokens using parent's provenance)
@@ -1315,36 +1333,25 @@ class DocLangTextSerializer(BaseModel, BaseTextSerializer):
         runs_href = _shared_href(group=first_child, doc=doc) if isinstance(first_child, InlineGroup) else None
         head_href = runs_href if isinstance(first_child, InlineGroup) else href_uri
         include_href = head_href is not None
-        if not skip_location:
-            # An inline run is located through its host.
-            head_params = params.model_copy()
-            head_params.add_location = params.add_location and not is_inline_scope
-            parts.append(
-                _element_head_prefix(
-                    item=item,
-                    doc=doc,
-                    params=head_params,
-                    label_value=code_label,
-                    caption_text=caption_head or None,
-                    custom_text=custom_head or None,
-                    include_href=include_href,
-                    href_uri=head_href,
-                    # An inline run inherits its host's layer; a head token here is invalid mid-content.
-                    include_layer=not is_inline_scope,
-                    thread_id=thread_id,
-                )
+        # An inline run is located through its host.
+        head_params = params.model_copy()
+        head_params.add_location = params.add_location and not is_inline_scope and not skip_location
+        parts.append(
+            _element_head_prefix(
+                item=item,
+                doc=doc,
+                params=head_params,
+                label_value=code_label,
+                caption_text=caption_head or None,
+                custom_text=custom_head or None,
+                include_item_meta_head=not runs_hold_meta,
+                include_href=include_href,
+                href_uri=head_href,
+                # An inline run inherits its host's layer; a head token here is invalid mid-content.
+                include_layer=not is_inline_scope,
+                thread_id=thread_id,
             )
-        else:
-            if code_label:
-                parts.append(_create_label_token(value=code_label))
-            if thread_id:
-                parts.append(DocLangVocabulary._create_threading_token(thread_id=thread_id))
-            if head_href:
-                parts.append(_create_href_token(uri=head_href))
-            if layer_token := _create_layer_token(item=item, params=params):
-                parts.append(layer_token)
-            if custom_head:
-                parts.append(custom_head)
+        )
 
         text_part = ""
         if (
@@ -1909,11 +1916,13 @@ class DocLangTableSerializer(BaseTableSerializer):
             if otsl_text:
                 inner_parts.append(otsl_text)
 
+        custom_head = _serialize_item_custom_head(item=item, doc_serializer=doc_serializer, params=params, **kwargs)
         head = _element_head_prefix(
             item=item,
             doc=doc,
             params=params,
             caption_text=caption_head or None,
+            custom_text=custom_head or None,
             thread_id=thread_id,
         )
         table_text = _wrap(text=head + "".join(inner_parts), wrap_tag=host_token.value)
@@ -2091,6 +2100,16 @@ class DocLangInlineSerializer(BaseInlineSerializer):
                         yres=params.ysize,
                     )
                     parts.append(create_ser_result(text=loc_str))
+        if (
+            isinstance(parent_item, ListItem)
+            and parent_item.children[0].cref == item.self_ref
+            and _runs_hold_list_item_head(item=parent_item, doc=doc)
+            and (
+                meta_head := _create_item_meta_tokens(item=parent_item, params=params)
+                + _serialize_item_custom_head(item=parent_item, doc_serializer=doc_serializer, params=params, **kwargs)
+            )
+        ):
+            parts.append(create_ser_result(text=meta_head))
         head_parts = list(parts)
         # Runs nested in a group read as part of its flow: only a head needs an element of its own.
         if isinstance(parent_item, InlineGroup):
