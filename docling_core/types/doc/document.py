@@ -1429,8 +1429,20 @@ class DoclingDocument(BaseModel):
         return False
 
     def _hierarchize(self):
-        """Structure the document's titles and headings into an explicit hierarchy based on their levels."""
-        section_root_by_level: dict[int, TitleItem | SectionHeaderItem] = {-1: self.body}
+        """Structure the document's titles and headings into an explicit hierarchy based on their levels.
+
+        An inline group under a text item is inline content of that item. Thus a
+        paragraph that is an inline group gets an owner, a text item with no text of
+        its own, before it moves under a title or heading.
+
+        A title or heading is a section only for the items of its own content
+        layer: a title in the furniture (for example the HTML `<title>`) does not
+        take the body content under it.
+        """
+        roots_by_layer: dict[ContentLayer, dict[int, NodeItem]] = {}
+        # A move can put an item before items that were done already (for example
+        # under a furniture title): the traversal that resumes there skips them.
+        done: set[str] = set()
         resume_node: NodeItem | None = self.body
 
         while resume_node:
@@ -1443,6 +1455,8 @@ class DoclingDocument(BaseModel):
                         continue
                     else:
                         resume_node = None
+                elif item.self_ref in done:
+                    continue
 
                 # Skip items that are descendants of FloatingItem containers (tables, pictures, key-values, forms)
                 # These have structural parent-child relationships that must be preserved:
@@ -1462,6 +1476,7 @@ class DoclingDocument(BaseModel):
                 # determine which section root this item should belong to
                 introduced_level = self._get_heading_level(node=item)
                 target_root_level = -1
+                section_root_by_level = roots_by_layer.setdefault(item.content_layer, {-1: self.body})
                 for level in section_root_by_level.keys():
                     if level > target_root_level and (introduced_level is None or level < introduced_level):
                         target_root_level = level
@@ -1469,12 +1484,25 @@ class DoclingDocument(BaseModel):
 
                 # ensure the item is hooked to the target root
                 if item.parent and not self._is_descendant_of(node1=item, node2=target_section_root):
-                    # print(f"Will move {item.self_ref=} to {target_root.self_ref=}")
+                    if self._is_bare_paragraph(item) and isinstance(target_section_root, TextItem):
+                        # An inline group under a text item is inline content of that
+                        # item. A paragraph that moves under a heading thus gets an
+                        # owner, so it does not become part of the heading text.
+                        owner = TextItem(
+                            self_ref="#",
+                            label=DocItemLabel.TEXT,
+                            text="",
+                            orig="",
+                            content_layer=item.content_layer,
+                        )
+                        self._shift_down(old_subroot=item, new_subroot=owner)
+                        item = owner
                     self._move_subtree(old_subroot=item, new_subroot=target_section_root)
                     # in case of moving, restart traversal from the right place in the updated tree
                     resume_node = item
                     break
 
+                done.add(item.self_ref)
                 if introduced_level is not None:  # i.e. a heading was found
                     # remove shadowed headings
                     keys_to_delete = [k for k in section_root_by_level if k >= introduced_level]
@@ -1483,7 +1511,15 @@ class DoclingDocument(BaseModel):
                     section_root_by_level[introduced_level] = item
 
     def _flatten(self):
-        """Flatten the document's titles and headings into a single level."""
+        """Flatten the document's titles and headings into a single level.
+
+        The content of a title or heading moves to the container of the title or
+        heading, just after it. Two kinds of children stay on the title or heading,
+        because they are not content of the section: the inline groups, which hold
+        the text of the title or heading, and the notes (for example, a comment on
+        the heading). A paragraph that `_hierarchize()` gave an owner is again an
+        inline group, so `_flatten()` undoes `_hierarchize()`.
+        """
         resume_node: NodeItem | None = self.body
 
         while resume_node:
@@ -1500,10 +1536,11 @@ class DoclingDocument(BaseModel):
                 if isinstance(item, TitleItem | SectionHeaderItem):
                     child_refs_to_move = [
                         child_ref
-                        for idx, child_ref in enumerate(item.children)
-                        if not (  # don't move inline groups that capture the actual heading text (e.g. rich)
-                            item.text == "" and idx == 0 and isinstance(child_ref.resolve(doc=self), InlineGroup)
-                        )
+                        for child_ref in item.children
+                        # don't move inline groups: they hold the text of the heading
+                        if not isinstance(child_ref.resolve(doc=self), InlineGroup)
+                        # don't move the notes of the heading (e.g. a comment on it)
+                        and child_ref.resolve(doc=self).content_layer != ContentLayer.NOTES
                     ]
                     if child_refs_to_move:
                         self._shift_down(
@@ -1512,12 +1549,42 @@ class DoclingDocument(BaseModel):
                         )
                         tmp_node = item.parent.resolve(doc=self)
 
+                        owners: list[NodeItem] = []
                         for child_ref in child_refs_to_move:
                             child = child_ref.resolve(doc=self)
-                            self._move_subtree(old_subroot=child, new_subroot=tmp_node)
+                            if self._is_paragraph_owner(child):
+                                # The owner that `_hierarchize()` gave to a paragraph:
+                                # in a flat document, the paragraph is the inline group.
+                                group = child.children[0].resolve(doc=self)
+                                self._move_subtree(old_subroot=group, new_subroot=tmp_node)
+                                owners.append(child)
+                            else:
+                                self._move_subtree(old_subroot=child, new_subroot=tmp_node)
                         self._shift_up(old_subroot=tmp_node)
+                        if owners:
+                            self.delete_items(node_items=owners)
                         resume_node = item
                         break
+
+    def _is_bare_paragraph(self, node: NodeItem) -> bool:
+        """Whether the node is an inline group that is a paragraph, not the text of an item."""
+        return (
+            isinstance(node, InlineGroup)
+            and node.parent is not None
+            and not isinstance(node.parent.resolve(doc=self), TextItem)
+        )
+
+    def _is_paragraph_owner(self, node: NodeItem) -> bool:
+        """Whether the node is a text item with no text of its own that holds one paragraph."""
+        return (
+            type(node) is TextItem
+            and node.label == DocItemLabel.TEXT
+            and node.text == ""
+            and node.formatting is None
+            and node.hyperlink is None
+            and len(node.children) == 1
+            and isinstance(node.children[0].resolve(doc=self), InlineGroup)
+        )
 
     ###################################
     # TODO: refactor add* methods below

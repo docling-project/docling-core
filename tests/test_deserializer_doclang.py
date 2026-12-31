@@ -4,6 +4,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 import pytest
+from pydantic import AnyUrl
 
 from docling_core.transforms.deserializer.doclang import DocLangDocDeserializer
 from docling_core.transforms.serializer.doclang import (
@@ -18,14 +19,17 @@ from docling_core.transforms.serializer.latex import LaTeXDocSerializer
 from docling_core.transforms.serializer.markdown import MarkdownDocSerializer
 from docling_core.transforms.serializer.plain_text import PlainTextDocSerializer
 from docling_core.types.doc import (
+    BaseMeta,
     BoundingBox,
     ContentLayer,
     CoordOrigin,
     DescriptionMetaField,
     DocItemLabel,
     DoclingDocument,
+    FloatingMeta,
     Formatting,
     ImageRefMode,
+    ListItem,
     MoleculeMetaField,
     PictureClassificationMetaField,
     PictureClassificationPrediction,
@@ -2139,6 +2143,105 @@ def test_picture_molecule_meta_roundtrip():
 
     dt2 = _serialize(doc2)
     verify(reserialized_dclg, dt2)
+
+
+@pytest.mark.parametrize("label", [DocItemLabel.TABLE, DocItemLabel.DOCUMENT_INDEX])
+@pytest.mark.parametrize("footnote", [False, True])
+def test_table_meta_roundtrip(label: DocItemLabel, footnote: bool):
+    """The summary, description and custom fields of a table survive, also in a group with a footnote."""
+    doc = DoclingDocument(name="t")
+    data = TableData(num_cols=2)
+    data.add_row(["Foo", "Bar"])
+    table = doc.add_table(data=data, label=label, caption=doc.add_text(label=DocItemLabel.CAPTION, text="Caption"))
+    if footnote:
+        table.footnotes.append(doc.add_text(label=DocItemLabel.FOOTNOTE, text="Note", parent=table).get_ref())
+    table.meta = FloatingMeta(
+        summary=SummaryMetaField(text="A summary"),
+        description=DescriptionMetaField(text="Foo < Bar & more"),
+    )
+    table.meta.set_custom_field(namespace="my_corp", name="note", value="a note")
+
+    dt = _serialize(doc)
+    doc2 = _deserialize(dt)
+
+    assert len(doc2.tables) == 1
+    assert doc2.tables[0].label == label
+    assert doc2.tables[0].meta == table.meta
+    assert doc2.tables[0].caption_text(doc2) == "Caption"
+    assert [cell.text for cell in doc2.tables[0].data.table_cells] == ["Foo", "Bar"]
+    assert _serialize(doc2) == dt
+
+
+@pytest.mark.parametrize("use_virtual_text", [True, False])
+@pytest.mark.parametrize("located", [False, True])
+@pytest.mark.parametrize("nested", [False, True])
+@pytest.mark.parametrize("content", ["plain", "runs", "link", "empty"])
+def test_list_item_meta_roundtrip(content: str, nested: bool, located: bool, use_virtual_text: bool):
+    """A list item keeps its summary, custom fields and location, however its text is written."""
+    doc = DoclingDocument(name="t")
+    _add_default_page(doc)
+    group = doc.add_list_group()
+    item = doc.add_list_item(
+        "one" if content == "plain" else "", parent=group, prov=_default_prov() if located else None
+    )
+    item.meta = BaseMeta(summary=SummaryMetaField(text="A summary"))
+    item.meta.set_custom_field(namespace="my_corp", name="note", value="a note")
+    if content in {"runs", "link"}:
+        runs = doc.add_inline_group(parent=item)
+        doc.add_text(label=DocItemLabel.TEXT, text="a ", parent=runs)
+        doc.add_text(
+            label=DocItemLabel.TEXT,
+            text="b",
+            parent=runs,
+            formatting=Formatting(bold=True),
+            hyperlink=AnyUrl("https://example.com/") if content == "link" else None,
+        )
+    if nested:
+        doc.add_list_item("sub", parent=doc.add_list_group(parent=item))
+    doc.add_list_item("two", parent=group)
+
+    params = DocLangParams(use_virtual_text=use_virtual_text)
+    dt = DocLangDocSerializer(doc=doc, params=params).serialize().text
+    doc2 = _deserialize(dt)
+
+    items = [it for it, _ in doc2.iterate_items() if isinstance(it, ListItem)]
+    assert items[0].meta == item.meta
+    assert [it.meta for it in items[1:]] == [None] * (len(items) - 1)
+    assert items[0].text == item.text
+    assert bool(items[0].prov) == located
+    assert [type(ref.resolve(doc2)) for ref in items[0].children] == [type(ref.resolve(doc)) for ref in item.children]
+    assert DocLangDocSerializer(doc=doc2, params=params).serialize().text == dt
+
+
+def test_threaded_table_meta_roundtrip():
+    """Each fragment of a table repeats its meta, and the merged table has it once."""
+    doc = _doc_cross_page_table()
+    doc.tables[0].meta = FloatingMeta(description=DescriptionMetaField(text="Over two pages"))
+
+    dt = _serialize(doc)
+    assert dt.count("<thread ") == 2
+    doc2 = _deserialize(dt)
+
+    assert len(doc2.tables) == 1
+    assert doc2.tables[0].meta == doc.tables[0].meta
+    assert _serialize(doc2) == dt
+
+
+def test_threaded_table_keeps_the_first_meta():
+    """A later fragment sets the meta only when no earlier one has it, and does not repeat custom fields."""
+
+    def fragment(head: str, cell: str) -> str:
+        return f'<table><thread thread_id="1"/>{head}<fcel/>{cell}<nl/></table>'
+
+    note = "<custom><my_corp__note>a note</my_corp__note></custom>"
+    doc = _deserialize(f"<doclang>{fragment(note, 'A')}{fragment(note, 'B')}</doclang>")
+    assert len(doc.tables) == 1 and doc.tables[0].meta is not None
+    assert doc.tables[0].meta.get_custom_part() == {"my_corp__note": "a note"}
+
+    late = fragment("<description>Late</description>", "B")
+    doc = _deserialize(f"<doclang>{fragment('', 'A')}{late}</doclang>")
+    assert len(doc.tables) == 1 and doc.tables[0].meta is not None
+    assert doc.tables[0].meta == FloatingMeta(description=DescriptionMetaField(text="Late"))
 
 
 def test_roundtrip_with_layers():

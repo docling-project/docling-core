@@ -50,6 +50,7 @@ from docling_core.types.doc.document import (
     GraphData,
     GraphLink,
     ImageRef,
+    ListItem,
     RichTableCell,
     TableCell,
 )
@@ -635,6 +636,48 @@ def test_mini_inline():
     ser_txt = ser_res.text
     exp_file = Path("./tests/data/doc/mini_inline.gt.dclg.xml")
     verify_doclang(exp_file=exp_file, actual=ser_txt)
+
+
+def test_list_item_with_linked_run_keeps_its_text_wrapper():
+    """A list item with a link is one text block, as a paragraph is.
+
+    In a virtual text (the content after ``<ldiv/>``) a ``<text>`` reads as a block of its
+    own, so the runs of the item go in a ``<text>``. An item without a link stays virtual.
+    """
+    doc = DoclingDocument(name="test")
+    ul = doc.add_list_group()
+    linked = doc.add_inline_group(parent=doc.add_list_item(text="", parent=ul))
+    doc.add_text(label=DocItemLabel.TEXT, text="Wulungu Depression", parent=linked, formatting=Formatting(bold=True))
+    doc.add_text(label=DocItemLabel.TEXT, text=" was formed by ", parent=linked)
+    doc.add_text(label=DocItemLabel.TEXT, text="faulting", parent=linked, hyperlink="https://example.com/fault")
+    doc.add_text(label=DocItemLabel.TEXT, text=" and flat.", parent=linked)
+    plain = doc.add_inline_group(parent=doc.add_list_item(text="", parent=ul))
+    doc.add_text(label=DocItemLabel.TEXT, text="Plain", parent=plain, formatting=Formatting(bold=True))
+    doc.add_text(label=DocItemLabel.TEXT, text=" text.", parent=plain)
+
+    actual = DocLangDocSerializer(doc=doc, params=DocLangParams(include_version=False)).serialize().text
+
+    assert actual == (
+        "<doclang>\n"
+        "  <list>\n"
+        "    <ldiv/>\n"
+        "    <text><bold>Wulungu Depression</bold> was formed by "
+        '<text><href uri="https://example.com/fault"/>faulting</text> and flat.</text>\n'
+        "    <ldiv/>\n"
+        "    <bold>Plain</bold> text.\n"
+        "  </list>\n"
+        "</doclang>"
+    )
+    validate_dclg_xml(actual)
+    read = DocLangDocDeserializer().deserialize_str(actual)
+    items = [item for item, _ in read.iterate_items() if isinstance(item, ListItem)]
+    runs = [ref.resolve(read) for ref in items[0].children[0].resolve(read).children]
+    assert [(run.text, str(run.hyperlink) if run.hyperlink else None) for run in runs] == [
+        ("Wulungu Depression", None),
+        (" was formed by ", None),
+        ("faulting", "https://example.com/fault"),
+        (" and flat.", None),
+    ]
 
 
 def _doc_picture_body_inline_and_formula() -> DoclingDocument:
