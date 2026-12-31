@@ -1121,15 +1121,15 @@ wheels = [
 
 [[package]]
 name = "doclang"
-version = "0.11.0"
+version = "0.12.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "lxml" },
     { name = "typer" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/d5/01/ee2a284f60468dcf988c114fbf8dfcce0e3de4461f91fd139a9c8214409c/doclang-0.11.0.tar.gz", hash = "sha256:f360ef8433e789d393d0bcdd731c9bef0c74a80518cb6321aaf7bb7142a727a4", size = 116612, upload-time = "2026-12-04T15:21:44.958Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/ea/66/9561ddbdc9352e9aa22c0611dfc16c36bc230a33efed9ef86f44f1ce92d3/doclang-0.12.0.tar.gz", hash = "sha256:d5ace51252abe2e4d546fc8559824d804010010d19e2288e116b29b60e9c6388", size = 127725, upload-time = "2026-12-10T13:02:35.072Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/5b/24/3aa477b6eb4061dd6c94e13eec0dd219b41e12d20830fed7c3a51bade90a/doclang-0.11.0-py3-none-any.whl", hash = "sha256:5ed135da821d9a238debd564135995f357c4f7be767dc0b71f36329ba272c5d5", size = 127742, upload-time = "2026-12-04T15:21:43.478Z" },
+    { url = "https://files.pythonhosted.org/packages/a0/af/094f4d16333ff63a0292f4974af50bee4e216ae518731314a69d62f76f5f/doclang-0.12.0-py3-none-any.whl", hash = "sha256:b87c0786478f26bdc3b20ff02eecbf412a7c425a0763ae205876c8bbef85c0f6", size = 140678, upload-time = "2026-12-10T13:02:33.793Z" },
 ]
 
 [package.optional-dependencies]
@@ -1238,8 +1238,8 @@ typecheck = [
 requires-dist = [
     { name = "datasets", marker = "extra == 'examples'", specifier = ">=4.0.0" },
     { name = "defusedxml", specifier = ">=0.7.1,<0.8.0" },
-    { name = "doclang", specifier = ">=0.11.0,<0.12" },
-    { name = "doclang", marker = "extra == 'dclq'", specifier = ">=0.11.0,<0.12" },
+    { name = "doclang", specifier = ">=0.12,<0.13" },
+    { name = "doclang", marker = "extra == 'dclq'", specifier = ">=0.12,<0.13" },
     { name = "jsonref", specifier = ">=1.1.0,<2.0.0" },
     { name = "jsonschema", specifier = ">=4.16.0,<5.0.0" },
     { name = "latex2mathml", specifier = ">=3.77.0,<4.0.0" },
@@ -1281,7 +1281,7 @@ constraints = [
 dev = [
     { name = "coverage", specifier = "~=7.6" },
     { name = "dclq", editable = "packages/dclq" },
-    { name = "doclang", extras = ["schematron-saxon"], marker = "python_full_version < '3.15'", specifier = ">=0.11.0,<0.12" },
+    { name = "doclang", extras = ["schematron-saxon"], marker = "python_full_version < '3.15'", specifier = ">=0.12,<0.13" },
     { name = "ipykernel", specifier = "~=6.29" },
     { name = "jsondiff", specifier = "~=2.0" },
     { name = "markdown-it-py", specifier = ">=3.0" },
