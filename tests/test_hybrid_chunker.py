@@ -965,6 +965,23 @@ def test_chunkers_import_without_huggingface_hub():
     assert result.returncode == 0, result.stderr
 
 
+def test_chunkers_import_without_tree_sitter():
+    """The chunkers import without tree_sitter; code chunking reports the missing extra."""
+    code = (
+        "import sys\n"
+        "sys.modules['tree_sitter'] = None\n"
+        "from docling_core.transforms.chunker import HierarchicalChunker, HybridChunker\n"
+        "try:\n"
+        "    from docling_core.transforms.chunker import StandardCodeChunkingStrategy\n"
+        "except ImportError as exc:\n"
+        '    assert "docling-core[chunking]" in str(exc), str(exc)\n'
+        "else:\n"
+        "    raise AssertionError('expected ImportError when tree_sitter is unavailable')\n"
+    )
+    result = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=False, timeout=120)
+    assert result.returncode == 0, result.stderr
+
+
 class _CountingSerializerProxy:
     """Wraps a serializer and counts serialize calls."""
 
