@@ -5,15 +5,24 @@ from typing import Any, Optional
 
 from typing_extensions import override
 
-from docling_core.transforms.chunker.code_chunking._language_code_chunkers import (
-    _CFunctionChunker,
-    _CodeChunker,
-    _JavaFunctionChunker,
-    _JavaScriptFunctionChunker,
-    _new_hash,
-    _PythonFunctionChunker,
-    _TypeScriptFunctionChunker,
-)
+try:
+    from docling_core.transforms.chunker.code_chunking._language_code_chunkers import (
+        _CFunctionChunker,
+        _CodeChunker,
+        _JavaFunctionChunker,
+        _JavaScriptFunctionChunker,
+        _new_hash,
+        _PythonFunctionChunker,
+        _TypeScriptFunctionChunker,
+    )
+except ModuleNotFoundError as exc:
+    if exc.name == "tree_sitter":
+        raise ImportError(
+            "StandardCodeChunkingStrategy requires the 'tree-sitter' package. "
+            "Install it with `pip install 'docling-core[chunking]'` or "
+            "`pip install 'docling-core[chunking-openai]'`."
+        ) from exc
+    raise
 from docling_core.transforms.chunker.code_chunking.code_chunk import (
     CodeChunk,
     CodeChunkType,
